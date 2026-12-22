@@ -24,6 +24,9 @@ try{
   var ss=envolver(window.sessionStorage,true), ls=envolver(window.localStorage,['tt-name']);
   Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return ss}});
   Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return ls}});
+  // Las teclas las suelta la consola: si el foco pasa a otra vista, este juego no debe soltar las suyas
+  var alEscuchar=window.addEventListener;
+  window.addEventListener=function(tipo){ if(tipo==='blur') return; return alEscuchar.apply(this,arguments); };
   // Solo suena la vista del primer jugador
   if(q.get('cxmute')){
     var AC=window.AudioContext||window.webkitAudioContext;

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="none">
+  <defs>
+    <linearGradient id="ivory" x2=".35" y2="1">
+      <stop stop-color="#fffef5"/><stop offset="1" stop-color="#ffe3a2"/>
+    </linearGradient>
+    <linearGradient id="honey" x2=".5" y2="1">
+      <stop stop-color="#ffdc7e"/><stop offset="1" stop-color="#ef8f30"/>
+    </linearGradient>
+    <linearGradient id="jade" x2=".9" y2="1">
+      <stop stop-color="#6af5db"/><stop offset="1" stop-color="#15b4ae"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ivory)" d="M41 18.6a15 15 0 0 1 14 0l28 14c2.2 1.1 2.2 3.5 0 4.6l-29 14a14 14 0 0 1-12 0l-29-14c-2.2-1.1-2.2-3.5 0-4.6z"/>
+  <path fill="url(#jade)" d="M9 45q0-4 3.6-2.3l28.8 14Q45 58.5 45 63v27q0 4.4-4.1 2.3l-25.1-13Q9 76 9 68.5z"/>
+  <path fill="url(#honey)" d="M87 45q0-4-3.6-2.3l-28.8 14Q51 58.5 51 63v27q0 4.4 4.1 2.3l25.1-13Q87 76 87 68.5z"/>
+  <g fill="#062534">
+    <path d="M48 24q3 8 16 10.6Q51 37 48 45q-3-8-16-10.4Q45 32 48 24"/>
+    <g transform="matrix(1 .49 0 1 27 67)"><circle cx="-9" cy="-9" r="4.4"/><circle r="4.4"/><circle cx="9" cy="9" r="4.4"/></g>
+    <g transform="matrix(1 -.49 0 1 69 67)"><circle cx="6" cy="-7" r="5"/><circle cx="-6" cy="7" r="5"/></g>
+  </g>
+  <path fill="#ffd16c" d="M14 3c1.8 9.4 3.6 11.2 13 13-9.4 1.8-11.2 3.6-13 13C12.2 19.6 10.4 17.8 1 16 10.4 14.2 12.2 12.4 14 3Z"/>
+  <path fill="#68e8da" d="M77 1q1.5 10.5 12 12-10.5 1.5-12 12Q75.5 14.5 65 13 75.5 11.5 77 1"/>
+</svg>

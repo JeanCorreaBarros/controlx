@@ -600,7 +600,9 @@ const DIVIDIDOS=[{dividido:true,slug:'turbo-tails',name:'Turbo Tails',maker:'Tur
   {dividido:true,slug:'pinchbowl',name:'Pinchbowl',maker:'niwashi_game',ruta:'juegos/pinchbowl/',max:2,thumb:'juegos/pinchbowl/portada.webp',tags:['Deportes','Arcade','Pantalla dividida','1 contra 1'],tipo:'nasubi',desc:'Lanza la bola y luego ocupa tu puesto entre cien bolos para esquivar el tiro de vuelta. Cada móvil maneja a su jugador en su mitad de la pantalla; entran solos a la misma partida.'},
   {dividido:true,slug:'panfa',name:'Panfa',maker:'niwashi_game',ruta:'juegos/panfa/',max:2,thumb:'juegos/panfa/portada.webp',tags:['Tablero','Estrategia','Pantalla dividida','1 contra 1'],tipo:'nasubi',desc:'Reversi en el que una línea se desliza cada 3 jugadas. Cada móvil juega en su mitad de la pantalla con su propio cursor (panel del centro o joystick derecho); entran solos a la misma partida.'},
   {dividido:true,slug:'fence-swap',name:'Fence Swap',maker:'niwashi_game',ruta:'juegos/fence-swap/',max:2,thumb:'juegos/fence-swap/portada.webp',tags:['Estrategia','Pantalla dividida','1 contra 1'],tipo:'nasubi',desc:'Duelo de tower defense en 6 carriles: construye vallas y manda soldados al castillo rival. Cada móvil juega en su mitad de la pantalla con su propio cursor (panel del centro o joystick derecho); entran solos a la misma partida.'},
-  {dividido:true,slug:'pusula-arena',name:'Pusula Arena',maker:'cxkki',ruta:'juegos/pusula-arena/',max:2,thumb:'juegos/pusula-arena/portada.webp',tags:['Acción','3D','Pantalla dividida','1 contra 1'],tipo:'tokki',desc:'Duelo de capitanes piratas en 3D. Cada móvil maneja a su capitán en su mitad de la pantalla: muévete con W A S D, salta con Espacio, Q/E/R para los golpes especiales y Shift para esquivar. La consola crea la sala y el segundo jugador entra solo.'}];
+  {dividido:true,slug:'pusula-arena',name:'Pusula Arena',maker:'cxkki',ruta:'juegos/pusula-arena/',max:2,thumb:'juegos/pusula-arena/portada.webp',tags:['Acción','3D','Pantalla dividida','1 contra 1'],tipo:'tokki',desc:'Duelo de capitanes piratas en 3D. Cada móvil maneja a su capitán en su mitad de la pantalla: muévete con W A S D, salta con Espacio, Q/E/R para los golpes especiales y Shift para esquivar. La consola crea la sala y el segundo jugador entra solo.'},
+  {dividido:true,slug:'bazaar-barons',name:'Bazaar Barons',maker:'Party Hall',ruta:'juegos/party-hall/',juego:'Bazaar Barons',max:4,thumb:'juegos/party-hall/portada.jpg',tags:['Tablero','Pantalla dividida','Hasta 4'],tipo:'party',desc:'Juego de tablero de propiedades por la Ruta de la Seda: compra, cobra alquiler y arruina a tus rivales. El jugador 1 abre la mesa y los demás se sientan solos; luego el jugador 1 elige las reglas y pulsa Start the game con su cursor (panel del centro o joystick derecho).'},
+  {dividido:true,slug:'nest-egg',name:'Nest Egg',maker:'Party Hall',ruta:'juegos/party-hall/',juego:'Nest Egg',max:4,thumb:'juegos/party-hall/portada.jpg',tags:['Tablero','Pantalla dividida','Hasta 4'],tipo:'party',desc:'Juego de tablero de finanzas personales: sal de la carrera de la rata invirtiendo mejor que los demás. El jugador 1 abre la mesa y los demás se sientan solos; luego el jugador 1 elige las reglas y pulsa Start the game con su cursor (panel del centro o joystick derecho).'}];
 const INICIO=()=>MOVIL?[]:DESDE_PC?[PROPIO]:[PROPIO,...DIVIDIDOS]; // servida por el programa no puede entrar a cada vista
 let filtro=0, juegos=INICIO(), sel=0, offset=0, fin=false, cargando=false, zona='fila', cache=new Map();
 function pintarFiltros(){
@@ -764,6 +766,13 @@ const ADAPTA={
     url:(D,v,j)=>D.g.ruta+'?cxcode='+D.sala,
     prepara:()=>{},
     lista:(D,w)=>!!(w&&w.__cx&&w.__cx.dentro),
+    dentro:(D,w)=>!!(w&&w.__cx&&w.__cx.dentro),
+    enJuego:(w)=>!!(w&&w.__cx&&w.__cx.dentro)
+  },
+  party:{ // Party Hall: el anfitrión abre una mesa privada; el código sale de su dirección (#/join/CÓDIGO)
+    url:(D,v,j)=>D.g.ruta+'?cxjuego='+encodeURIComponent(D.g.juego)+'&'+(v.anfitrion?'cxhost=1':'cxcode='+D.codigo),
+    prepara:()=>{},
+    lista:(D,w)=>{ const c=w&&w.__cx&&w.__cx.codigo; if(c) D.codigo=c; return !!c; },
     dentro:(D,w)=>!!(w&&w.__cx&&w.__cx.dentro),
     enJuego:(w)=>!!(w&&w.__cx&&w.__cx.dentro)
   },

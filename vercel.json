@@ -1,4 +1,8 @@
 {
   "buildCommand": "",
-  "outputDirectory": "web"
+  "outputDirectory": "web",
+  "rewrites": [
+    { "source": "/juegos/party-hall/art/:ruta*", "destination": "https://partyhall.io/art/:ruta*" },
+    { "source": "/juegos/party-hall/audio/:ruta*", "destination": "https://partyhall.io/audio/:ruta*" }
+  ]
 }

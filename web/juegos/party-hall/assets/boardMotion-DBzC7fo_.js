@@ -1,0 +1,1 @@
+function h(n,t){const a=t<=4?2:3,o=Math.floor(n/a),s=t<=2?.5:t<=4?.39:.33,r=(n%a-(Math.min(a,t-o*a)-1)/2)*s,c=(o-(Math.ceil(t/a)-1)/2)*s;return[r,c]}function i(n){return Math.max(68,Math.min(280,144/n))}export{i as h,h as p};

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head><script>/* ControlX: pantalla dividida */(function(){
+try{
+  var id=(window.name||'').indexOf('cx')===0?window.name:''; if(!id) return;
+  var pre=id+':', q=new URLSearchParams(location.search);
+  function envolver(real){ return {
+    getItem:function(k){return real.getItem(pre+k)}, setItem:function(k,v){real.setItem(pre+k,String(v))},
+    removeItem:function(k){real.removeItem(pre+k)}, clear:function(){}, key:function(i){return real.key(i)}, get length(){return real.length} }; }
+  var ss=envolver(window.sessionStorage), ls=envolver(window.localStorage);
+  Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return ss}});
+  Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return ls}});
+  var alEscuchar=window.addEventListener;
+  window.addEventListener=function(tipo){ if(tipo==='blur') return; return alEscuchar.apply(this,arguments); };
+  var AC=window.AudioContext||window.webkitAudioContext, vol=Math.max(0,Math.min(1,parseFloat(q.get('cxvol')||'1')||0)), ganancias=[], contextos=[], medios=new Set();
+  if(q.get('cxmute')) vol=0;
+  if(AC){ var ConVol=function(o){ var c=new AC(o), g=c.createGain(); g.gain.value=vol; g.connect(c.destination);
+      Object.defineProperty(c,'destination',{value:g}); ganancias.push(g); contextos.push(c); return c; }; ConVol.prototype=AC.prototype;
+    window.AudioContext=ConVol; if(window.webkitAudioContext) window.webkitAudioContext=ConVol; }
+  var jugar=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){ medios.add(this); try{this.volume=vol}catch(e){} return jugar.apply(this,arguments); };
+  /* volumen que decide la consola (0 a 1) y reanudar el sonido tras un toque en la consola */
+  window.__cxVol=function(v){ vol=Math.max(0,Math.min(1,+v||0)); ganancias.forEach(function(g){g.gain.value=vol});
+    medios.forEach(function(m){try{m.volume=vol}catch(e){}}); document.querySelectorAll('audio,video').forEach(function(m){try{m.volume=vol}catch(e){}}); };
+  window.__cxSonar=function(){ contextos.forEach(function(c){ if(c.state==='suspended') try{c.resume()}catch(e){} }); };
+  /* El servidor de conexión de Party Hall no responde la petición de identificador desde otra web: se genera aquí */
+  var fetchReal=window.fetch; window.fetch=function(u,o){ var t=typeof u==='string'?u:(u&&u.url)||''; if(/partyhall\.io\/peer\/[^/]+\/id(\?|$)/.test(t)){ var a=new Uint8Array(12); crypto.getRandomValues(a); return Promise.resolve(new Response(Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2)}).join(''),{status:200,headers:{'Content-Type':'text/plain'}})); } return fetchReal.apply(this,arguments); };
+  /* Entrar solos a la mesa: el anfitrión elige el juego (?cxjuego=) y abre una mesa privada;
+     los demás llegan con #/join/CÓDIGO. El anfitrión elige reglas y pulsa "Start the game" con su cursor. */
+  /* cada partida empieza con una mesa nueva: se olvida la mesa guardada de la vez anterior */
+  ls.removeItem('mply.save'); ls.removeItem('mply.game');
+  var cx=window.__cx={host:!!q.get('cxhost'),code:(q.get('cxcode')||'').toUpperCase(),name:q.get('cxname')||'Jugador',juego:q.get('cxjuego')||'',codigo:'',dentro:false};
+  if(!cx.host&&/^[A-Z0-9-]{3,40}$/.test(cx.code)) history.replaceState(null,'',location.pathname+location.search+'#/join/'+cx.code);
+  var ultimo=0, elegido=false, ver=function(e){return e&&e.offsetParent?e:null};
+  var boton=function(re){ return [].slice.call(document.querySelectorAll('button')).filter(function(b){return ver(b)&&!b.disabled&&re.test(b.textContent)})[0]; };
+  var escribir=function(el,v){ var set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(el,v); el.dispatchEvent(new Event('input',{bubbles:true})); };
+  setInterval(function(){
+    if(cx.dentro) return;
+    var enMesa=/Seats \(\d/.test(document.body?document.body.innerText:'')&&boton(/^Leave$/);
+    var m=/^#\/join\/([A-Za-z0-9-]{3,40})/.exec(location.hash);
+    if(enMesa){ if(cx.host&&m) cx.codigo=m[1].toUpperCase(); cx.dentro=true; return; }
+    var ahora=Date.now(); if(ahora-ultimo<1200) return;
+    var nombre=[].slice.call(document.querySelectorAll('input')).filter(function(i){return ver(i)&&/call you|name/i.test(i.placeholder||'')})[0];
+    if(nombre&&nombre.value!==cx.name){ escribir(nombre,cx.name); ultimo=ahora-800; return; }
+    if(cx.host){
+      if(cx.juego&&!elegido){ var t=[].slice.call(document.querySelectorAll('button,[role=button],a')).filter(function(b){return ver(b)&&b.textContent.trim()===cx.juego})[0]; if(t){ t.click(); elegido=true; ultimo=ahora; return; } }
+      var crear=boton(/create a private/i); if(crear){ ultimo=ahora; crear.click(); }
+    }else{
+      var sentar=boton(/take (a|the|your) seat|join (the )?table|sit down|^join$/i); if(sentar){ ultimo=ahora; sentar.click(); }
+    }
+  },400);
+}catch(e){}
+})();</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#05100c" />
+
+    <!--
+      Installable app shell. The manifest link and the icon hrefs are relative
+      on purpose: the same build is served from /monopoly/ on GitHub Pages and
+      from / on partyhall.io, and relative URLs resolve under either base.
+    -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Party Hall" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+
+    <title>Party Hall – Free Online Board Games with Friends</title>
+    <meta name="description" content="Party Hall is a free online board game platform. Play Bazaar Barons, Nest Egg, Omertà and Bunker with friends or bots in your browser. No signup required." />
+    <!-- The build is also served from /monopoly/ on GitHub Pages; the canonical
+         points at the real home so search signals land in one place. -->
+    <link rel="canonical" href="https://partyhall.io/" />
+    <meta name="google-site-verification" content="kgXOMzY3WsIxTaXQkPizq0l_ikmveg8HNz_wvyYZPbc" />
+
+    <!-- Use the same site identity for the game catalog and the browser app. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://partyhall.io/#website",
+          "name": "Party Hall",
+          "alternateName": "partyhall.io",
+          "url": "https://partyhall.io/",
+          "inLanguage": ["en", "ru", "uz"],
+          "description": "Party Hall is a free online board game platform. Play Bazaar Barons, Nest Egg, Omertà and Bunker with friends or bots in your browser.",
+          "about": { "@id": "https://partyhall.io/#app" }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://partyhall.io/#app",
+          "name": "Party Hall",
+          "url": "https://partyhall.io/",
+          "applicationCategory": "GameApplication",
+          "operatingSystem": "Any",
+          "browserRequirements": "Requires JavaScript",
+          "description": "Play Bazaar Barons, Nest Egg, Omertà and Bunker with friends or bots in your browser. No signup required.",
+          "image": "https://partyhall.io/icons/icon-512.png",
+          "genre": ["Board game", "Trading game", "Social deduction"],
+          "inLanguage": ["en", "ru", "uz"],
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        }
+      ]
+    }
+    </script>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Party Hall" />
+    <meta property="og:url" content="https://partyhall.io/" />
+    <meta property="og:title" content="Party Hall – Free Online Board Games with Friends" />
+    <meta property="og:description" content="Play Bazaar Barons, Nest Egg, Omertà and Bunker on partyhall.io. Invite friends by link or practice with bots. No signup required." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--
+      Scrapers do not resolve relative og:image, so this has to be absolute.
+      Point it at wherever the build is served from; the path under the
+      origin is always /<base>art/og.jpg.
+    -->
+    <meta property="og:image" content="https://partyhall.io/art/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A green felt table lit by a brass lamp, with a gold deco medallion, playing pieces and dice." />
+    <meta name="twitter:image" content="https://partyhall.io/art/og.jpg" />
+
+    <!--
+      Google Search ignores inline data-URI icons: it crawls the favicon as a
+      file, at 48x48 or a multiple. The ICO carries 16/32/48; the SVG stays as
+      the crisp variant for browsers that prefer it.
+    -->
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="icons/hall-die.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@300;400;500;600&family=Roboto+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/juegos/party-hall/assets/index-FlCdX9D_.js"></script>
+    <link rel="stylesheet" crossorigin href="/juegos/party-hall/assets/index-CjJW5d97.css">
+  </head>
+  <body>
+    <div id="root">
+      <!-- Useful even before the table loads or if scripts are unavailable. -->
+      <main style="max-width: 42rem; margin: 8vh auto; padding: 24px; font: 16px/1.55 system-ui; color: #fff4de; background: #0d241e; border-radius: 16px">
+        <h1 style="font: 2.2rem Georgia, serif">Party Hall</h1>
+        <p>Party Hall (partyhall.io) is a free online board game platform. Invite friends by link or play against bots in your browser.</p>
+        <a style="color: #f4ce86" href="./about.html">About Party Hall</a>
+        <h2 style="font: 1.5rem Georgia, serif; margin-top: 1em">How to play</h2>
+        <p><a style="color: #f4ce86" href="./games/bazaar-barons.html">Bazaar Barons</a> — Trade cities and collect rent on the Silk Road.</p>
+        <p><a style="color: #f4ce86" href="./games/nest-egg.html">Nest Egg</a> — Invest in rentals and businesses to cover your bills.</p>
+        <p><a style="color: #f4ce86" href="./games/bunker.html">Bunker · Signal 09</a> — Vote for a leader and bring the mountain station back online.</p>
+        <p><a style="color: #f4ce86" href="./games/omerta.html">Omertà</a> — Find the hidden Mafia through debate and voting.</p>
+        <p><a style="color: #f4ce86" href="./games/with-friends.html">Compare games for your group</a> · <a style="color: #f4ce86" href="./games/no-signup.html">Play without signing up</a></p>
+        <noscript>Enable JavaScript to play. You can read the guides without it.</noscript>
+      </main>
+    </div>
+    <!-- Where the ad network draws a between-games video (net/ads.ts). -->
+    <div id="aip-preroll"></div>
+  </body>
+</html>

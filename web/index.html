@@ -493,6 +493,35 @@ html,body{overflow-x:clip}
 .c-flecha{position:absolute;top:42%;width:46px;height:46px;border-radius:50%;border:1px solid #ffffff33;background:#0b0f17cc;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
 .c-flecha.izq{left:0}.c-flecha.der{right:0}
 .c-flecha:hover{background:#fff;color:#06080b}
+.c-todos{text-align:center;margin-top:16px}
+.btn-sec{background:#ffffff14;border:1px solid #ffffff33;color:#fff}
+.btn-sec:hover{background:#ffffff26}
+#catalogo{position:fixed;inset:0;z-index:200;background:#070912f7;backdrop-filter:blur(8px);overflow-y:auto;padding:24px clamp(14px,4vw,48px) 40px}
+#catalogo[hidden]{display:none}
+.cat-cab{display:flex;align-items:center;gap:16px;max-width:1400px;margin:0 auto 16px}
+.cat-cab>div{flex:1;min-width:0}
+.cat-cab h2{margin:0;font-size:clamp(22px,3vw,32px)}
+.cat-cab p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.cat-x{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff33;background:#ffffff10;color:#fff;font-size:18px;cursor:pointer;flex:none}
+.cat-x:hover{background:#fff;color:#06080b}
+.cat-filtros{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:1400px;margin:0 auto 18px;padding-bottom:4px}
+.cat-filtros::-webkit-scrollbar{display:none}
+.cat-filtros button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid #ffffff26;background:#ffffff0d;color:#dfe3f5;font:600 13.5px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.cat-filtros button.on{background:#fff;color:#06080b;border-color:#fff}
+.cat-filtros button.pt:not(.on){border-color:#8b2cf566}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;max-width:1400px;margin:0 auto}
+.cat-card{position:relative;display:block;border-radius:14px;overflow:hidden;background:#141a26;text-decoration:none;color:#fff;box-shadow:0 10px 30px #0008;transition:transform .2s,box-shadow .2s}
+.cat-card:hover,.cat-card:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 2px #fff,0 16px 40px #000c;outline:none}
+.cat-card .im{aspect-ratio:16/10;background:#1b2232}
+.cat-card img{width:100%;height:100%;object-fit:cover;display:block}
+.cat-card .tx{padding:10px 12px 12px}
+.cat-card b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-card small{display:block;color:var(--sub);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-card .jug{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:6px;font:800 11px inherit;font-family:inherit;letter-spacing:.04em;background:#000b;color:#fff}
+.cat-card .jug.misma{background:#16a34a}.cat-card .jug.linea{background:#2563eb}
+.cat-card.esq .im{animation:pulso 1.2s ease-in-out infinite alternate}
+.cat-fin{text-align:center;color:var(--sub);font-size:14px;padding:24px 0;max-width:1400px;margin:0 auto}
+@media(max-width:600px){.cat-cab .btn{display:none}.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cat-card b{font-size:13.5px}}
 .c-nota{text-align:center;color:var(--sub);font-size:13.5px;margin:10px 0 0}
 @media(max-width:900px){
   .banner{grid-template-columns:1fr;padding:30px 22px 150px;min-height:0}
@@ -634,6 +663,7 @@ html,body{overflow-x:clip}
       <button class="c-flecha der" id="hDer" aria-label="Siguientes"><svg class="i"><use href="#i-right"/></svg></button>
     </div>
     <p class="c-nota">Juegos de la comunidad en patch.gg y VibeGamer · elige uno en la consola cuando conectes tu teléfono</p>
+    <div class="c-todos"><button class="btn btn-sec" id="bTodos"><svg class="i"><use href="#i-pad"/></svg>Ver todos los juegos</button></div>
   </section>
 
   <div class="stats aparece">
@@ -675,6 +705,18 @@ html,body{overflow-x:clip}
       <a class="btn btn-pri" href="consola.html"><svg class="i"><use href="#i-tv"/></svg>Abrir la consola</a>
     </div>
   </section>
+
+  <!-- Catálogo completo -->
+  <div id="catalogo" hidden role="dialog" aria-modal="true" aria-labelledby="catTit">
+    <div class="cat-cab">
+      <div><h2 id="catTit">Todos los juegos</h2><p id="catSub">Se juegan en la consola: ábrela en tu TV o PC y conecta tu teléfono.</p></div>
+      <a class="btn btn-pri" href="consola.html"><svg class="i"><use href="#i-tv"/></svg>Abrir la consola</a>
+      <button class="cat-x" id="catX" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="cat-filtros" id="catFiltros"></div>
+    <div class="cat-grid" id="catGrid"></div>
+    <div class="cat-fin" id="catFin"></div>
+  </div>
 
   <!-- CÓMO FUNCIONA -->
   <section id="como">
@@ -859,6 +901,55 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 })();
 
 
+
+/* ---------- Catálogo completo (los mismos juegos que la consola) ---------- */
+(function(){
+  const MISMA=[['caza-estrellas','Caza Estrellas','ControlX','img/icono-192.png',8],['turbo-tails','Turbo Tails','Turbo Tails','juegos/turbo-tails/portada.webp',4],
+    ['misi-rumah-tokki','Misi Rumah Tokki','CikguRobo','juegos/misi-rumah-tokki/pintu-depan-tokki.jpg',4],['bazaar-barons','Bazaar Barons','Party Hall','juegos/party-hall/portada.jpg',4],
+    ['nest-egg','Nest Egg','Party Hall','juegos/party-hall/portada.jpg',4],['snowball-match','Snowball Match','niwashi_game','juegos/snowball-match/portada.webp',2],
+    ['pusula-arena','Pusula Arena','cxkki','juegos/pusula-arena/portada.webp',2],['bounce-tank','Bounce Tank','niwashi_game','juegos/bounce-tank/portada.webp',2],
+    ['upside-down-drop','Upside-Down Drop','niwashi_game','juegos/upside-down-drop/portada.webp',2],['the-4th-daruma','The 4th Daruma','niwashi_game','juegos/the-4th-daruma/portada.webp',2],
+    ['pinchbowl','Pinchbowl','niwashi_game','juegos/pinchbowl/portada.webp',2],['panfa','Panfa','niwashi_game','juegos/panfa/portada.webp',2],
+    ['fence-swap','Fence Swap','niwashi_game','juegos/fence-swap/portada.webp',2]].map(([slug,name,maker,thumb,max])=>({slug,name,maker,thumb,max,misma:true}));
+  const FIL=[{n:'Todos',src:'vg',q:''},{n:'Misma pantalla',src:'local'},{n:'Multijugador',src:'vg',q:'Multiplayer'},
+    {n:'patch · Populares',src:'pt',q:'shelf=popular'},{n:'patch · Juntos',src:'pt',q:'shelf=together'},{n:'patch · Nuevos',src:'pt',q:'shelf=new'},
+    {n:'Carreras',src:'vg',q:'Racing'},{n:'Arcade',src:'vg',q:'Arcade'},{n:'Deportes',src:'vg',q:'Sports'},{n:'Acción',src:'vg',q:'Action'},
+    {n:'Cooperativo',src:'vg',q:'Co-op'},{n:'Party',src:'vg',q:'Party'},{n:'Plataformas',src:'vg',q:'Platformer'},{n:'Puzzle',src:'vg',q:'Puzzle'},
+    {n:'Disparos',src:'vg',q:'Shooter'},{n:'Retro',src:'vg',q:'Retro'},
+    {n:'patch · Acción',src:'pt',q:'shelf=genre&category=action'},{n:'patch · Carreras',src:'pt',q:'shelf=genre&category=racing'},
+    {n:'patch · Aventura',src:'pt',q:'shelf=genre&category=adventure'},{n:'patch · Estrategia',src:'pt',q:'shelf=genre&category=strategy'}];
+  const cat=$('#catalogo'), grid=$('#catGrid'), finEl=$('#catFin'), filEl=$('#catFiltros');
+  let f=0, offset=0, fin=false, cargando=false, vistos=new Set(), turno=0, total=0, cuenta=0;
+  const modo=g=>{ if(g.misma) return ['misma','MISMA TV']; const n=g.players|0;
+    if(g.src==='patch') return n>2?['linea','MULTI']:n===2?['linea','2 J']:['','1 J'];
+    return (g.tags||[]).some(t=>/^(Multiplayer|Co-op|Party|MOBA|io)$/i.test(t))?['linea','MULTI']:['','1 J']; };
+  const tarjeta=g=>{ const [c,t]=modo(g);
+    return '<a class="cat-card" href="consola.html" title="Abrir la consola para jugar '+esc(g.name)+'"><div class="im">'+(g.thumb?'<img loading="lazy" alt="" src="'+esc(g.thumb)+'">':'')+'</div><span class="jug '+c+'">'+t+'</span><div class="tx"><b>'+esc(g.name)+'</b><small>'+(g.misma?'Pantalla dividida · hasta '+g.max:'por '+esc(g.maker||''))+'</small></div></a>'; };
+  function pintarFiltros(){ filEl.innerHTML=''; FIL.forEach((x,i)=>{ const b=document.createElement('button'); b.textContent=x.n; if(x.src==='pt') b.classList.add('pt'); if(i===f) b.classList.add('on'); b.onclick=()=>elegir(i); filEl.appendChild(b); }); }
+  function textoFin(){ finEl.textContent=cargando?'Cargando juegos…':fin?(cuenta?cuenta+' juegos':'No hay juegos aquí'):''; }
+  async function cargar(){
+    if(cargando||fin) return; const F=FIL[f], mio=turno; cargando=true; textoFin();
+    if(F.src==='local'){ grid.innerHTML=MISMA.map(tarjeta).join(''); cuenta=MISMA.length; fin=true; cargando=false; textoFin(); return; }
+    try{
+      const u=F.src==='pt'?'/api/patch?'+F.q+'&cursor='+offset:'/api/juegos?aqui=1&tag='+encodeURIComponent(F.q)+'&offset='+offset;
+      const r=await fetch(u); if(!r.ok) throw 0; const d=await r.json(); if(mio!==turno) return;
+      if(F.src==='pt'){ offset=d.next==null?offset:d.next; fin=d.next==null||!d.games.length; } else { offset+=20; total=d.total||0; fin=offset>=total; }
+      const nuevos=d.games.filter(g=>!vistos.has(g.name)&&vistos.add(g.name));
+      grid.querySelectorAll('.esq').forEach(e=>e.remove());
+      grid.insertAdjacentHTML('beforeend',nuevos.map(tarjeta).join('')); cuenta+=nuevos.length;
+    }catch(e){ if(mio!==turno) return; fin=true; finEl.textContent='No se pudo cargar el catálogo'; cargando=false; return; }
+    cargando=false; textoFin();
+    if(!fin&&cat.scrollHeight<=cat.clientHeight+400) cargar();
+  }
+  function elegir(i){ f=i; turno++; offset=0; fin=false; cargando=false; cuenta=0; vistos=new Set(); grid.innerHTML='<a class="cat-card esq"><div class="im"></div><div class="tx"><b>&nbsp;</b></div></a>'.repeat(8); pintarFiltros(); cat.scrollTop=0; cargar(); }
+  function abrir(){ cat.hidden=false; document.body.style.overflow='hidden'; if(!grid.children.length||grid.querySelector('.esq')) elegir(f); $('#catX').focus(); }
+  function cerrar(){ cat.hidden=true; document.body.style.overflow=''; $('#bTodos').focus(); }
+  cat.addEventListener('scroll',()=>{ if(cat.scrollTop+cat.clientHeight>cat.scrollHeight-600) cargar(); },{passive:true});
+  $('#bTodos').onclick=abrir; $('#catX').onclick=cerrar;
+  addEventListener('keydown',e=>{ if(e.key==='Escape'&&!cat.hidden) cerrar(); });
+  if(location.hash==='#todos') abrir();
+  addEventListener('hashchange',()=>{ if(location.hash==='#todos') abrir(); });
+})();
 
 const hora=()=>{document.getElementById('hora').textContent=new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})};hora();setInterval(hora,15000);
 /* ---------- Demostración por pasos ---------- */

@@ -879,8 +879,18 @@ $$('.aparece').forEach(e=>io.observe(e));
 addEventListener('scroll',()=>$('#cab').classList.toggle('scroll',scrollY>10),{passive:true});
 // Menú: resaltar la sección visible
 const secs=['inicio','juegos','como','ayuda'].map(id=>document.getElementById(id));
-const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('.links a[href^="#"]').forEach(a=>a.classList.toggle('activo',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-secs.forEach(s=>io2.observe(s));
+const marcar=id=>$$('.links a[href^="#"]').forEach(a=>a.classList.toggle('activo',a.getAttribute('href')==='#'+id));
+let fijo=0; // tras un clic, el menú no cambia mientras dura el desplazamiento
+function seccionVisible(){
+  if(Date.now()<fijo) return;
+  const linea=innerHeight*.35; let id=secs[0].id;
+  for(const s of secs) if(s.getBoundingClientRect().top<=linea) id=s.id;
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4) id=secs[secs.length-1].id; // al final de la página
+  marcar(id);
+}
+let pend=false; addEventListener('scroll',()=>{ if(!pend){ pend=true; requestAnimationFrame(()=>{ pend=false; seccionVisible(); }); } },{passive:true});
+addEventListener('resize',seccionVisible); seccionVisible();
+$$('.links a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{ marcar(a.getAttribute('href').slice(1)); fijo=Date.now()+900; setTimeout(seccionVisible,950); }));
 
 /* ---------- Código ---------- */
 const ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ', PUERTO=8765;

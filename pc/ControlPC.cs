@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 static class Programa {
   public const int PUERTO = 8765;
-  public const string SITIO = "controlx.vercel.app";
+  public const string SITIO = "controlx-beta.vercel.app";
 
   [STAThread]
   static void Main() {

@@ -17,6 +17,11 @@
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0f1216;color:#e8eaed;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;overscroll-behavior:none}
 #pad{position:fixed;inset:0}
+#tpad{position:fixed;z-index:5;border-radius:18px;border:1.5px dashed #ffffff26;background:#ffffff08;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+#tpad[hidden]{display:none}
+#tpad span{color:#ffffff40;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+#tpad.toca{border-style:solid;border-color:#3b82f6aa;background:#3b82f614}
+body:not(.v-pad) #tpad,body.edit #tpad{display:none!important}
 #raton{position:fixed;inset:0;z-index:8;background:#0b0d10;display:grid;grid-template-rows:1fr auto;gap:10px;padding:56px 12px max(12px,env(safe-area-inset-bottom))}
 #raton[hidden]{display:none}
 #rPanel{border-radius:20px;background:#161a21;border:1px solid #2a303b;display:flex;align-items:center;justify-content:center;text-align:center;color:#6b7383;font-size:14px;line-height:1.5;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -246,6 +251,7 @@ body.web #bJuego{display:none}
 <div class="v-pie" id="sPie"><button class="v-boton amarillo" id="sOk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-3.98 3.6L2 15.5A3 3 0 0 0 5 19c1 0 2-.6 2.5-1.5L9 15h6l1.5 2.5c.5.9 1.5 1.5 2.5 1.5a3 3 0 0 0 3-3.5l-.7-6.9A4 4 0 0 0 17.3 5z"/></svg>Usar el mando</button></div>
 
 
+<div id="tpad" hidden><span>Ratón</span></div>
 <div id="raton" hidden>
   <div id="rPanel"><span>Desliza un dedo para mover el ratón<br>Toca para hacer clic · dos dedos para desplazar</span></div>
   <div id="rBotones"><button data-b="L">Clic</button><button data-b="R">Clic derecho</button></div>
@@ -418,6 +424,7 @@ function dibujar(){
     d.children[0].textContent=a.t; d.children[1].textContent=nom(b.k);
     pad.appendChild(d);
   });
+  ubicarTpad();
 }
 dibujar();
 
@@ -617,7 +624,7 @@ $(esIos?'fAndroid':'fIos').style.display='none';
 $('bAjustes').onclick=()=>{pintarEstilos();abrir('mAjustes')};
 $('aCerrar').onclick=()=>cerrar('mAjustes');
 $('aEditar').onclick=()=>{cerrar('mAjustes');editando=true;document.body.classList.add('edit')};
-$('bListo').onclick=()=>{editando=false;document.body.classList.remove('edit');guardar()};
+$('bListo').onclick=()=>{editando=false;document.body.classList.remove('edit');guardar();ubicarTpad()};
 $('bAdd').onclick=()=>{btns.push({t:'Nuevo',k:'SPACE',x:42,y:40,w:16,h:24});guardar();dibujar();abrirBoton(btns.length-1)};
 
 // ---------- Estilos ----------
@@ -710,6 +717,20 @@ for(const p of Object.values(PLANTILLAS)){
 }
 $('bPre').onclick=()=>abrir('mPre');
 $('pCan').onclick=()=>cerrar('mPre');
+// ---------- Panel de ratón en el centro del mando ----------
+// Busca el hueco libre entre los botones de la izquierda y los de la derecha
+function ubicarTpad(){
+  const t=$('tpad'); if(!t||typeof btns==='undefined') return;
+  if(!$('raton').hidden){ t.hidden=true; return; }
+  let izq=0, der=100;
+  for(const b of btns){ if(b.y>=68) continue; const c=b.x+b.w/2; if(c<50) izq=Math.max(izq,b.x+b.w); else der=Math.min(der,b.x); }
+  let abajo=94;
+  for(const b of btns){ if(b.y>40 && b.x<der && b.x+b.w>izq) abajo=Math.min(abajo,b.y); }
+  const L=izq+2, R=der-2, T=17, B=abajo-2;
+  if(R-L<12||B-T<20){ t.hidden=true; return; }
+  Object.assign(t.style,{left:L+'%',width:(R-L)+'%',top:T+'%',height:(B-T)+'%'}); t.hidden=false;
+}
+addEventListener('resize',()=>setTimeout(ubicarTpad,100));
 // ---------- Ratón táctil ----------
 (function(){
   const caja=$('raton'), pan=$('rPanel'), bot=$('bRaton');
@@ -717,24 +738,31 @@ $('pCan').onclick=()=>cerrar('mPre');
   const salida=()=>{pend=false; const dx=Math.round(acx), dy=Math.round(acy);
     if(dx||dy){ enviar('r'+Math.max(-400,Math.min(400,dx))+','+Math.max(-400,Math.min(400,dy))); acx-=dx; acy-=dy; } };
   const mover=(dx,dy)=>{ const v=Math.hypot(dx,dy), f=v>14?2.6:v>6?1.8:1.2; acx+=dx*f*1.6; acy+=dy*f*1.6; if(!pend){pend=true;requestAnimationFrame(salida)} };
-  const dedos=new Map(); let ini=0, total=0, dosY=null;
-  pan.addEventListener('pointerdown',e=>{pan.setPointerCapture(e.pointerId);dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(dedos.size===1){ini=Date.now();total=0} pan.classList.add('toca');});
-  pan.addEventListener('pointermove',e=>{const d=dedos.get(e.pointerId); if(!d)return;
-    const dx=e.clientX-d.x, dy=e.clientY-d.y; d.x=e.clientX; d.y=e.clientY; total+=Math.abs(dx)+Math.abs(dy);
-    if(dedos.size>=2){ rueda+=dy; const p=Math.trunc(rueda/24); if(p){enviar('w'+Math.max(-10,Math.min(10,-p))); rueda-=p*24} return; }
-    mover(dx,dy);});
-  const fin=e=>{ if(!dedos.delete(e.pointerId))return;
-    if(!dedos.size){ pan.classList.remove('toca'); rueda=0;
-      if(Date.now()-ini<220 && total<12){ enviar('cdL'); setTimeout(()=>enviar('cuL'),40); if(navigator.vibrate)navigator.vibrate(12); } } };
-  pan.addEventListener('pointerup',fin); pan.addEventListener('pointercancel',fin);
+  const clic=k=>{ enviar('cd'+k); setTimeout(()=>enviar('cu'+k),40); if(navigator.vibrate)navigator.vibrate(12); };
+  // Un dedo mueve · tocar = clic · dos dedos desplazan · tocar con dos dedos o mantener = clic derecho
+  function enlazar(el){
+    const dedos=new Map(); let ini=0, total=0, max=0, largo=null;
+    el.addEventListener('pointerdown',e=>{ e.preventDefault(); el.setPointerCapture(e.pointerId); dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      max=Math.max(max,dedos.size);
+      if(dedos.size===1){ ini=Date.now(); total=0; max=1; clearTimeout(largo); largo=setTimeout(()=>{ if(total<10&&dedos.size===1){ clic('R'); total=999; } },550); }
+      el.classList.add('toca'); });
+    el.addEventListener('pointermove',e=>{ const d=dedos.get(e.pointerId); if(!d)return;
+      const dx=e.clientX-d.x, dy=e.clientY-d.y; d.x=e.clientX; d.y=e.clientY; total+=Math.abs(dx)+Math.abs(dy);
+      if(dedos.size>=2){ rueda+=dy; const p=Math.trunc(rueda/24); if(p){enviar('w'+Math.max(-10,Math.min(10,-p))); rueda-=p*24} return; }
+      mover(dx,dy); });
+    const fin=e=>{ if(!dedos.delete(e.pointerId))return;
+      if(!dedos.size){ clearTimeout(largo); el.classList.remove('toca'); rueda=0;
+        if(Date.now()-ini<260 && total<14) clic(max>=2?'R':'L'); } };
+    el.addEventListener('pointerup',fin); el.addEventListener('pointercancel',fin);
+  }
+  enlazar(pan); enlazar($('tpad'));
   for(const b of $('rBotones').children){
     const k=b.dataset.b;
     b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');enviar('cd'+k);if(navigator.vibrate)navigator.vibrate(12)});
     const up=()=>{ if(!b.classList.contains('on'))return; b.classList.remove('on'); enviar('cu'+k) };
     b.addEventListener('pointerup',up); b.addEventListener('pointercancel',up);
   }
-  bot.onclick=()=>{ const ver=caja.hidden; caja.hidden=!ver; bot.classList.toggle('on',ver); bot.textContent=ver?'🎮 Mando':'🖱 Ratón'; if(!ver){enviar('cuL');enviar('cuR')} };
+  bot.onclick=()=>{ const ver=caja.hidden; caja.hidden=!ver; ubicarTpad(); bot.classList.toggle('on',ver); bot.textContent=ver?'🎮 Mando':'🖱 Ratón'; if(!ver){enviar('cuL');enviar('cuR')} };
 })();
 $('bSala').onclick=()=>{soltar();enviar('m');irSala()};
 // Inicio

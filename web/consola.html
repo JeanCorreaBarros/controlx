@@ -732,10 +732,15 @@ function agregarVista(j){
   caja.append(f,quien,espera); $('dVistas').appendChild(caja);
   const primero=D.anfitrion==null;
   if(primero){ D.anfitrion=j.id; sessionStorage.setItem(f.name+':tt-host',D.sala); }
-  const url=D.g.ruta+'?room='+D.sala+(D.g.extra?'&'+D.g.extra:'')+'&cxname='+encodeURIComponent((j.name||'Jugador '+j.n).slice(0,12))+(primero?'':'&cxmute=1');
+  const url=D.g.ruta+'?room='+D.sala+(D.g.extra?'&'+D.g.extra:'')+'&cxname='+encodeURIComponent((j.name||'Jugador '+j.n).slice(0,12))+(primero?'':'&cxmute=1')+calidadVista();
   const v={caja,frame:f,quien,url,cargada:0,anfitrion:primero};
   D.vistas.set(j.id,v);
   if(primero) cargarVista(v);
+}
+// Varias copias del juego a la vez: cada una dibuja menos píxeles y en modo ligero para que vayan fluidas
+function calidadVista(){
+  const n=Math.min(dividido.g.max,Math.max(2,jugadores.filter(j=>j.av).length));
+  return n<=2?'&lite&px=1.4':'&lite&px=0.8';
 }
 function cargarVista(v){ v.frame.src=v.url; v.cargada=Date.now(); }
 // Vigila las vistas: carga a los invitados cuando la sala existe y recarga al que se quedó fuera

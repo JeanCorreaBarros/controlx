@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1216">
+<title>Control</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f1216;color:#e8eaed;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;overscroll-behavior:none}
+#pad{position:fixed;inset:0}
+
+/* ---------- Botón base (estilo Clásico) ---------- */
+.btn{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:20px;background:#1d222a;border:2px solid #343b47;font-weight:700;font-size:clamp(14px,5vh,30px);color:#e8eaed;transition:transform .06s,background .06s,box-shadow .06s,color .06s;box-shadow:0 4px 0 #0a0c0f}
+.btn small{font-size:.45em;opacity:.5;font-weight:600;margin-top:3px;letter-spacing:.05em}
+.btn.on{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 #0a0c0f;background:#3b82f6;border-color:#93c5fd}
+.btn.c-verde{border-color:#2c7a4b}.btn.c-verde.on{background:#22c55e;border-color:#86efac}
+.btn.c-rojo{border-color:#8a3434}.btn.c-rojo.on{background:#ef4444;border-color:#fca5a5}
+.btn.c-amarillo{border-color:#8a6d22}.btn.c-amarillo.on{background:#eab308;border-color:#fde68a;color:#111}
+.btn.c-morado{border-color:#5b3c8f}.btn.c-morado.on{background:#8b5cf6;border-color:#c4b5fd}
+
+/* ---------- Estilo Xbox ---------- */
+body.e-xbox{background:radial-gradient(ellipse at 50% 120%,#16351c 0%,#0c0e0c 60%)}
+body.e-xbox .btn{background:linear-gradient(#2a2d2b,#1a1c1b);border:1px solid #3a3e3b;box-shadow:0 4px 0 #050605,inset 0 1px 0 #ffffff14}
+body.e-xbox .btn.on{background:#107c10;border-color:#3fb24a;box-shadow:0 1px 0 #050605}
+body.e-xbox .btn.face{border-radius:50%;background:radial-gradient(circle at 35% 30%,#3b3f3c,#161816 70%);color:var(--c);font-size:clamp(20px,9vh,46px);font-family:"Segoe UI",system-ui,sans-serif;text-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent)}
+body.e-xbox .btn.face.on{background:var(--c);color:#111;text-shadow:none}
+body.e-xbox .btn.hombro{border-radius:22px 22px 8px 8px;font-size:clamp(13px,4.5vh,22px)}
+body.e-xbox .btn.mini{border-radius:50%;font-size:clamp(14px,5vh,24px)}
+body.e-xbox .btn.dpad{border-radius:8px}
+
+/* ---------- Estilo PlayStation ---------- */
+body.e-ps{background:radial-gradient(ellipse at 50% 120%,#13254d 0%,#090c14 60%)}
+body.e-ps .btn{background:linear-gradient(#262a33,#15181e);border:1px solid #343a46;box-shadow:0 4px 0 #04060a,inset 0 1px 0 #ffffff12}
+body.e-ps .btn.on{background:#0070d1;border-color:#5ea8ff;box-shadow:0 1px 0 #04060a}
+body.e-ps .btn.face{border-radius:50%;background:radial-gradient(circle at 35% 30%,#2f3440,#111318 70%);color:var(--c);font-size:clamp(22px,10vh,50px);font-weight:400}
+body.e-ps .btn.face.on{background:var(--c);color:#0d0f14}
+body.e-ps .btn.hombro{border-radius:16px 16px 6px 6px;font-size:clamp(13px,4.5vh,22px)}
+body.e-ps .btn.mini{border-radius:10px;font-size:clamp(10px,3.2vh,15px);letter-spacing:.06em}
+body.e-ps .btn.dpad{border-radius:6px;font-size:clamp(12px,4vh,22px)}
+
+/* ---------- Barra y ventanas ---------- */
+.handle{display:none;position:absolute;right:-8px;bottom:-8px;width:30px;height:30px;border-radius:50%;background:#3b82f6;border:3px solid #fff}
+body.edit .btn{outline:2px dashed #ffffff55;outline-offset:2px}
+body.edit .handle{display:block}
+body.edit #pad{background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:5vw 5vh}
+#bar{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10;align-items:center;background:#0b0d10cc;padding:4px 6px;border-radius:12px}
+#bar button{background:#1c2027;color:#cfd3da;border:1px solid #333a45;border-radius:9px;padding:7px 11px;font-size:13px;font-family:inherit;white-space:nowrap}
+#estado{display:flex;align-items:center;gap:6px;font-size:12px;color:#9aa1ab;padding:0 4px;white-space:nowrap}
+#dot{width:10px;height:10px;border-radius:50%;background:#ef4444}
+#dot.ok{background:#22c55e}
+#jug{display:none;font-weight:800;color:#fff;border-radius:6px;padding:2px 7px;font-size:12px}
+.solo-edit{display:none}
+body.edit .solo-edit{display:inline-block}
+body.edit .solo-juego{display:none}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20}
+.modal.ver{display:flex}
+.caja{background:#1a1e25;border:1px solid #333a45;border-radius:16px;padding:16px;width:min(92vw,420px);max-height:92vh;overflow:auto}
+.caja h3{margin:0 0 12px;font-size:16px}
+.caja label{display:block;font-size:12px;color:#9aa1ab;margin:10px 0 4px}
+.caja input,.caja select{width:100%;padding:9px;border-radius:9px;border:1px solid #3a414d;background:#0f1216;color:#e8eaed;font-size:16px;font-family:inherit;-webkit-user-select:text;user-select:text}
+.nota{font-size:12px;color:#9aa1ab;margin:6px 0 0;line-height:1.4}
+.fila{display:flex;gap:8px;margin-top:14px}
+.fila button,.lista button{flex:1;padding:10px;border-radius:10px;border:1px solid #3a414d;background:#232831;color:#e8eaed;font-size:14px;font-family:inherit;text-align:center}
+.lista button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila .pri{background:#3b82f6;border-color:#3b82f6}
+.fila .peligro{background:#3a1d1d;border-color:#7f2d2d;color:#fca5a5}
+.lista{display:flex;flex-direction:column;gap:8px}
+.estilos{display:flex;gap:8px}
+.estilos button{flex:1;padding:12px 6px;border-radius:12px;border:2px solid #3a414d;background:#11141a;color:#e8eaed;font-family:inherit;font-size:13px;font-weight:700}
+.estilos button.sel{border-color:#3b82f6;background:#1b2a44}
+.estilos span{display:block;font-size:18px;margin-bottom:4px;letter-spacing:2px}
+#aviso{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#1c2027;border:1px solid #3a414d;border-radius:10px;padding:8px 14px;font-size:13px;z-index:40;display:none}
+#girar{position:fixed;inset:0;background:#0f1216;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:30;text-align:center;padding:24px}
+#girar div{font-size:60px}
+@media (orientation:portrait){#girar{display:flex}}
+</style>
+</head>
+<body>
+<div id="pad"></div>
+
+<div id="bar">
+  <span id="estado"><span id="dot"></span><span id="jug"></span><span id="txt">Conectando…</span></span>
+  <button class="solo-juego" id="bJuego">🎮 Juego</button>
+  <button class="solo-juego" id="bFull">⛶</button>
+  <button class="solo-juego" id="bAjustes">⚙ Ajustes</button>
+  <button class="solo-edit" id="bAdd">+ Botón</button>
+  <button class="solo-edit" id="bPre">Plantillas</button>
+  <button class="solo-edit" id="bListo">✓ Listo</button>
+</div>
+
+<!-- Ajustes -->
+<div class="modal" id="mAjustes"><div class="caja">
+  <h3>Ajustes</h3>
+  <label>Estilo de los botones</label>
+  <div class="estilos" id="lEstilos"></div>
+  <div class="fila"><button id="aEditar">✎ Editar botones y teclas</button></div>
+  <div class="fila"><button class="pri" id="aCerrar">Cerrar</button></div>
+</div></div>
+
+<!-- Abrir juego -->
+<div class="modal" id="mJuego"><div class="caja">
+  <h3>🎮 Abrir un juego en el PC</h3>
+  <label>Pega el link del juego</label>
+  <input id="gUrl" type="url" inputmode="url" placeholder="https://…" autocomplete="off">
+  <p class="nota">Se abrirá en el navegador del PC. Luego toca la pantalla del juego en el PC una vez para que reciba los botones.</p>
+  <div class="fila"><button id="gCan">Cerrar</button><button class="pri" id="gAbrir">Abrir en el PC</button></div>
+  <label id="gTitRec">Recientes</label>
+  <div class="lista" id="gRec"></div>
+</div></div>
+
+<!-- Editar botón -->
+<div class="modal" id="mBtn"><div class="caja">
+  <h3>Botón</h3>
+  <label>Tipo de botón</label>
+  <select id="fRol">
+    <option value="">Normal (texto libre)</option>
+    <option value="a">Botón de abajo (A / ✕)</option>
+    <option value="b">Botón de la derecha (B / ○)</option>
+    <option value="x">Botón de la izquierda (X / □)</option>
+    <option value="y">Botón de arriba (Y / △)</option>
+    <option value="l">Gatillo izquierdo (LB / L1)</option>
+    <option value="r">Gatillo derecho (RB / R1)</option>
+    <option value="sel">Select / View / Share</option>
+    <option value="start">Start / Menu / Options</option>
+    <option value="dpad">Cruceta (flecha)</option>
+  </select>
+  <p class="nota">Con estilo Xbox o PlayStation, los botones con tipo toman su forma y símbolo de ese mando.</p>
+  <label>Texto (estilo Clásico y botones normales)</label><input id="fTxt" maxlength="14">
+  <label>Tecla que envía al PC</label><select id="fKey"></select>
+  <label>Color al pulsar (estilo Clásico y botones normales)</label>
+  <select id="fCol"><option value="">Azul</option><option value="verde">Verde</option><option value="rojo">Rojo</option><option value="amarillo">Amarillo</option><option value="morado">Morado</option></select>
+  <div class="fila"><button class="peligro" id="fDel">Borrar</button><button id="fCan">Cancelar</button><button class="pri" id="fOk">Guardar</button></div>
+</div></div>
+
+<!-- Plantillas -->
+<div class="modal" id="mPre"><div class="caja">
+  <h3>Plantillas</h3>
+  <div class="lista" id="lPre"></div>
+  <div class="fila"><button id="pCan">Cerrar</button></div>
+</div></div>
+
+<div id="aviso"></div>
+<div id="girar"><div>📱↻</div><b>Gira el teléfono en horizontal</b><span style="color:#9aa1ab;font-size:14px">El control está pensado para usarse acostado, como un mando.</span></div>
+
+<script>
+const KEYS=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789','SPACE','ENTER','SHIFT','CTRL','ALT','TAB','ESC','BACKSPACE','UP','DOWN','LEFT','RIGHT'];
+const NOMBRE={SPACE:'ESPACIO',ENTER:'ENTER',SHIFT:'SHIFT',CTRL:'CTRL',ALT:'ALT',TAB:'TAB',ESC:'ESC',BACKSPACE:'BORRAR',UP:'↑',DOWN:'↓',LEFT:'←',RIGHT:'→'};
+const nom=k=>NOMBRE[k]||k;
+const $=id=>document.getElementById(id);
+
+// Cómo se ve cada tipo de botón en cada estilo: [símbolo, color]
+const ESTILOS={
+  xbox:{n:'Xbox',muestra:'A B X Y',a:['A','#3fb24a'],b:['B','#e2403b'],x:['X','#2f7fd6'],y:['Y','#f4c430'],l:['LB'],r:['RB'],sel:['⧉'],start:['☰']},
+  ps:{n:'PlayStation',muestra:'✕ ○ □ △',a:['✕','#8db4f0'],b:['○','#ff6b6b'],x:['□','#f08ac2'],y:['△','#40c9a2'],l:['L1'],r:['R1'],sel:['SHARE'],start:['OPTIONS']},
+  clasico:{n:'Clásico',muestra:'▢ ▢ ▢'}
+};
+const GRUPO={a:'face',b:'face',x:'face',y:'face',l:'hombro',r:'hombro',sel:'mini',start:'mini',dpad:'dpad'};
+
+// x, y, w, h en % de la pantalla
+function mando(n,k){return[
+  {t:'▲',k:k[0],rol:'dpad',x:15,y:22,w:12,h:25},
+  {t:'◀',k:k[1],rol:'dpad',x:3,y:48,w:12,h:25},
+  {t:'▶',k:k[2],rol:'dpad',x:27,y:48,w:12,h:25},
+  {t:'▼',k:k[3],rol:'dpad',x:15,y:74,w:12,h:22},
+  {t:'L',k:k[4],rol:'l',x:3,y:12,w:13,h:15},
+  {t:'R',k:k[5],rol:'r',x:84,y:12,w:13,h:15},
+  {t:'Y',k:k[6],rol:'y',c:'amarillo',x:73,y:22,w:12,h:25},
+  {t:'X',k:k[7],rol:'x',x:61,y:48,w:12,h:25},
+  {t:'B',k:k[8],rol:'b',c:'rojo',x:85,y:48,w:12,h:25},
+  {t:'A',k:k[9],rol:'a',c:'verde',x:73,y:74,w:12,h:22},
+  {t:'Select',k:'ESC',rol:'sel',x:41,y:76,w:8,h:17},
+  {t:'Start',k:'ENTER',rol:'start',x:51,y:76,w:8,h:17}]}
+const PLANTILLAS={
+  generico:{n:'Mando genérico · flechas + Espacio/X/Z/C',b:mando(1,['UP','LEFT','RIGHT','DOWN','SHIFT','E','C','Z','X','SPACE'])},
+  wasdMando:{n:'Mando genérico · WASD + J/K/U/I',b:mando(2,['W','A','D','S','Q','E','I','U','K','J'])},
+  moto:{n:'Moto / bici (W A S D Z C Q E R)',b:[
+    {t:'◀',k:'A',x:3,y:42,w:18,h:52},
+    {t:'▶',k:'D',x:23,y:42,w:18,h:52},
+    {t:'↺ 360°',k:'Q',x:3,y:13,w:18,h:25,c:'morado'},
+    {t:'↻ 360°',k:'E',x:23,y:13,w:18,h:25,c:'morado'},
+    {t:'Reiniciar',k:'R',x:43,y:72,w:14,h:22,c:'amarillo'},
+    {t:'Flip ↶',k:'Z',x:59,y:13,w:18,h:25,c:'morado'},
+    {t:'Flip ↷',k:'C',x:79,y:13,w:18,h:25,c:'morado'},
+    {t:'Freno',k:'S',x:59,y:42,w:18,h:52,c:'rojo'},
+    {t:'Pedal',k:'W',x:79,y:42,w:18,h:52,c:'verde'}]},
+  flechas:{n:'Flechas + Espacio',b:[
+    {t:'◀',k:'LEFT',rol:'dpad',x:3,y:42,w:18,h:52},
+    {t:'▶',k:'RIGHT',rol:'dpad',x:23,y:42,w:18,h:52},
+    {t:'▲',k:'UP',rol:'dpad',x:13,y:13,w:18,h:26},
+    {t:'▼',k:'DOWN',rol:'dpad',x:61,y:62,w:16,h:32},
+    {t:'Saltar',k:'SPACE',rol:'a',c:'verde',x:79,y:50,w:18,h:44},
+    {t:'Enter',k:'ENTER',rol:'start',x:79,y:13,w:18,h:25}]},
+  wasd:{n:'WASD + Espacio',b:[
+    {t:'W',k:'W',x:16,y:13,w:14,h:28},
+    {t:'A',k:'A',x:2,y:44,w:14,h:28},
+    {t:'S',k:'S',x:16,y:44,w:14,h:28},
+    {t:'D',k:'D',x:30,y:44,w:14,h:28},
+    {t:'Shift',k:'SHIFT',x:16,y:75,w:14,h:20},
+    {t:'Espacio',k:'SPACE',rol:'a',c:'verde',x:76,y:46,w:20,h:46},
+    {t:'E',k:'E',rol:'x',x:60,y:52,w:14,h:30},
+    {t:'R',k:'R',rol:'y',c:'amarillo',x:78,y:13,w:15,h:28}]}
+};
+
+const clon=o=>JSON.parse(JSON.stringify(o));
+const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
+let btns=leer('pad2',null); if(!Array.isArray(btns)) btns=clon(PLANTILLAS.generico.b);
+let estilo=leer('estilo','xbox'); if(!ESTILOS[estilo]) estilo='xbox';
+const guardar=()=>localStorage.setItem('pad2',JSON.stringify(btns));
+
+const pad=$('pad');
+function aspecto(b){
+  const e=ESTILOS[estilo], v=b.rol&&e[b.rol];
+  if(estilo!=='clasico'&&v) return {t:v[0],col:v[1]};
+  return {t:b.t};
+}
+function dibujar(){
+  document.body.className=document.body.className.replace(/\be-\w+/g,'').trim()+' e-'+estilo;
+  pad.innerHTML='';
+  btns.forEach((b,i)=>{
+    const d=document.createElement('div'), a=aspecto(b);
+    let cls='btn';
+    if(estilo!=='clasico'&&b.rol) cls+=' '+GRUPO[b.rol];
+    if((estilo==='clasico'||!b.rol||!a.col)&&b.c) cls+=' c-'+b.c;
+    d.className=cls; d.dataset.i=i;
+    Object.assign(d.style,{left:b.x+'%',top:b.y+'%',width:b.w+'%',height:b.h+'%'});
+    if(a.col) d.style.setProperty('--c',a.col);
+    d.innerHTML=`<span></span><small></small><div class="handle"></div>`;
+    d.children[0].textContent=a.t; d.children[1].textContent=nom(b.k);
+    pad.appendChild(d);
+  });
+}
+dibujar();
+
+function aviso(t){const a=$('aviso');a.textContent=t;a.style.display='block';clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',2500)}
+
+// ---------- Conexión ----------
+const COLJ=['#3b82f6','#ef4444','#22c55e','#ec4899','#eab308','#8b5cf6','#14b8a6','#f97316'];
+let ws;
+function conectar(){
+  ws=new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen=()=>{$('dot').className='ok';$('txt').textContent='Conectado'};
+  ws.onclose=()=>{$('dot').className='';$('txt').textContent='Sin conexión';$('jug').style.display='none';setTimeout(conectar,1000)};
+  ws.onerror=()=>ws.close();
+  ws.onmessage=e=>{
+    const m=e.data;
+    if(m[0]==='j'){const n=+m.slice(1),j=$('jug');j.textContent='Jugador '+n;j.style.background=COLJ[(n-1)%8];j.style.display='inline';$('txt').textContent='';}
+    else if(m==='ok') aviso('✓ Juego abierto en el PC. Tócalo una vez en el PC.');
+    else if(m==='oerror') aviso('Ese link no es válido');
+  };
+}
+if(location.protocol.startsWith('http')) conectar(); else $('txt').textContent='Vista previa';
+const enviar=m=>{if(ws&&ws.readyState===1){ws.send(m);return true}return false};
+setInterval(()=>enviar('p'),800);
+
+// ---------- Jugar (multitáctil, se puede deslizar entre botones) ----------
+let editando=false, teclas=new Set();
+function actualizar(puntos){
+  const activos=new Set();
+  for(const p of puntos){
+    const el=document.elementFromPoint(p.clientX,p.clientY);
+    const b=el&&el.closest('.btn');
+    if(b) activos.add(+b.dataset.i);
+  }
+  pad.querySelectorAll('.btn').forEach(el=>el.classList.toggle('on',activos.has(+el.dataset.i)));
+  const nuevas=new Set([...activos].map(i=>btns[i].k));
+  let vib=false;
+  for(const k of nuevas) if(!teclas.has(k)){enviar('d'+k);vib=true}
+  for(const k of teclas) if(!nuevas.has(k)) enviar('u'+k);
+  teclas=nuevas;
+  if(vib&&navigator.vibrate) navigator.vibrate(12);
+}
+const tactil=e=>{if(editando)return;e.preventDefault();actualizar(e.touches)};
+['touchstart','touchmove','touchend','touchcancel'].forEach(t=>pad.addEventListener(t,tactil,{passive:false}));
+let raton=false; // ratón, para probar en el PC
+pad.addEventListener('mousedown',e=>{if(editando)return;raton=true;actualizar([e])});
+addEventListener('mousemove',e=>{if(raton)actualizar([e])});
+addEventListener('mouseup',()=>{if(raton){raton=false;actualizar([])}});
+const soltar=()=>{actualizar([]);enviar('x')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)soltar()});
+addEventListener('blur',soltar);
+addEventListener('contextmenu',e=>e.preventDefault());
+
+// ---------- Barra ----------
+const abrir=id=>{soltar();$(id).classList.add('ver')}, cerrar=id=>$(id).classList.remove('ver');
+$('bFull').onclick=async()=>{
+  try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:'hide'}); else await document.exitFullscreen(); }catch(e){}
+  try{ await screen.orientation.lock('landscape'); }catch(e){}
+};
+$('bAjustes').onclick=()=>{pintarEstilos();abrir('mAjustes')};
+$('aCerrar').onclick=()=>cerrar('mAjustes');
+$('aEditar').onclick=()=>{cerrar('mAjustes');editando=true;document.body.classList.add('edit')};
+$('bListo').onclick=()=>{editando=false;document.body.classList.remove('edit');guardar()};
+$('bAdd').onclick=()=>{btns.push({t:'Nuevo',k:'SPACE',x:42,y:40,w:16,h:24});guardar();dibujar();abrirBoton(btns.length-1)};
+
+// ---------- Estilos ----------
+function pintarEstilos(){
+  const l=$('lEstilos'); l.innerHTML='';
+  for(const [id,e] of Object.entries(ESTILOS)){
+    const b=document.createElement('button');
+    b.className=id===estilo?'sel':'';
+    b.innerHTML=`<span></span>`; b.firstChild.textContent=e.muestra; b.append(e.n);
+    if(e.a) b.firstChild.style.color=e.a[1];
+    b.onclick=()=>{estilo=id;localStorage.setItem('estilo',JSON.stringify(id));dibujar();pintarEstilos()};
+    l.appendChild(b);
+  }
+}
+
+// ---------- Abrir juego en el PC ----------
+let recientes=leer('juegos',[]);
+function pintarRecientes(){
+  const l=$('gRec'); l.innerHTML='';
+  $('gTitRec').style.display=recientes.length?'block':'none';
+  for(const u of recientes){
+    const b=document.createElement('button');
+    try{const x=new URL(u);b.textContent='▶ '+x.hostname+(x.pathname.length>1?x.pathname:'');}catch(e){b.textContent=u}
+    b.onclick=()=>abrirJuego(u);
+    l.appendChild(b);
+  }
+}
+function abrirJuego(u){
+  u=u.trim(); if(!u) return;
+  if(!/^https?:\/\//i.test(u)) u='https://'+u;
+  if(!enviar('o'+u)) return aviso('No hay conexión con el PC');
+  recientes=[u,...recientes.filter(x=>x!==u)].slice(0,6);
+  localStorage.setItem('juegos',JSON.stringify(recientes));
+  cerrar('mJuego');
+}
+$('bJuego').onclick=()=>{pintarRecientes();abrir('mJuego')};
+$('gCan').onclick=()=>cerrar('mJuego');
+$('gAbrir').onclick=()=>abrirJuego($('gUrl').value);
+$('gUrl').addEventListener('keydown',e=>{if(e.key==='Enter')abrirJuego($('gUrl').value)});
+
+// ---------- Editar: arrastrar, cambiar tamaño, tocar para configurar ----------
+let arr=null;
+pad.addEventListener('pointerdown',e=>{
+  if(!editando)return;
+  const el=e.target.closest('.btn'); if(!el)return;
+  e.preventDefault();
+  const i=+el.dataset.i;
+  arr={i,el,modo:e.target.classList.contains('handle')?'tam':'mover',sx:e.clientX,sy:e.clientY,b0:{...btns[i]},movio:false,id:e.pointerId};
+  el.setPointerCapture(e.pointerId);
+});
+pad.addEventListener('pointermove',e=>{
+  if(!arr||e.pointerId!==arr.id)return;
+  const dx=(e.clientX-arr.sx)/innerWidth*100, dy=(e.clientY-arr.sy)/innerHeight*100;
+  if(Math.abs(e.clientX-arr.sx)+Math.abs(e.clientY-arr.sy)>8) arr.movio=true;
+  if(!arr.movio)return;
+  const b=btns[arr.i], r=Math.round;
+  if(arr.modo==='mover'){
+    b.x=r(Math.min(100-b.w,Math.max(0,arr.b0.x+dx)));
+    b.y=r(Math.min(100-b.h,Math.max(0,arr.b0.y+dy)));
+  }else{
+    b.w=r(Math.min(100-b.x,Math.max(6,arr.b0.w+dx)));
+    b.h=r(Math.min(100-b.y,Math.max(8,arr.b0.h+dy)));
+  }
+  Object.assign(arr.el.style,{left:b.x+'%',top:b.y+'%',width:b.w+'%',height:b.h+'%'});
+});
+const finArr=e=>{
+  if(!arr||e.pointerId!==arr.id)return;
+  const {i,movio}=arr; arr=null;
+  if(movio) guardar(); else abrirBoton(i);
+};
+pad.addEventListener('pointerup',finArr);
+pad.addEventListener('pointercancel',finArr);
+
+KEYS.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=nom(k)+(NOMBRE[k]&&NOMBRE[k]!==k?'  ('+k+')':'');$('fKey').appendChild(o)});
+let actual=-1;
+function abrirBoton(i){actual=i;const b=btns[i];$('fTxt').value=b.t;$('fKey').value=b.k;$('fCol').value=b.c||'';$('fRol').value=b.rol||'';abrir('mBtn')}
+$('fOk').onclick=()=>{
+  const b=btns[actual];
+  b.k=$('fKey').value; b.t=$('fTxt').value||nom(b.k);
+  b.c=$('fCol').value||undefined; b.rol=$('fRol').value||undefined;
+  guardar();dibujar();cerrar('mBtn');
+};
+$('fCan').onclick=()=>cerrar('mBtn');
+$('fDel').onclick=()=>{btns.splice(actual,1);guardar();dibujar();cerrar('mBtn')};
+
+for(const p of Object.values(PLANTILLAS)){
+  const b=document.createElement('button');b.textContent=p.n;
+  b.onclick=()=>{if(confirm('¿Reemplazar los botones actuales por "'+p.n+'"?')){btns=clon(p.b);guardar();dibujar();cerrar('mPre')}};
+  $('lPre').appendChild(b);
+}
+$('bPre').onclick=()=>abrir('mPre');
+$('pCan').onclick=()=>cerrar('mPre');
+</script>
+</body>
+</html>

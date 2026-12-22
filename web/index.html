@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e13">
+<title>ControlX · Tu teléfono como mando para el PC</title>
+<meta name="description" content="Convierte tu teléfono en un mando para jugar en el navegador de tu PC. Varios jugadores a la vez.">
+<style>
+:root{--bg:#0b0e13;--card:#141922;--line:#262d3a;--txt:#e8eaed;--sub:#9aa1ab;--azul:#3b82f6;--verde:#22c55e;--rojo:#ef4444;--amar:#eab308}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+a{color:#93c5fd}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo i{width:34px;height:34px;border-radius:9px;background:var(--azul);display:grid;place-items:center;font-style:normal;font-size:18px}
+.hero{text-align:center;padding:36px 0 28px;position:relative}
+.hero:before{content:"";position:absolute;inset:-40px 0 auto;height:380px;background:radial-gradient(ellipse at 50% 0,#1d3d7a55,transparent 65%);z-index:-1}
+h1{font-size:clamp(30px,6vw,54px);line-height:1.08;margin:0 0 14px;letter-spacing:-.03em}
+h1 span{background:linear-gradient(90deg,#60a5fa,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--sub);font-size:clamp(16px,2.2vw,19px);max-width:620px;margin:0 auto}
+.botones{display:flex;justify-content:center;gap:12px;margin:22px 0 4px}
+.pad{display:inline-flex;gap:10px;margin-top:26px}
+.pad b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#1a1f28;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.grid .conectar{order:-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.card h2{margin:0 0 4px;font-size:20px;display:flex;align-items:center;gap:10px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--azul);display:inline-grid;place-items:center;font-size:14px;flex:none}
+.card p{color:var(--sub);margin:6px 0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:12px;background:var(--azul);color:#fff;font-weight:700;font-size:16px;border:0;cursor:pointer;text-decoration:none;font-family:inherit;width:100%}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:#222935;border:1px solid var(--line)}
+.peq{font-size:13px;color:var(--sub);margin-top:10px}
+.codigo{display:flex;gap:10px}
+.codigo input{flex:1;min-width:0;font:700 clamp(24px,6vw,32px)/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:14px 8px;border-radius:12px;border:2px solid var(--line);background:#0b0e13;color:#60a5fa;outline:none}
+.codigo input:focus{border-color:var(--azul)}
+#error{color:#fca5a5;font-size:14px;min-height:20px;margin-top:8px}
+#ultimo{display:none;margin-top:12px}
+.pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 30px}
+@media (max-width:760px){.pasos{grid-template-columns:1fr 1fr}}
+.paso{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.paso div{font-size:26px}
+.paso b{display:block;margin:6px 0 2px}
+.paso span{color:var(--sub);font-size:14px}
+h3{font-size:22px;margin:36px 0 12px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--sub);margin:10px 0 2px}
+footer{color:var(--sub);font-size:13px;text-align:center;padding:36px 0 46px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><i>🎮</i>ControlX</div>
+    <a href="#ayuda" style="color:var(--sub);text-decoration:none">Ayuda</a>
+  </header>
+
+  <section class="hero">
+    <h1>Tu teléfono es el <span>mando</span><br>de tu PC</h1>
+    <p>Juega en el navegador sin teclado. Instala ControlX en el PC, escribe el código en tu teléfono y listo. Varios amigos pueden conectarse a la vez.</p>
+    <div class="pad"><b style="color:#3fb24a">A</b><b style="color:#e2403b">B</b><b style="color:#2f7fd6">X</b><b style="color:#f4c430">Y</b><b style="color:#8db4f0">✕</b><b style="color:#ff6b6b">○</b><b style="color:#f08ac2">□</b><b style="color:#40c9a2">△</b></div>
+  </section>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="num">1</span>En tu PC</h2>
+      <p>Descarga e instala ControlX. Al abrirlo te muestra un código.</p>
+      <a class="btn" id="descargar" href="ControlX-Instalador.exe" download>⬇ Descargar para Windows</a>
+      <div class="peq">Windows 10 / 11 · 220 KB · gratis</div>
+    </div>
+    <div class="card conectar">
+      <h2><span class="num">2</span>En tu teléfono</h2>
+      <p>Conéctate al mismo WiFi que el PC y escribe el código que aparece en ControlX.</p>
+      <form class="codigo" id="form">
+        <input id="cod" maxlength="8" placeholder="ABC-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+        <button class="btn" style="width:auto" type="submit">Conectar</button>
+      </form>
+      <div id="error"></div>
+      <button class="btn sec" id="ultimo"></button>
+    </div>
+  </div>
+
+  <div class="pasos">
+    <div class="paso"><div>💻</div><b>Instala</b><span>Abre ControlX en el PC (o el PC conectado a tu TV).</span></div>
+    <div class="paso"><div>🔢</div><b>Escribe el código</b><span>En tu teléfono, aquí mismo.</span></div>
+    <div class="paso"><div>🕹️</div><b>Abre tu juego</b><span>En el navegador del PC y haz clic en él.</span></div>
+    <div class="paso"><div>👥</div><b>Juega con amigos</b><span>Cada teléfono es un jugador: 1, 2, 3…</span></div>
+  </div>
+
+  <h3 id="ayuda">Preguntas frecuentes</h3>
+  <details><summary>Windows dice "Windows protegió su PC"</summary><p>Es normal en programas nuevos que no tienen firma comercial. Toca <b>Más información</b> y luego <b>Ejecutar de todas formas</b>.</p></details>
+  <details><summary>Me pregunta por el Firewall</summary><p>Marca <b>Redes privadas</b> y toca <b>Permitir acceso</b>. Sin esto el teléfono no puede llegar al PC.</p></details>
+  <details><summary>El código no conecta</summary><p>El teléfono y el PC deben estar en el <b>mismo WiFi</b> y ControlX debe estar abierto. Si usas datos móviles no funcionará. También puedes escribir la dirección que aparece abajo en la ventana de ControlX (http://192.168…:8765).</p></details>
+  <details><summary>¿Necesito poner el link del juego?</summary><p>No. Abre el juego en el PC como siempre y haz clic en él: el mando envía las teclas a la ventana activa. El botón "Juego" del mando es solo un atajo opcional.</p></details>
+  <details><summary>¿Puedo cambiar los botones?</summary><p>Sí. En el mando toca <b>Ajustes</b> para elegir estilo Xbox, PlayStation o Clásico, y <b>Editar</b> para mover botones y cambiar la tecla de cada uno.</p></details>
+  <details><summary>¿Funciona en una Smart TV sin PC?</summary><p>Por ahora no: ControlX se instala en Windows. Si tu TV está conectada a un PC con Windows (por HDMI), funciona perfecto.</p></details>
+  <details><summary>Desinstalar</summary><p>Configuración de Windows → Aplicaciones → ControlX → Desinstalar.</p></details>
+
+  <footer>ControlX · Tu teléfono como mando</footer>
+</div>
+
+<script>
+const ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const PUERTO=8765;
+const cod=document.getElementById('cod'), err=document.getElementById('error'), ult=document.getElementById('ultimo');
+
+function aIp(c){
+  c=c.toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(c.length!==7) return null;
+  let n=0;
+  for(const ch of c){const v=ABC.indexOf(ch); if(v<0) return null; n=n*32+v;}
+  if(n>0xFFFFFFFF) return null;
+  return [n>>>24&255,n>>>16&255,n>>>8&255,n&255].join('.');
+}
+function ir(c){
+  const ip=aIp(c);
+  if(!ip){err.textContent='Código no válido. Son 7 letras/números, como ABC-1234.';return;}
+  localStorage.setItem('ultimoCodigo',c.toUpperCase());
+  err.textContent='Conectando con tu PC…';
+  location.href=`http://${ip}:${PUERTO}/`;
+}
+cod.addEventListener('input',()=>{
+  let v=cod.value.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,7);
+  cod.value=v.length>3?v.slice(0,3)+'-'+v.slice(3):v;
+  err.textContent='';
+});
+document.getElementById('form').onsubmit=e=>{e.preventDefault();ir(cod.value)};
+const u=localStorage.getItem('ultimoCodigo');
+if(u){ult.style.display='flex';ult.textContent='↻ Volver a conectar a '+u;ult.onclick=()=>ir(u);}
+// En el teléfono, el programa de Windows no sirve: cambiar el texto del botón
+if(/Android|iPhone|iPad/i.test(navigator.userAgent)){
+  const d=document.getElementById('descargar');
+  d.classList.add('sec');
+  d.insertAdjacentHTML('afterend','<div class="peq">Descárgalo desde el PC: abre esta misma página en el navegador del PC.</div>');
+}
+</script>
+</body>
+</html>

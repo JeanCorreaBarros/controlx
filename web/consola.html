@@ -9,6 +9,7 @@
 <script src="personajes.js"></script>
 <style>
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#06080b;color:#eef1f6;font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 button{font-family:inherit;cursor:pointer}
 svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -137,6 +138,20 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #cQr .cuadro{display:flex;gap:30px;align-items:center;max-width:760px}
 #cQr .qr{height:260px}
 #jugando .cuadro{text-align:center}
+#dentro{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;background:#000}
+#dentro.ver{display:flex}
+.d-barra{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#06080b;border-bottom:1px solid #ffffff14;font-size:14px;color:#aab2c0;white-space:nowrap;overflow:hidden}
+.d-barra img{height:26px;border-radius:7px}
+.d-barra b{color:#fff;font-size:16px}
+.d-barra .esp{flex:1}
+.d-aviso{color:#ffd166;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.d-tip b{color:#fff}
+.chico{padding:8px 16px!important;font-size:14px!important;text-decoration:none}
+#dFrame{flex:1;width:100%;border:0;background:#000}
+#filtros{scroll-behavior:smooth}
+#filtros button.pt{border-color:#a78bfa55}
+#filtros button.pt.on{background:#c4b5fd;border-color:#c4b5fd;color:#1a1033}
+.tile .badge.pt{left:auto;right:8px;top:auto;bottom:8px;background:#c4b5fd;color:#1a1033}
 
 /* ---------- Partida propia ---------- */
 #partida{background:#0b1030}
@@ -191,7 +206,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <div class="lado">
     <div class="cab">
       <h2>Únete con tu teléfono</h2>
-      <span class="chip pc-no" id="pcChip"><svg class="i"><use href="#i-pc"/></svg><span>Buscando ControlX en este PC…</span></span>
+      <span class="chip pc-ok" id="pcChip" hidden><svg class="i"><use href="#i-pc"/></svg><span>Teclado del PC activo</span></span>
       <button class="chip acento" id="bFull1"><svg class="i"><use href="#i-full"/></svg>Pantalla completa</button>
     </div>
     <div class="pasos">
@@ -231,7 +246,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
     <span id="chips" style="display:flex;gap:8px;align-items:center"></span>
     <button class="chip libre" id="bLibre"><svg class="i"><use href="#i-plus"/></svg>lugar libre</button>
     <button class="chip" id="bConectar"><svg class="i"><use href="#i-qr"/></svg>Conectar teléfono</button>
-    <span class="chip pc-no" id="pcChip2"><svg class="i"><use href="#i-pc"/></svg><span></span></span>
+    <span class="chip pc-ok" id="pcChip2" hidden><svg class="i"><use href="#i-pc"/></svg><span>Teclado del PC activo</span></span>
     <button class="redondo" id="bFull2" aria-label="Pantalla completa"><svg class="i"><use href="#i-full"/></svg></button>
     <span id="hora"></span>
   </div>
@@ -277,11 +292,24 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <h2>Este juego se juega con teclado</h2>
   <p>Para manejarlo con el móvil, abre <b>ControlX para PC</b> en este computador: así los botones del móvil se convierten en teclas. Sin el programa puedes abrirlo igual y jugar con el teclado.</p>
   <div class="acciones" id="tAcc">
-    <button class="btn-blanco" data-a="abrir"><svg class="i"><use href="#i-play"/></svg>Abrir con teclado</button>
+    <button class="btn-blanco" data-a="abrir" id="tAbrir"><svg class="i"><use href="#i-play"/></svg>Abrir con teclado</button>
     <button class="btn-sec" data-a="bajar"><svg class="i"><use href="#i-down"/></svg>Descargar ControlX</button>
     <button class="btn-sec" data-a="no">Volver</button>
   </div>
 </div></div>
+
+<!-- Juego abierto dentro de la consola -->
+<div id="dentro">
+  <div class="d-barra">
+    <img src="img/icono-192.png" alt="" data-img>
+    <b id="dTit"></b><span id="dAutor"></span>
+    <span id="dAviso" class="d-aviso">Este juego se maneja con teclado</span>
+    <span class="esp"></span>
+    <span class="d-tip">En el móvil: <b>‹ Sala</b> para volver</span>
+        <button class="btn-blanco chico" id="dCerrar">Cerrar</button>
+  </div>
+  <iframe id="dFrame" allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-write; accelerometer; gyroscope" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
 
 <!-- Jugando un juego de teclado con el programa -->
 <div class="capa" id="jugando"><div class="cuadro">
@@ -394,7 +422,7 @@ function mensaje(j,m){
     difundir(); return;
   }
   if(o==='g'){ if(actual==='espera') irPanel(); return; }
-  if(o==='m'){ if(modoTeclado) salirTeclado(); else if(actual==='partida') terminarPartida(true); return; }
+  if(o==='m'){ if(dentroAbierto()) cerrarDentro(); else if(modoTeclado) salirTeclado(); else if(actual==='partida') terminarPartida(true); return; }
   if(o==='x'){ soltarJ(j); return; }
   if(o==='d'||o==='u'){
     const k=m.slice(1).toUpperCase().slice(0,12);
@@ -447,7 +475,7 @@ function pintarJugadores(){
 let pc=null, pcOk=false;
 function pcEstado(ok){
   pcOk=ok;
-  for(const id of ['pcChip','pcChip2']){ const c=$(id); c.className='chip '+(ok?'pc-ok':'pc-no'); c.querySelector('span').textContent=ok?'ControlX para PC: listo':(id==='pcChip'?'Sin ControlX para PC':'Sin programa'); }
+  for(const id of ['pcChip','pcChip2']) $(id).hidden=!ok;
   pintarFicha();
 }
 function pcConectar(){
@@ -469,32 +497,49 @@ function salirTeclado(){ modoTeclado=false; pcEnviar('x'); $('jugando').classLis
 $('jVolver').onclick=salirTeclado;
 
 // ---------- Catálogo ----------
-const FILTROS=[['Todos',''],['Multijugador','Multiplayer'],['Carreras','Racing'],['Arcade','Arcade'],['Deportes','Sports'],['Acción','Action'],['Cooperativo','Co-op'],['Party','Party'],['Plataformas','Platformer'],['Puzzle','Puzzle'],['Disparos','Shooter'],['Retro','Retro']];
+// Fuentes: VibeGamer (vg) y patch.gg (pt)
+const FILTROS=[
+  {n:'Todos',src:'vg',q:''},{n:'Multijugador',src:'vg',q:'Multiplayer'},
+  {n:'patch · Populares',src:'pt',q:'shelf=popular'},{n:'patch · Juntos',src:'pt',q:'shelf=together'},{n:'patch · Nuevos',src:'pt',q:'shelf=new'},
+  {n:'Carreras',src:'vg',q:'Racing'},{n:'Arcade',src:'vg',q:'Arcade'},{n:'Deportes',src:'vg',q:'Sports'},{n:'Acción',src:'vg',q:'Action'},
+  {n:'Cooperativo',src:'vg',q:'Co-op'},{n:'Party',src:'vg',q:'Party'},{n:'Plataformas',src:'vg',q:'Platformer'},{n:'Puzzle',src:'vg',q:'Puzzle'},
+  {n:'Disparos',src:'vg',q:'Shooter'},{n:'Retro',src:'vg',q:'Retro'},
+  {n:'patch · Acción',src:'pt',q:'shelf=genre&category=action'},{n:'patch · Carreras',src:'pt',q:'shelf=genre&category=racing'},
+  {n:'patch · Aventura',src:'pt',q:'shelf=genre&category=adventure'},{n:'patch · Disparos',src:'pt',q:'shelf=genre&category=shooter'},
+  {n:'patch · Estrategia',src:'pt',q:'shelf=genre&category=strategy'}
+];
 const PROPIO={propio:true,slug:'caza-estrellas',name:'Caza Estrellas',maker:'ControlX',tags:['Multijugador','Party','Hasta 8'],desc:'Atrapa todas las estrellas que puedas en 60 segundos. Empuja a tus amigos para robarles las estrellas grandes. Se juega con el móvil, sin instalar nada.'};
-let filtro=0, juegos=[PROPIO], sel=0, offset=0, total=0, cargando=false, zona='fila', cache=new Map();
+let filtro=0, juegos=[PROPIO], sel=0, offset=0, fin=false, cargando=false, zona='fila', cache=new Map();
 function pintarFiltros(){
   const f=$('filtros'); f.innerHTML='';
-  FILTROS.forEach(([n],i)=>{const b=document.createElement('button');b.textContent=n;b.className=(i===filtro?'on':'')+(zona==='filtros'&&i===filtroFoco?' foco':'');b.onclick=()=>{filtroFoco=i;elegirFiltro(i)};f.appendChild(b)});
+  FILTROS.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.n;if(x.src==='pt')b.classList.add('pt');if(i===filtro)b.classList.add('on');if(zona==='filtros'&&i===filtroFoco)b.classList.add('foco');b.onclick=()=>{filtroFoco=i;elegirFiltro(i)};f.appendChild(b)});
+  const foco=f.children[zona==='filtros'?filtroFoco:filtro]; if(foco) f.scrollLeft=Math.max(0,foco.offsetLeft-200);
   $('fila').classList.toggle('inactiva',zona!=='fila');
 }
 let filtroFoco=0;
 async function cargarMas(){
-  if(cargando||(total&&offset>=total))return; cargando=true;
+  if(cargando||fin)return; cargando=true; const fx=filtro, F=FILTROS[fx];
   try{
-    const r=await fetch(`${API}/api/juegos?tag=${encodeURIComponent(FILTROS[filtro][1])}&offset=${offset}`); if(!r.ok)throw 0;
-    const d=await r.json(); total=d.total; offset+=20; juegos.push(...d.games); pintarFila();
-    if(juegos.length<=21) llenarMuro(d.games);
+    const u=F.src==='pt'?`${API}/api/patch?${F.q}&cursor=${offset}`:`${API}/api/juegos?aqui=1&tag=${encodeURIComponent(F.q)}&offset=${offset}`;
+    const r=await fetch(u); if(!r.ok)throw 0; const d=await r.json();
+    if(fx!==filtro){cargando=false;return}
+    if(F.src==='pt'){ offset=d.next==null?offset:d.next; fin=d.next==null||!d.games.length; }
+    else { offset+=20; fin=offset>=d.total; }
+    for(const g of d.games) if(g.detail) cache.set(g.slug,g.detail);
+    juegos.push(...d.games); pintarFila();
+    if(!d.games.length&&!fin){ cargando=false; return cargarMas(); }
+    if(juegos.length<=25) llenarMuro(d.games);
   }catch(e){ aviso('No se pudo cargar el catálogo'); }
   cargando=false;
 }
-function elegirFiltro(i){ filtro=i; juegos=[PROPIO]; sel=0; offset=0; total=0; $('fila').innerHTML=''; pintarFiltros(); pintarFila(); cargarMas(); }
+function elegirFiltro(i){ filtro=i; juegos=[PROPIO]; sel=0; offset=0; fin=false; $('fila').innerHTML=''; pintarFiltros(); pintarFila(); cargarMas(); }
 const ARTE=()=>`<svg viewBox="0 0 120 120" style="width:100%;height:100%"><defs><radialGradient id="ae" cx="50%" cy="40%"><stop offset="0" stop-color="#3a55c8"/><stop offset="1" stop-color="#0c1238"/></radialGradient></defs><rect width="120" height="120" fill="url(#ae)"/>${[[20,20,3],[96,30,4],[30,96,3],[100,96,2],[60,14,2]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r/2}" fill="#fff" opacity=".7"/>`).join('')}<path d="M60 24l9 20 22 2-17 14 5 22-19-11-19 11 5-22-17-14 22-2z" fill="#ffd43b" stroke="#fff3b0" stroke-width="2"/><g transform="translate(10 62) scale(.42)">${P.svg('michi').replace(/<\/?svg[^>]*>/g,'')}</g><g transform="translate(64 62) scale(.42)">${P.svg('zorri').replace(/<\/?svg[^>]*>/g,'')}</g></svg>`;
 function pintarFila(){
   const f=$('fila');
   while(f.children.length<juegos.length){
     const i=f.children.length, g=juegos[i], b=document.createElement('button');
     b.className='tile'+(g.propio?' propio':''); b.onclick=()=>{zona='fila';seleccionar(i);if(sel===i)jugar()};
-    b.innerHTML=g.propio?ARTE()+'<span class="badge">SIN INSTALAR</span>':`<img loading="lazy" alt="" src="${esc(g.thumb)}">`;
+    b.innerHTML=g.propio?ARTE()+'<span class="badge">SIN INSTALAR</span>':`<img loading="lazy" alt="" src="${esc(g.thumb)}">`+(g.src==='patch'?'<span class="badge pt">patch</span>':'');
     f.appendChild(b);
   }
   [...f.children].forEach((t,i)=>t.classList.toggle('sel',i===sel));
@@ -516,8 +561,12 @@ function fondo(src,video){
 function pintarFicha(){
   const g=juegos[sel]; if(!g)return; const d=cache.get(g.slug);
   $('fTit').textContent=g.name;
-  let meta=g.propio?'<span class="ok">Se juega con el móvil · sin instalar</span>':(pcOk?'<span class="ok">Listo para jugar con el móvil</span>':'<span class="tecl">Juego de teclado · móvil con ControlX para PC</span>');
-  meta+=` · por ${esc(d&&d.author?d.author.name:g.maker)}`;
+  let meta;
+  if(g.propio) meta='<span class="ok">Se juega con el móvil · sin instalar</span>';
+  else if(pcOk) meta='<span class="ok">Se juega con el móvil</span>';
+  else meta='<span class="tecl">Se juega con teclado</span>';
+  if(g.players>1) meta+=` · hasta ${g.players} jugadores`;
+  meta+=` · por ${esc(d&&d.author?d.author.name:g.maker)}`+(g.src==='patch'?' en patch.gg':'');
   $('fMeta').innerHTML=meta;
   $('fDesc').textContent=g.propio?g.desc:(d?d.description:'');
   $('fTrailer').hidden=!(d&&d.trailer);
@@ -527,18 +576,19 @@ async function detalle(i){
   if(g.propio){ fondo('data:image/svg+xml;utf8,'+encodeURIComponent(ARTE())); return; }
   fondo(g.thumb);
   let d=cache.get(g.slug);
+  if(!d&&g.src==='patch'){ d={description:g.desc,play:g.play,embed:true,author:{name:g.maker},images:[g.thumb,g.cover],trailer:g.clip?{video:g.clip}:null}; cache.set(g.slug,d); }
   if(!d){ try{const r=await fetch(`${API}/api/juego?slug=${encodeURIComponent(g.slug)}`);if(!r.ok)throw 0;d=await r.json();cache.set(g.slug,d)}catch(e){return} }
   if(sel!==i)return; pintarFicha();
   if(d.images&&d.images[1]) fondo(d.images[1]);
-  if(g.clip) setTimeout(()=>{if(sel===i&&actual==='panel')fondo(g.clip,true)},1500);
+  if(g.clip) setTimeout(()=>{if(sel===i&&actual==='panel'&&!dentroAbierto())fondo(g.clip,true)},1500);
 }
 function jugar(){
   const g=juegos[sel]; if(!g)return;
   if(g.propio) return empezarPartida();
   const d=cache.get(g.slug), url=d&&d.play;
   if(!url){ aviso('Cargando el juego…'); detalle(sel).then(()=>{if(cache.get(g.slug))jugar()}); return; }
-  if(pcOk) entrarTeclado(g,url);
-  else { tFoco=0; pintarTecl(); $('cTeclado').classList.add('ver'); }
+  if(d.embed) return abrirDentro(g,d);
+  aviso('Este juego no se puede abrir aquí');
 }
 $('fJugar').onclick=jugar;
 $('fTrailer').onclick=()=>{const d=cache.get(juegos[sel].slug);if(d&&d.trailer)fondo(d.trailer.video,true)};
@@ -547,14 +597,36 @@ let tFoco=0;
 function pintarTecl(){[...$('tAcc').children].forEach((b,i)=>b.classList.toggle('foco',i===tFoco))}
 function accionTecl(a){
   const g=juegos[sel], d=cache.get(g.slug); $('cTeclado').classList.remove('ver');
-  if(a==='abrir') window.open(d.play,'_blank','noopener');
+  if(a==='abrir'){ if(d.embed) abrirDentro(g,d); else window.open(d.play,'_blank','noopener'); }
   if(a==='bajar') window.open(WEB+'/ControlX-Instalador.exe','_blank','noopener');
 }
 [...$('tAcc').children].forEach(b=>b.onclick=()=>accionTecl(b.dataset.a));
 
+// Jugar dentro de la consola (iframe), sin cambiar de pestaña
+const dentroAbierto=()=>$('dentro').classList.contains('ver');
+function abrirDentro(g,d){
+  const f=$('dFrame');
+  $('dTit').textContent=g.name; $('dAutor').textContent='por '+(d.author&&d.author.name||g.maker)+(g.src==='patch'?' · patch.gg':'');
+  $('dAviso').hidden=pcOk;
+  f.src=d.play; $('dentro').classList.add('ver');
+  if(fondoAct&&fondoAct.pause) fondoAct.pause();
+  if(pcOk){ for(const j of jugadores) j.teclas.clear(); modoTeclado=true; }
+  f.onload=()=>{ try{f.focus();f.contentWindow.focus()}catch(e){} };
+  setTimeout(()=>{ try{f.focus()}catch(e){} },300);
+}
+function cerrarDentro(){
+  $('dFrame').src='about:blank'; $('dentro').classList.remove('ver');
+  if(modoTeclado){ modoTeclado=false; pcEnviar('x'); }
+  window.focus(); aviso('De vuelta en la consola');
+}
+$('dCerrar').onclick=cerrarDentro;
+// si el foco sale del juego (por ejemplo, un clic en la barra), devolverlo
+$('dentro').addEventListener('mouseup',e=>{ if(!e.target.closest('a,button')) setTimeout(()=>$('dFrame').focus(),0); });
+
 // Navegación con el mando del líder o con las flechas del PC
 function navegar(a){
   if($('cQr').classList.contains('ver')){ if(a==='atras'||a==='ok')$('cQr').classList.remove('ver'); return; }
+  if(dentroAbierto()){ if(a==='atras')cerrarDentro(); return; }
   if($('jugando').classList.contains('ver')){ if(a==='atras')salirTeclado(); return; }
   if($('cTeclado').classList.contains('ver')){
     const n=$('tAcc').children.length;

@@ -140,6 +140,16 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #jugando .cuadro{text-align:center}
 #dentro{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;background:#000}
 #dentro.ver{display:flex}
+#dVistas{flex:1;display:grid;gap:3px;background:#05070d;min-height:0}
+#dVistas[hidden]{display:none}
+#dVistas.n2{grid-template-columns:1fr 1fr}
+#dVistas.n3,#dVistas.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.vista{position:relative;min-width:0;min-height:0;overflow:hidden;background:#000}
+.vista iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vista .quien{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:#000a;color:#fff;font:700 13px system-ui;pointer-events:none}
+.vista .quien span{display:flex;width:26px;height:26px}
+.vista .quien svg{width:100%;height:100%}
+.vista.vacia{display:flex;align-items:center;justify-content:center;color:#ffffff55;font:600 15px system-ui}
 .d-barra{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#06080b;border-bottom:1px solid #ffffff14;font-size:14px;color:#aab2c0;white-space:nowrap;overflow:hidden}
 .d-barra img{height:26px;border-radius:7px}
 .d-barra b{color:#fff;font-size:16px}
@@ -346,6 +356,7 @@ html.movil #panel .ayuda,html.movil #bLibre,html.movil #dAviso,html.movil .d-tip
         <button class="btn-blanco chico" id="dCerrar">Cerrar</button>
   </div>
   <iframe id="dFrame" allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-write; accelerometer; gyroscope" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <div id="dVistas" hidden></div>
 </div>
 
 <!-- Jugando un juego de teclado con el programa -->
@@ -437,6 +448,7 @@ async function abrirSala(){
 }
 function quitar(j){
   soltarJ(j);
+  quitarVista(j);
   jugadores=jugadores.filter(x=>x!==j);
   if(j.av) aviso(`<span style="display:flex">${P.svg(j.av)}</span>${esc(j.name)} salió`);
   difundir();
@@ -455,6 +467,7 @@ function mensaje(j,m){
     j.name=(name||'').trim().slice(0,16)||'Jugador '+j.n;
     j.av=P.lista.some(p=>p.id===av)?av:P.lista[0].id;
     j.c=Math.max(0,Math.min(COL.length-1,parseInt(c)||0));
+    if(nuevo&&dividido){ agregarVista(j,0); ordenarVistas(); }
     if(nuevo){ aviso(`<span style="display:flex">${P.svg(j.av)}</span>${esc(j.name)} se unió`); j.recien=Date.now(); }
     difundir(); return;
   }
@@ -465,11 +478,12 @@ function mensaje(j,m){
   if(o==='d'||o==='u'){
     const k=m.slice(1).toUpperCase().slice(0,12);
     if(o==='d'){ if(j.teclas.has(k))return; j.teclas.add(k); } else { if(!j.teclas.delete(k))return; }
+    if(dividido){ teclaVista(j,k,o==='d'); return; }
     if(modoTeclado){ pcEnviar('k'+j.n+'|'+o+k); return; }
     if(o==='d') accion(j,k);
   }
 }
-function soltarJ(j){ if(!j.teclas.size)return; j.teclas.clear(); if(modoTeclado) pcEnviar('x'+j.n); }
+function soltarJ(j){ if(!j.teclas.size)return; if(dividido) for(const k of j.teclas) teclaVista(j,k,false); j.teclas.clear(); if(modoTeclado) pcEnviar('x'+j.n); }
 
 // Teclas del mando → acciones del menú (sirve con cualquier plantilla)
 const DIR={UP:'arriba',W:'arriba',DOWN:'abajo',S:'abajo',LEFT:'izq',A:'izq',RIGHT:'der',D:'der'};
@@ -557,7 +571,9 @@ const FILTROS_TV=[
 const FILTROS=MOVIL?FILTROS_MOVIL:FILTROS_TV;
 if(MOVIL) document.documentElement.classList.add('movil');
 const PROPIO={propio:true,slug:'caza-estrellas',name:'Caza Estrellas',maker:'ControlX',tags:['Multijugador','Party','Hasta 8'],desc:'Atrapa todas las estrellas que puedas en 60 segundos. Empuja a tus amigos para robarles las estrellas grandes. Se juega con el móvil, sin instalar nada.'};
-const INICIO=()=>MOVIL?[]:[PROPIO];
+// Juegos con pantalla dividida: servidos desde este dominio, cada móvil maneja su propia vista
+const DIVIDIDOS=[{dividido:true,slug:'turbo-tails',name:'Turbo Tails',maker:'Turbo Tails',ruta:'juegos/turbo-tails/',extra:'level=jungle',max:4,thumb:'juegos/turbo-tails/portada.webp',tags:['Carreras','Pantalla dividida','Hasta 4'],desc:'Carreras de karts para 1 a 4 jugadores en la misma pantalla. Cada móvil maneja su propio kart y la pantalla se divide para que cada uno vea su carrera. Acelera con ▲, derrapa con A y usa los objetos con B.'}];
+const INICIO=()=>MOVIL?[]:DESDE_PC?[PROPIO]:[PROPIO,...DIVIDIDOS]; // servida por el programa no puede entrar a cada vista
 let filtro=0, juegos=INICIO(), sel=0, offset=0, fin=false, cargando=false, zona='fila', cache=new Map();
 function pintarFiltros(){
   const f=$('filtros'); f.innerHTML='';
@@ -588,7 +604,7 @@ function pintarFila(){
   while(f.children.length<juegos.length){
     const i=f.children.length, g=juegos[i], b=document.createElement('button');
     b.className='tile'+(g.propio?' propio':''); b.onclick=()=>{zona='fila';seleccionar(i);if(sel===i)jugar()};
-    b.innerHTML=g.propio?ARTE()+'<span class="badge">SIN INSTALAR</span>':`<img loading="lazy" alt="" src="${esc(g.thumb)}">`+(g.src==='patch'?'<span class="badge pt">patch</span>':'');
+    b.innerHTML=g.propio?ARTE()+'<span class="badge">SIN INSTALAR</span>':`<img loading="lazy" alt="" src="${esc(g.thumb)}">`+(g.src==='patch'?'<span class="badge pt">patch</span>':g.dividido?'<span class="badge">PANTALLA DIVIDIDA</span>':'');
     f.appendChild(b);
   }
   [...f.children].forEach((t,i)=>t.classList.toggle('sel',i===sel));
@@ -612,19 +628,21 @@ function pintarFicha(){ if(!juegos[sel]) return;
   $('fTit').textContent=g.name;
   let meta;
   if(g.propio) meta='<span class="ok">Se juega con el móvil · sin instalar</span>';
+  else if(g.dividido) meta='<span class="ok">Pantalla dividida · cada móvil es un jugador · sin instalar</span>';
   else if(pcOk) meta='<span class="ok">Se juega con el móvil</span>';
   else if(MOVIL) meta='<span class="tecl" style="color:#86efac">Se juega con el dedo</span>';
   else meta='<span class="tecl">Se juega con teclado</span>';
   if(g.players>1) meta+=` · hasta ${g.players} jugadores`;
   meta+=` · por ${esc(d&&d.author?d.author.name:g.maker)}`+(g.src==='patch'?' en patch.gg':'');
   $('fMeta').innerHTML=meta;
-  $('fDesc').textContent=g.propio?g.desc:(d?d.description:'');
+  $('fDesc').textContent=g.propio||g.dividido?g.desc:(d?d.description:'');
   $('fTrailer').hidden=!(d&&d.trailer);
 }
 async function detalle(i){ if(!juegos[i]) return;
   const g=juegos[i]; if(!g)return;
   if(g.propio){ fondo('data:image/svg+xml;utf8,'+encodeURIComponent(ARTE())); return; }
   fondo(g.thumb);
+  if(g.dividido) return;
   let d=cache.get(g.slug);
   if(!d&&g.src==='patch'){ d={description:g.desc,play:g.play,embed:true,author:{name:g.maker},images:[g.thumb,g.cover],trailer:g.clip?{video:g.clip}:null}; cache.set(g.slug,d); }
   if(!d){ try{const r=await fetch(`${API}/api/juego?slug=${encodeURIComponent(g.slug)}`);if(!r.ok)throw 0;d=await r.json();cache.set(g.slug,d)}catch(e){return} }
@@ -635,6 +653,7 @@ async function detalle(i){ if(!juegos[i]) return;
 function jugar(){
   const g=juegos[sel]; if(!g)return;
   if(g.propio) return empezarPartida();
+  if(g.dividido) return abrirDividido(g);
   const d=cache.get(g.slug), url=d&&d.play;
   if(!url){ aviso('Cargando el juego…'); detalle(sel).then(()=>{if(cache.get(g.slug))jugar()}); return; }
   if(d.embed) return abrirDentro(g,d);
@@ -665,11 +684,63 @@ function abrirDentro(g,d){
   setTimeout(()=>{ try{f.focus()}catch(e){} },300);
 }
 function cerrarDentro(){
+  if(dividido) cerrarDividido();
   $('dFrame').src='about:blank'; $('dentro').classList.remove('ver');
   if(modoTeclado){ modoTeclado=false; pcEnviar('x'); }
   window.focus(); aviso('De vuelta en la consola');
 }
 $('dCerrar').onclick=cerrarDentro;
+
+// ---------- Pantalla dividida ----------
+// Cada jugador tiene su propia copia del juego (window.name = cx<n>) y todas entran a la misma sala.
+// Las teclas de cada móvil se mandan solo a su copia, así que no hace falta el programa del PC.
+let dividido=null; // {g, sala, vistas: Map(n → {caja, frame})}
+const CODIGO={UP:'ArrowUp',DOWN:'ArrowDown',LEFT:'ArrowLeft',RIGHT:'ArrowRight',SPACE:'Space',ENTER:'Enter',ESC:'Escape',SHIFT:'ShiftLeft',CTRL:'ControlLeft',ALT:'AltLeft',TAB:'Tab',BACKSPACE:'Backspace'};
+const codigoDe=k=>CODIGO[k]||(/^[A-Z]$/.test(k)?'Key'+k:/^[0-9]$/.test(k)?'Digit'+k:k);
+function abrirDividido(g){
+  if(!jugadores.length) return aviso('Conecta al menos un móvil');
+  for(const k of Object.keys(sessionStorage)) if(/^cx\d+:/.test(k)) sessionStorage.removeItem(k);
+  const sala='CX'+Array.from({length:4},()=>ALF[Math.floor(Math.random()*ALF.length)]).join('');
+  dividido={g,sala,vistas:new Map(),anfitrion:null};
+  $('dTit').textContent=g.name; $('dAutor').textContent='Pantalla dividida';
+  $('dAviso').hidden=true; $('dFrame').hidden=true; $('dVistas').hidden=false; $('dVistas').innerHTML='';
+  $('dentro').classList.add('ver'); if(fondoAct&&fondoAct.pause) fondoAct.pause();
+  for(const j of jugadores) j.teclas.clear();
+  jugadores.slice(0,g.max).forEach((j,i)=>agregarVista(j,i?4000:0));
+  ordenarVistas();
+  aviso(jugadores.length>1?'Pantalla dividida: cada móvil maneja su propia vista':'Cuando entre otro móvil, la pantalla se divide sola',5000);
+}
+function agregarVista(j,espera){
+  const D=dividido; if(!D||D.vistas.has(j.n)||D.vistas.size>=D.g.max) return;
+  const caja=document.createElement('div'); caja.className='vista';
+  const f=document.createElement('iframe'); f.name='cx'+j.n; f.allow='autoplay; fullscreen; gamepad';
+  const quien=document.createElement('div'); quien.className='quien';
+  quien.innerHTML='<span>'+(j.av?P.svg(j.av):'')+'</span>'+esc(j.name||'Jugador '+j.n);
+  caja.append(f,quien); $('dVistas').appendChild(caja);
+  if(D.anfitrion==null){ D.anfitrion=j.n; sessionStorage.setItem('cx'+j.n+':tt-host',D.sala); }
+  const url=D.g.ruta+'?room='+D.sala+(D.g.extra?'&'+D.g.extra:'')+'&cxname='+encodeURIComponent((j.name||'Jugador '+j.n).slice(0,12))+(D.vistas.size?'&cxmute=1':'');
+  setTimeout(()=>{ if(dividido===D) f.src=url; },espera);
+  D.vistas.set(j.n,{caja,frame:f});
+}
+function quitarVista(j){
+  const D=dividido; if(!D) return; const v=D.vistas.get(j.n); if(!v) return;
+  v.frame.src='about:blank'; v.caja.remove(); D.vistas.delete(j.n); ordenarVistas();
+}
+function ordenarVistas(){
+  const c=$('dVistas'); c.querySelectorAll('.vacia').forEach(e=>e.remove());
+  const n=Math.max(1,c.children.length); c.className='n'+n;
+  if(n===3){ const v=document.createElement('div'); v.className='vista vacia'; v.textContent='Conecta otro móvil para jugar aquí'; c.appendChild(v); }
+}
+function teclaVista(j,k,abajo){
+  const v=dividido&&dividido.vistas.get(j.n); if(!v) return;
+  try{ const w=v.frame.contentWindow; const code=codigoDe(k);
+    w.dispatchEvent(new w.KeyboardEvent(abajo?'keydown':'keyup',{code,key:code.replace(/^Key|^Digit/,''),bubbles:true,cancelable:true})); }catch(e){}
+}
+function cerrarDividido(){
+  if(!dividido) return;
+  for(const v of dividido.vistas.values()) v.frame.src='about:blank';
+  dividido=null; $('dVistas').innerHTML=''; $('dVistas').hidden=true; $('dFrame').hidden=false;
+}
 $('dInstalar').onclick=()=>{ const a=document.createElement('a'); a.href=WEB+'/ControlX-Instalador.exe'; a.download='ControlX-Instalador.exe'; document.body.appendChild(a); a.click(); a.remove(); aviso('Descargando el instalador. Si Windows avisa, toca Más información y luego Ejecutar de todas formas',7000); };
 // si el foco sale del juego (por ejemplo, un clic en la barra), devolverlo
 $('dentro').addEventListener('mouseup',e=>{ if(!e.target.closest('a,button')) setTimeout(()=>$('dFrame').focus(),0); });

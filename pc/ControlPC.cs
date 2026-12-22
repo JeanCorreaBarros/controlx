@@ -435,7 +435,7 @@ class Ventana : Form {
 
     var consola = new Button { Text = "Abrir la consola", Left = 340, Top = 22, Width = 160, Height = 40, FlatStyle = FlatStyle.Flat, BackColor = Color.White, ForeColor = Color.FromArgb(15, 18, 22), Font = new Font("Segoe UI", 10f, FontStyle.Bold), Cursor = Cursors.Hand };
     consola.FlatAppearance.BorderSize = 0;
-    consola.Click += delegate { Servidor.AbrirUrl("http://localhost:" + Programa.PUERTO + "/consola"); };
+    consola.Click += delegate { Servidor.AbrirUrl("https://" + Programa.SITIO + "/consola.html"); }; // la web se conecta sola a este programa
     Controls.Add(consola);
 
     var caja = new Panel { Left = 20, Top = 84, Width = 480, Height = 206, BackColor = Color.FromArgb(26, 30, 37) };

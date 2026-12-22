@@ -273,7 +273,10 @@ body.web #bJuego{display:none}
   <h3>Ajustes</h3>
   <label>Estilo de los botones</label>
   <div class="estilos" id="lEstilos"></div>
+  <label>Configuración</label>
+  <p class="nota" id="cfgTxt"></p>
   <div class="fila"><button id="aEditar">✎ Editar botones y teclas</button></div>
+  <div class="fila"><button id="aCfgBorrar" hidden>↺ Usar la general en este juego</button></div>
   <div class="fila"><button class="pri" id="aCerrar">Cerrar</button></div>
 </div></div>
 
@@ -323,6 +326,7 @@ body.web #bJuego{display:none}
   <p class="nota">Con estilo Xbox o PlayStation, los botones con tipo toman su forma y símbolo de ese mando.</p>
   <label>Texto (estilo Clásico y botones normales)</label><input id="fTxt" maxlength="14">
   <label>Tecla que envía al PC</label><select id="fKey"></select>
+  <p class="nota">También puede ser un clic del ratón: elige 🖱 Clic o 🖱 Clic derecho (al principio de la lista).</p>
   <label>Color al pulsar (estilo Clásico y botones normales)</label>
   <select id="fCol"><option value="">Azul</option><option value="verde">Verde</option><option value="rojo">Rojo</option><option value="amarillo">Amarillo</option><option value="morado">Morado</option></select>
   <div class="fila"><button class="peligro" id="fDel">Borrar</button><button id="fCan">Cancelar</button><button class="pri" id="fOk">Guardar</button></div>
@@ -339,8 +343,8 @@ body.web #bJuego{display:none}
 <div id="girar"><div>📱↻</div><b>Gira el teléfono en horizontal</b><span style="color:#9aa1ab;font-size:14px">El control está pensado para usarse acostado, como un mando.</span></div>
 
 <script>
-const KEYS=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789','SPACE','ENTER','SHIFT','CTRL','ALT','TAB','ESC','BACKSPACE','UP','DOWN','LEFT','RIGHT'];
-const NOMBRE={SPACE:'ESPACIO',ENTER:'ENTER',SHIFT:'SHIFT',CTRL:'CTRL',ALT:'ALT',TAB:'TAB',ESC:'ESC',BACKSPACE:'BORRAR',UP:'↑',DOWN:'↓',LEFT:'←',RIGHT:'→'};
+const KEYS=['CLIC','CLICDER',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789','SPACE','ENTER','SHIFT','CTRL','ALT','TAB','ESC','BACKSPACE','UP','DOWN','LEFT','RIGHT'];
+const NOMBRE={CLIC:'🖱 Clic',CLICDER:'🖱 Clic derecho',SPACE:'ESPACIO',ENTER:'ENTER',SHIFT:'SHIFT',CTRL:'CTRL',ALT:'ALT',TAB:'TAB',ESC:'ESC',BACKSPACE:'BORRAR',UP:'↑',DOWN:'↓',LEFT:'←',RIGHT:'→'};
 const nom=k=>NOMBRE[k]||k;
 const $=id=>document.getElementById(id);
 
@@ -401,7 +405,23 @@ const clon=o=>JSON.parse(JSON.stringify(o));
 const leer=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??def}catch(e){return def}};
 let btns=leer('pad2',null); if(!Array.isArray(btns)) btns=clon(PLANTILLAS.generico.b);
 let estilo=leer('estilo','xbox'); if(!ESTILOS[estilo]) estilo='xbox';
-const guardar=()=>localStorage.setItem('pad2',JSON.stringify(btns));
+// Configuración general ('pad2') y una por juego ('pad:<juego>'), que se carga sola al abrirlo en la consola
+let juegoAct=null; // {slug, name}
+const claveCfg=()=>juegoAct?'pad:'+juegoAct.slug:'pad2';
+const guardar=()=>localStorage.setItem(claveCfg(),JSON.stringify(btns));
+function cargarCfg(){
+  let b=juegoAct&&leer('pad:'+juegoAct.slug,null);
+  const propia=Array.isArray(b);
+  if(!propia){ b=leer('pad2',null); if(!Array.isArray(b)) b=clon(PLANTILLAS.generico.b); }
+  btns=b; if(typeof dibujar==='function'){ soltar(); dibujar(); } pintarCfg(); return propia;
+}
+function pintarCfg(){
+  const t=$('cfgTxt'), b=$('aCfgBorrar'); if(!t) return;
+  if(!juegoAct){ t.textContent='Usas la configuración general. Abre un juego en la consola para guardar una solo para ese juego.'; b.hidden=true; return; }
+  const propia=Array.isArray(leer('pad:'+juegoAct.slug,null));
+  t.textContent=propia?'Configuración guardada para '+juegoAct.name+'. Los cambios se guardan solo para este juego.':'Jugando '+juegoAct.name+'. Si editas los botones ahora, se guardan solo para este juego.';
+  b.hidden=!propia;
+}
 
 const pad=$('pad');
 function aspecto(b){
@@ -454,6 +474,11 @@ function recibir(m){
   else if(m==='f'){aviso('La sala está llena');}
   else if(m==='ok') aviso('✓ Juego abierto en el PC. Tócalo una vez en el PC.');
   else if(m==='oerror') aviso('Ese link no es válido');
+  else if(m[0]==='J'){ // la consola avisa qué juego está abierto
+    const [slug,name]=m.slice(1).split('|'); const antes=juegoAct&&juegoAct.slug;
+    juegoAct=slug?{slug:slug.slice(0,60),name:(name||slug).slice(0,40)}:null;
+    if((juegoAct&&juegoAct.slug)!==antes){ const propia=cargarCfg(); if(propia) aviso('🎮 Botones de '+juegoAct.name+' cargados'); }
+  }
 }
 function conectarPc(){
   ws=new WebSocket(`ws://${location.host}/ws`);
@@ -582,8 +607,8 @@ function actualizar(puntos){
   pad.querySelectorAll('.btn').forEach(el=>el.classList.toggle('on',activos.has(+el.dataset.i)));
   const nuevas=new Set([...activos].map(i=>btns[i].k));
   let vib=false;
-  for(const k of nuevas) if(!teclas.has(k)){enviar('d'+k);vib=true}
-  for(const k of teclas) if(!nuevas.has(k)) enviar('u'+k);
+  for(const k of nuevas) if(!teclas.has(k)){pulsar('d',k);vib=true}
+  for(const k of teclas) if(!nuevas.has(k)) pulsar('u',k);
   teclas=nuevas;
   if(vib&&navigator.vibrate) navigator.vibrate(12);
 }
@@ -594,6 +619,8 @@ pad.addEventListener('mousedown',e=>{if(editando)return;raton=true;actualizar([e
 addEventListener('mousemove',e=>{if(raton)actualizar([e])});
 addEventListener('mouseup',()=>{if(raton){raton=false;actualizar([])}});
 const soltar=()=>{actualizar([]);enviar('x')};
+// Los botones de clic mueven el ratón del PC; los demás envían su tecla
+function pulsar(o,k){ if(k==='CLIC') enviar('c'+o+'L'); else if(k==='CLICDER') enviar('c'+o+'R'); else enviar(o+k); }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)soltar()});
 addEventListener('blur',soltar);
 addEventListener('contextmenu',e=>e.preventDefault());
@@ -621,9 +648,10 @@ $('bFull').onclick=()=>{
 $('fCerrar').onclick=()=>cerrar('mFull');
 const esIos=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 $(esIos?'fAndroid':'fIos').style.display='none';
-$('bAjustes').onclick=()=>{pintarEstilos();abrir('mAjustes')};
+$('bAjustes').onclick=()=>{pintarEstilos();pintarCfg();abrir('mAjustes')};
 $('aCerrar').onclick=()=>cerrar('mAjustes');
 $('aEditar').onclick=()=>{cerrar('mAjustes');editando=true;document.body.classList.add('edit')};
+$('aCfgBorrar').onclick=()=>{ if(!juegoAct) return; if(confirm('¿Borrar los botones guardados para '+juegoAct.name+' y usar la configuración general?')){ localStorage.removeItem('pad:'+juegoAct.slug); cargarCfg(); aviso('Usando la configuración general'); } };
 $('bListo').onclick=()=>{editando=false;document.body.classList.remove('edit');guardar();ubicarTpad()};
 $('bAdd').onclick=()=>{btns.push({t:'Nuevo',k:'SPACE',x:42,y:40,w:16,h:24});guardar();dibujar();abrirBoton(btns.length-1)};
 

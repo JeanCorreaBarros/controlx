@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ms">
+  <head><script>/* ControlX: pantalla dividida */(function(){
+try{
+  var id=(window.name||'').indexOf('cx')===0?window.name:''; if(!id) return;
+  var pre=id+':', q=new URLSearchParams(location.search);
+  // Guardado separado por vista (cada jugador tiene su propia partida)
+  function envolver(real){ return {
+    getItem:function(k){return real.getItem(pre+k)}, setItem:function(k,v){real.setItem(pre+k,String(v))},
+    removeItem:function(k){real.removeItem(pre+k)}, clear:function(){}, key:function(i){return real.key(i)}, get length(){return real.length} }; }
+  var ss=envolver(window.sessionStorage), ls=envolver(window.localStorage);
+  Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return ss}});
+  Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return ls}});
+  // El servidor del juego (TURN, guardado en la nube, registro) no acepta otras webs: responder "no disponible"
+  var f0=window.fetch; window.fetch=function(u){ var s=String(u&&u.url||u); if(/^\/api\//.test(s)) return Promise.resolve(new Response('{"ok":false}',{status:503,headers:{'Content-Type':'application/json'}})); return f0.apply(this,arguments); };
+  // Las teclas las suelta la consola: si el foco pasa a otra vista, no soltar las de esta
+  var alEscuchar=window.addEventListener;
+  window.addEventListener=function(tipo){ if(tipo==='blur') return; return alEscuchar.apply(this,arguments); };
+  if(q.get('cxmute')){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){ var Mudo=function(o){ var c=new AC(o), g=c.createGain(); g.gain.value=0; g.connect(c.destination);
+      Object.defineProperty(c,'destination',{value:g}); return c; }; Mudo.prototype=AC.prototype;
+      window.AudioContext=Mudo; if(window.webkitAudioContext) window.webkitAudioContext=Mudo; }
+    var jugar=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){ this.muted=true; return jugar.apply(this,arguments); };
+  }
+  if(q.get('cxname')) ls.setItem('cx-apodo',q.get('cxname'));
+  var cx=window.__cx={host:!!q.get('cxhost'),code:q.get('cxcode')||'',name:q.get('cxname')||'',codigo:'',dentro:false};
+  // Entrar solo a la casa: el anfitrión la abre y los demás escriben el código que les pasa la consola
+  var ultimo=0, $=function(i){var e=document.getElementById(i);return e&&e.offsetParent?e:null};
+  var escribir=function(el,v){ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); };
+  setInterval(function(){
+    var b=document.getElementById('room-code-banner'), m=b&&(b.textContent||'').match(/TOKKI-(\d{4})/);
+    if(m&&m[1]!=='0000'&&b.offsetParent!==null){ cx.dentro=true; if(cx.host) cx.codigo=m[1]; }
+    if(cx.dentro) return;
+    var ahora=Date.now(); if(ahora-ultimo<1500) return;
+    var nom=$('start-player-name'); if(nom&&cx.name&&nom.value!==cx.name) escribir(nom,cx.name);
+    var mp=$('start-mp-btn'); if(mp){ ultimo=ahora; mp.click(); return; }
+    var h=$('start-host-btn'), c=$('start-mp-code'), j=$('start-join-btn');
+    if(cx.host&&h){ ultimo=ahora+6000; h.click(); return; }
+    if(!cx.host&&cx.code&&c&&j){ ultimo=ahora+8000; escribir(c,cx.code); j.click(); }
+  },500);
+}catch(e){}
+})();</script>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Misi Rumah Tokki</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fon Google tidak menyekat paparan pertama: skrin mula dipapar dengan fon sistem dahulu -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <script type="module" crossorigin src="/juegos/misi-rumah-tokki/assets/index-DQHEzQFw.js"></script>
+    <link rel="modulepreload" crossorigin href="/juegos/misi-rumah-tokki/assets/vendor-three-DDZnNLCF.js">
+    <link rel="modulepreload" crossorigin href="/juegos/misi-rumah-tokki/assets/vendor-physics-D2pMobK8.js">
+    <link rel="stylesheet" crossorigin href="/juegos/misi-rumah-tokki/assets/index-BPnT7naA.css">
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Start Screen Overlay (MULA MAIN) -->
+    <div id="start-screen-overlay" class="start-screen-overlay open" role="dialog" aria-modal="true" aria-label="Skrin Utama Misi Rumah Tokki">
+      <!-- Bucu atas: butang kayu bulat (salinan butang HUD yang sama) -->
+      <div class="start-corner" aria-label="Tetapan pantas">
+        <button id="start-sound-btn" type="button" class="wood-round-btn" title="Bisukan bunyi" aria-label="Bisukan semua bunyi" aria-pressed="false">
+          <span aria-hidden="true">🔊</span>
+        </button>
+        <button id="start-fullscreen-btn" type="button" class="wood-round-btn" title="Skrin Penuh" aria-label="Togol Skrin Penuh">
+          <span aria-hidden="true">⛶</span>
+        </button>
+      </div>
+      <div class="start-screen-card">
+        <div class="start-badge">🏡 DUNIA TERBUKA 3D KAMPUNG</div>
+        <h1 id="start-title-btn" class="start-title" title="Misi Rumah Tokki">🏡 MISI RUMAH TOKKI</h1>
+        <p class="start-subtitle">Terokai Rumah Tokki, kumpul syiling, lumba Go-Kart &amp; bertahan waktu malam bersama sepupu!</p>
+
+        <div class="start-field">
+          <label for="start-player-name" class="start-label">Masukkan Nama Anda</label>
+          <input
+            id="start-player-name"
+            type="text"
+            maxlength="14"
+            class="start-input"
+            placeholder="Contoh: Nusaibah / Abang"
+            autocomplete="nickname"
+          />
+          <div id="start-name-error" class="start-name-error" role="alert"></div>
+          <div class="start-name-chips">
+            <button type="button" class="start-name-chip" data-name="Nusaibah">Nusaibah</button>
+            <button type="button" class="start-name-chip" data-name="Suwaibah">Suwaibah</button>
+            <button type="button" class="start-name-chip" data-name="Abang">Abang</button>
+            <button type="button" class="start-name-chip" data-name="Adik">Adik</button>
+          </div>
+        </div>
+
+        <div id="start-main-actions" class="start-mode-grid">
+          <button id="start-solo-btn" type="button" class="start-mode-btn solo">
+            <span class="start-btn-icon">▶️</span>
+            <span class="start-btn-text">
+              <strong>MULA MAIN (SOLO)</strong>
+              <small>Main seorang diri di Rumah Tokki</small>
+            </span>
+          </button>
+
+          <button id="start-mp-btn" type="button" class="start-mode-btn mp">
+            <span class="start-btn-icon">👨‍👩‍👧‍👦</span>
+            <span class="start-btn-text">
+              <strong>MAIN SEPUPU (MULTIPLAYER)</strong>
+              <small>Buat bilik atau masuk kod 4-digit</small>
+            </span>
+          </button>
+        </div>
+
+        <div id="start-mp-panel" class="start-mp-panel" style="display: none">
+          <div class="start-mp-choices">
+            <button id="start-host-btn" type="button" class="start-mp-action host">
+              🏠 Buat Bilik (Host)
+            </button>
+            <div class="start-mp-join-box">
+              <input
+                id="start-mp-code"
+                type="text"
+                inputmode="numeric"
+                maxlength="10"
+                class="start-mp-code-input"
+                placeholder="Kod 4-Digit (cth: 4821)"
+              />
+              <button id="start-join-btn" type="button" class="start-mp-action join">
+                🔑 Masuk Bilik (Join)
+              </button>
+            </div>
+          </div>
+          <div id="start-mp-status" class="start-mp-status"></div>
+          <button id="start-mp-back-btn" type="button" class="start-mp-back-btn">
+            ⬅️ Kembali Pilih Mod
+          </button>
+        </div>
+
+        <div class="start-bottom-row">
+          <button id="start-cloud-btn" type="button" class="start-cloud-btn" title="Saya ada kod simpanan">🔑 Kod Simpanan</button>
+          <button id="start-graphics-btn" type="button" class="start-cloud-btn start-graphics-btn" title="Grafik: Auto atau Lancar (untuk telefon lama)" aria-pressed="false">
+            ⚡ <span id="start-graphics-label">Grafik: Auto</span>
+          </button>
+        </div>
+
+        <button id="start-admin-btn" type="button" class="start-admin-btn" style="display: none">
+          👑 Buka Panel Pemantau Admin
+        </button>
+      </div>
+    </div>
+
+    <!-- Sorok-Sorok Zombi: status pusingan dan skrin gelap zombi semasa 25 saat menyorok -->
+    <div id="hs-hud" class="hs-hud" role="status" aria-live="polite"></div>
+    <!-- Sungai Barat-Belakang: masa lumba rakit dan lompat batu -->
+    <div id="sungai-hud" class="hs-hud sungai-hud" role="status" aria-live="polite"></div>
+    <div id="hs-dark" class="hs-dark" aria-live="assertive">
+      <div class="hs-dark-card">
+        <div class="hs-dark-title">🧟 Anda ZOMBI!</div>
+        <div class="hs-dark-sub">Tutup mata… sepupu sedang menyorok</div>
+        <div id="hs-dark-count" class="hs-dark-count">25</div>
+      </div>
+    </div>
+
+    <!-- Red Screen Edge Vignette Flash on Damage -->
+    <div id="damage-vignette" aria-hidden="true"></div>
+
+    <!-- Kid-friendly Faint / Rescue Overlay -->
+    <div id="faint-overlay" role="alertdialog" aria-modal="true">
+      <div class="faint-card">
+        <div class="faint-icon">😵❤️</div>
+        <h2 class="faint-title">Pengsan! Tokki Selamatkan Kamu</h2>
+        <p class="faint-desc">Jangan risau — semua syiling kamu selamat! Tokki bawa kamu berehat di rumah...</p>
+      </div>
+    </div>
+
+    <!-- Celebration Toast Banner -->
+    <div id="toast-banner" role="status" aria-live="polite"></div>
+    <div id="rank-toast" class="rank-toast" role="status" aria-live="polite"></div>
+    <div id="army-unlock-banner" role="status" aria-live="polite"></div>
+
+    <!-- Boss HP Bar (Midnight Giant Tokki Zombie!) -->
+    <div id="boss-hp-wrap" role="status" aria-live="polite">
+      <div id="boss-hp-text" class="boss-hp-text">👑 RAJA ZOMBI TOKKI • 35 / 35 HP</div>
+      <div class="boss-hp-track">
+        <div id="boss-hp-fill" class="boss-hp-fill"></div>
+      </div>
+    </div>
+
+    <!-- Co-op Dynamic Emergency Event Banner -->
+    <div id="coop-event-banner" role="status" aria-live="polite"></div>
+
+    <!-- Kecemasan Kuiz (main solo): soalan kecil semasa kecemasan -->
+    <div id="emergency-quiz" class="emergency-quiz" role="dialog" aria-labelledby="emergency-quiz-title" hidden>
+      <div class="emergency-quiz-card">
+        <div class="emergency-quiz-head">
+          <span id="emergency-quiz-title" class="emergency-quiz-title"></span>
+          <button id="emergency-quiz-later" type="button" class="emergency-quiz-later">Nanti</button>
+        </div>
+        <div id="emergency-quiz-question" class="quiz-question-box"></div>
+        <div id="emergency-quiz-options" class="quiz-options-grid"></div>
+        <div id="emergency-quiz-feedback" class="quiz-feedback" aria-live="polite"></div>
+      </div>
+    </div>
+    <button id="emergency-quiz-btn" type="button" class="emergency-quiz-btn">🌟 Cahaya Ilmu</button>
+
+    <!-- Live Top/Status Banners -->
+    <div id="kart-race-hud" role="status" aria-live="polite"></div>
+    <div id="kart-countdown-banner" role="status" aria-live="polite"></div>
+    <div id="soccer-scoreboard-hud" role="status" aria-live="polite"></div>
+    <div id="battle-scoreboard" role="status" aria-live="polite"></div>
+    <div id="race-timer-pill" role="status" aria-live="polite"></div>
+    <div id="energy-buff-pill" role="status" aria-live="polite"></div>
+    <div id="low-gravity-pill" role="status" aria-live="polite"></div>
+
+    <!-- Fishing Timing Bar -->
+    <div id="fishing-bar-wrap" aria-label="Bar tarikan memancing">
+      <div class="fishing-bar-track">
+        <div id="fishing-green-zone" class="fishing-green-zone"></div>
+        <div id="fishing-bar-pointer" class="fishing-bar-pointer"></div>
+      </div>
+    </div>
+
+    <!-- Unified Compact Bottom Contextual Action Dock (bottom: 70px, right above chat icon!) -->
+    <div id="contextual-action-dock" aria-label="Tindakan kontekstual">
+      <div id="surau-action-bar">
+        <button id="surau-wuduk-btn" type="button" class="surau-btn wuduk">💧 Ambil Wuduk</button>
+        <button id="surau-pray-btn" type="button" class="surau-btn pray">🤲 Solat / Rehat</button>
+        <button id="surau-donate-btn" type="button" class="surau-btn donate">💝 Derma (50 💰)</button>
+      </div>
+
+      <div id="kart-controls-bar">
+        <button id="kart-drive-btn" type="button" class="kart-action-btn drive">🏎️ Pandu Kart</button>
+        <button id="kart-race-btn" type="button" class="kart-action-btn race">🏁 Mula Lumba</button>
+      </div>
+
+      <button id="soccer-kick-btn" type="button" title="Sepak Kuat (F / E)">⚽ Sepak</button>
+      <div id="soccer-match-bar">
+        <button id="soccer-solo-btn" type="button" class="soccer-mode-btn solo">⚽ Bola Solo AI</button>
+        <button id="soccer-pvp-btn" type="button" class="soccer-mode-btn pvp">⚽ Merah vs Biru</button>
+        <button id="soccer-stop-btn" type="button" class="soccer-mode-btn stop" style="display: none">🏳️ Tamat Bola</button>
+      </div>
+
+      <div class="arena-btn-row">
+        <button id="battle-toggle-btn" type="button">⚔️ Mula Perang</button>
+        <button id="ctf-toggle-btn" type="button">🚩 Tawan Bendera</button>
+      </div>
+
+      <button id="fish-action-btn" type="button">🎣 Baling Kail</button>
+      <button id="pg-swing-btn" type="button" title="Naik / Turun Buaian (E)">🪢 Naik Buaian</button>
+      <button id="pg-slide-btn" type="button" title="Luncur Gelongsor (E)">🛝 Gelongsor</button>
+      <button id="tokki-advice-btn" type="button">💬 Nasihat Tokki</button>
+      <button id="tokki-tajwid-btn" type="button">📖 Soal Tajwid (Duit Raya)</button>
+      <button id="tokmi-advice-btn" type="button">💬 Nasihat Tokmi</button>
+      <button id="tokmi-sirah-btn" type="button">🕌 Soal Sirah (Duit Raya)</button>
+      <button id="chesu-talk-btn" type="button">💬 Sembang dengan Che Su</button>
+      <button id="tokgebok-action-btn" type="button" title="Guna (E)">🔐 Buka Peti Rahsia (Kod 4-Digit)</button>
+      <button id="scooter-ride-btn" type="button" title="Tunggang / Parkir Skuter TBE 5798 (E)">🛵 Tunggang Skuter</button>
+      <button id="car-drive-btn" type="button" title="Pandu / Parkir Kereta Tokmi TBP 7059 (E)">🚗 Pandu Kereta Tokmi</button>
+      <button id="garden-btn" type="button" title="Kebun Sayur Tokki: tanam, siram dan tuai">🌱 Tanam</button>
+      <button id="taman-btn" type="button" title="Pejabat Tanah Taman Sepupu: beli tanah dan rumah">🏡 Pejabat Tanah</button>
+      <button id="raft-ride-btn" type="button" title="Naik / Turun Rakit Buluh di jeti hulu sungai">🛶 Naik Rakit</button>
+      <button id="raft-race-btn" type="button" title="Lumba Rakit: 4 pintu ke Kolam Tokki">🏁 Lumba Rakit</button>
+
+      <button id="door-toggle-btn" type="button" title="Buka / Tutup & Kunci Pintu (E)">🚪 Buka Pintu</button>
+      <button id="tv-toggle-btn" type="button" title="Tukar Saluran TV Misteri (T)">📺 Tukar TV</button>
+      <button id="shop-prompt" type="button">🏪 Kedai Tokki</button>
+      <button id="quiz-prompt-btn" type="button">🧠 Papan Kuiz</button>
+      <button id="unlock-prompt-btn" type="button">🔐 Buka Kunci</button>
+
+      <div id="bike-controls-wrap">
+        <button id="bike-mount-btn" type="button">🚲 Naik Basikal</button>
+        <div id="bike-riding-bar">
+          <button id="bike-bell-btn" type="button" class="bike-action-btn bell">🔔 Kring!</button>
+          <button id="bike-race-btn" type="button" class="bike-action-btn race">🏁 Mula Lumba</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Night Weapon Attack Button (Touch only; hidden on desktop) -->
+    <button id="attack-btn" type="button" title="Lawan / Tembak (F)">⚔️ Lawan!</button>
+
+    <!-- Non-overlapping Right Combat & Utility Stack (Reload, Flashlight Battery, Ammo, Heal) -->
+    <div id="right-status-stack">
+      <button id="reload-btn" type="button" title="Isi semula peluru (R)">🔄 Reload</button>
+      <div id="flashlight-battery-pill">🔦 Bateri: 100%</div>
+      <div id="ammo-hud-pill">🔫 Peluru: 20 / 60</div>
+      <button id="heal-btn" type="button" title="Pulih +50 HP (H)">💊 Pulih Nyawa (x0)</button>
+    </div>
+
+    <!-- HUD Overlay -->
+    <div id="hud">
+      <div class="hud-top-left">
+        <div class="title-row">
+          <div class="title-pill">
+            <span class="title-icon">🏠</span>
+            <span class="title-text">Misi Rumah Tokki</span>
+          </div>
+          <div id="hp-pill" class="hp-pill" aria-label="Nyawa Pemain">
+            <span class="hp-heart">❤️</span>
+            <div class="hp-bar-track">
+              <div id="hp-bar-fill" class="hp-bar-fill"></div>
+            </div>
+            <span id="hp-text" class="hp-text">100 / 100</span>
+          </div>
+          <div class="coin-pill" aria-label="Jumlah Syiling Emas">
+            <span class="coin-icon">💰</span>
+            <span id="coin-count">0</span>
+          </div>
+          <button id="rank-pill" type="button" class="rank-pill" title="Pangkat &amp; Tugasan Tokki" aria-label="Buka Pangkat dan Tugasan Harian">
+            <span id="rank-pill-badge" class="rank-pill-badge" aria-hidden="true">🌱</span>
+            <span id="rank-pill-name" class="rank-pill-name">Budak Kampung</span>
+            <span id="rank-pill-tasks" class="rank-pill-tasks">📜 0/3</span>
+          </button>
+          <div id="night-count-pill" class="night-count-pill day" aria-label="Waktu dan Cuaca Semasa">
+            ☀️ Siang
+          </div>
+          <!-- Inline Live Room Code Banner (never overlaps right buttons!) -->
+          <button id="room-code-banner" type="button" title="Klik untuk lihat maklumat bilik">
+            <span class="room-banner-icon">🏠</span>
+            <span id="room-code-display">TOKKI-0000</span>
+            <span id="room-player-count" class="room-player-count">👥 1</span>
+          </button>
+        </div>
+
+        <div id="room-badge" class="room-pill">
+          <span>📍</span>
+          <span id="room-name">Anjung Hadapan (18.8 m²)</span>
+        </div>
+
+        <!-- Kid-friendly Mission Panel (auto-collapses to compact 📋 icon on mobile!) -->
+        <div id="mission-panel" class="mission-panel">
+          <div class="mission-header">
+            <button id="mission-toggle-btn" type="button" class="mission-toggle-btn" title="Senarai Misi">
+              <span class="mission-toggle-icon">📋</span>
+              <span class="mission-toggle-label">Senarai Misi</span>
+              <span class="toggle-chevron">▾</span>
+            </button>
+            <button id="reset-missions-btn" type="button" class="reset-btn" title="Ulang semula semua misi">
+              🔄
+            </button>
+          </div>
+          <div id="active-objective-hint" class="active-objective-hint"></div>
+          <div id="mission-list" class="mission-list"></div>
+          <div id="easter-egg-bar" class="easter-egg-bar"></div>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div id="hud-action-row" class="hud-action-row">
+          <button id="admin-hud-btn" type="button" class="env-hud-btn admin-hud-btn" title="Menu Pantas Admin" aria-label="Menu Pantas Admin" style="display: none">
+            <span aria-hidden="true">👑</span>
+            <span class="btn-label">Admin</span>
+          </button>
+          <button id="quiz-hud-btn" type="button" class="env-hud-btn quiz-hud-btn hud-extra" title="Papan Kuiz Pintar Tokki" aria-label="Buka Papan Kuiz Pintar">
+            <span aria-hidden="true">🧠</span>
+            <span class="btn-label">Kuiz</span>
+          </button>
+          <button id="fish-book-btn" type="button" class="env-hud-btn fish-hud-btn hud-extra" title="Buku Koleksi Ikan" aria-label="Buka Buku Koleksi Ikan">
+            <span aria-hidden="true">📖</span>
+            <span class="btn-label">Ikan</span>
+          </button>
+          <button id="view-toggle-btn" type="button" class="view-hud-btn hud-extra" title="Tukar pandangan 3rd / 1st Person (V)" aria-label="Tukar Sudut Pandangan Kamera">
+            <span aria-hidden="true">👁️</span>
+            <span id="view-toggle-label" class="btn-label">Tukar View</span>
+          </button>
+          <button id="mp-btn" type="button" class="mp-hud-btn" title="Main Bersama Sepupu" aria-label="Main Bersama Sepupu (Multiplayer)">
+            <span aria-hidden="true">👨‍👩‍👧‍👦</span>
+            <span class="btn-label">Main Sepupu</span>
+          </button>
+          <!-- Beg: Kedai dan Studio Pakaian dalam satu butang -->
+          <div class="bag-wrap">
+            <button id="bag-btn" type="button" class="bag-hud-btn" title="Beg: Kedai dan Studio Pakaian" aria-label="Buka Beg" aria-expanded="false" aria-controls="bag-panel">
+              <span aria-hidden="true">🎒</span>
+              <span class="btn-label">Beg</span>
+            </button>
+            <div id="bag-panel" class="bag-panel" role="menu" hidden>
+              <button id="shop-btn" type="button" class="shop-hud-btn bag-item" role="menuitem" title="Kedai Runcit Tokki" aria-label="Buka Kedai Runcit Tokki">
+                <span aria-hidden="true">🏪</span>
+                <span class="btn-label">Kedai</span>
+              </button>
+              <button id="wardrobe-hud-btn" type="button" class="env-hud-btn wardrobe-hud-btn bag-item" role="menuitem" title="Wardrobe Studio Avatar 3D" aria-label="Buka Studio Pakaian">
+                <span aria-hidden="true">👕</span>
+                <span class="btn-label">Studio Pakaian</span>
+              </button>
+            </div>
+          </div>
+          <!-- Telefon sahaja: butang lain disimpan dalam menu ini supaya skrin tidak sesak -->
+          <button id="hud-menu-btn" type="button" class="fs-hud-btn hud-menu-btn" title="Menu" aria-label="Buka menu butang" aria-expanded="false" aria-controls="hud-action-row">
+            <span aria-hidden="true">☰</span>
+          </button>
+          <button id="cloud-hud-btn" type="button" class="env-hud-btn cloud-hud-btn hud-extra" title="Simpan Awan: tukar telefon tanpa hilang kemajuan" aria-label="Buka Simpan Awan">
+            <span aria-hidden="true">☁️</span>
+            <span class="btn-label">Simpan Awan</span>
+          </button>
+          <button id="exit-lobby-btn" type="button" class="env-hud-btn exit-hud-btn hud-extra" title="Keluar ke Skrin Utama" aria-label="Keluar ke Skrin Utama">
+            <span aria-hidden="true">🚪</span>
+            <span class="btn-label">Keluar</span>
+          </button>
+          <button id="graphics-toggle-btn" type="button" class="env-hud-btn graphics-hud-btn hud-extra" title="Grafik: Auto atau Lancar (untuk telefon lama)" aria-label="Mod Grafik Lancar" aria-pressed="false">
+            <span aria-hidden="true">⚡</span>
+            <span id="graphics-toggle-label" class="btn-label">Grafik: Auto</span>
+          </button>
+          <button id="sound-toggle-btn" type="button" class="fs-hud-btn hud-extra" title="Bisukan bunyi" aria-label="Bisukan semua bunyi" aria-pressed="false">
+            <span aria-hidden="true">🔊</span>
+          </button>
+          <button id="fullscreen-btn" type="button" class="fs-hud-btn hud-extra" title="Skrin Penuh (Fullscreen)" aria-label="Togol Skrin Penuh">
+            <span aria-hidden="true">⛶</span>
+          </button>
+        </div>
+
+        <div class="controls-hint">
+          <span>WASD: Jalan</span>
+          <span>•</span>
+          <span>Shift: Lari</span>
+          <span>•</span>
+          <span>Space: Lompat</span>
+          <span>•</span>
+          <span>F / Klik: Tembak</span>
+          <span>•</span>
+          <span>V: Tukar View</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kedai Runcit Tokki Modal -->
+    <div id="shop-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Kedai Runcit Tokki">
+      <div class="shop-dialog">
+        <div class="shop-hero-banner">
+          <!-- Dimuat hanya apabila Kedai dibuka (loading="lazy"), bukan semasa halaman mula dimuat -->
+          <picture class="shop-hero-picture">
+            <source srcset="/juegos/misi-rumah-tokki/pintu-depan-tokki.webp" type="image/webp" />
+            <img src="/juegos/misi-rumah-tokki/pintu-depan-tokki.jpg" alt="Pintu Depan Rumah Tokki" class="shop-hero-img" loading="lazy" decoding="async" width="1024" height="768" />
+          </picture>
+          <div class="shop-hero-overlay">
+            <div class="shop-title-wrap">
+              <span class="shop-logo">🏪</span>
+              <div>
+                <h2 class="shop-title shop-hero-title">Kedai Runcit Tokki</h2>
+                <p class="shop-subtitle shop-hero-sub">Selamat datang ke Pintu Depan Rumah Tokki!</p>
+              </div>
+            </div>
+            <div class="shop-header-right">
+              <div class="coin-pill shop-coin-pill">
+                <span>💰</span>
+                <span id="shop-coin-count">0</span>
+              </div>
+              <button id="close-shop-btn" type="button" class="close-shop-btn" aria-label="Tutup Kedai">
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="shop-items-container" class="shop-body"></div>
+      </div>
+    </div>
+
+    <!-- Multiplayer Modal: Main Bersama Sepupu -->
+    <div id="mp-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Main Bersama Sepupu">
+      <div class="shop-dialog mp-dialog">
+        <div class="shop-header mp-header">
+          <div class="shop-title-wrap">
+            <span class="shop-logo">👨‍👩‍👧‍👦</span>
+            <div>
+              <h2 class="shop-title">Main Bersama Sepupu</h2>
+              <p class="shop-subtitle">Sambungan terus WebRTC tanpa pelayan!</p>
+            </div>
+          </div>
+          <button id="close-mp-btn" type="button" class="close-shop-btn" aria-label="Tutup">
+            ✕
+          </button>
+        </div>
+
+        <div class="mp-body">
+          <!-- Active room banner inside modal -->
+          <div id="mp-active-room" class="mp-active-room" style="display: none">
+            <div class="mp-active-label">Kod Bilik Aktif (Tunjuk pada sepupu):</div>
+            <div id="mp-active-code" class="mp-big-code">TOKKI-0000</div>
+            <div id="mp-player-list" class="mp-player-list"></div>
+            <button id="mp-leave-btn" type="button" class="mp-leave-btn" style="display: none">
+              🚪 Keluar Bilik
+            </button>
+          </div>
+
+          <!-- Sorok-Sorok Zombi (hideSeek.js): hos sahaja boleh mula -->
+          <div class="hs-start-box">
+            <button id="hs-start-btn" type="button" class="hs-start-btn">🧟 Mula Sorok-Sorok Zombi</button>
+            <p id="hs-start-info" class="hs-start-info" aria-live="polite"></p>
+          </div>
+
+          <!-- Nickname field + quick chips -->
+          <div class="mp-field">
+            <label for="mp-nickname" class="mp-label">Nama Panggilan Anda:</label>
+            <input id="mp-nickname" type="text" maxlength="14" class="mp-input" placeholder="Contoh: Nusaibah" />
+            <div class="name-chips">
+              <button type="button" class="name-chip" data-name="Nusaibah">Nusaibah</button>
+              <button type="button" class="name-chip" data-name="Suwaibah">Suwaibah</button>
+              <button type="button" class="name-chip" data-name="Abang">Abang</button>
+              <button type="button" class="name-chip" data-name="Adik">Adik</button>
+            </div>
+          </div>
+
+          <!-- Two big choices: Buka Rumah (Host) vs Masuk Rumah (Join) -->
+          <div class="mp-choices">
+            <div class="mp-card mp-host-card">
+              <div class="mp-card-icon">🏠</div>
+              <div class="mp-card-title">Buka Rumah (Host)</div>
+              <p class="mp-card-desc">Jana kod 4 angka supaya sepupu boleh masuk ke rumah anda.</p>
+              <button id="mp-host-btn" type="button" class="mp-primary-btn host">
+                Buka Rumah Sekarang!
+              </button>
+            </div>
+
+            <div class="mp-card mp-join-card">
+              <div class="mp-card-icon">🔑</div>
+              <div class="mp-card-title">Masuk Rumah (Join)</div>
+              <p class="mp-card-desc">Taip 4 angka kod bilik yang tertera di skrin sepupu:</p>
+              <input
+                id="mp-code-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="10"
+                class="mp-code-input"
+                placeholder="4821"
+              />
+              <button id="mp-join-btn" type="button" class="mp-primary-btn join">
+                Masuk Rumah!
+              </button>
+            </div>
+          </div>
+
+          <div id="mp-status-text" class="mp-status-text"></div>
+
+          <button id="mp-exit-lobby-btn" type="button" class="mp-exit-lobby-btn">
+            🚪 Keluar ke Skrin Utama
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exit to Start Screen Confirmation Modal -->
+    <div id="exit-confirm-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Sahkan Keluar ke Skrin Utama">
+      <div class="shop-dialog exit-confirm-dialog">
+        <div class="exit-confirm-icon">🏡🚪</div>
+        <h2 class="exit-confirm-title">Keluar ke Skrin Utama?</h2>
+        <p class="exit-confirm-desc">Keluar ke Skrin Utama? (Syiling &amp; pakaian anda disimpan automatik)</p>
+        <div class="exit-confirm-actions">
+          <button id="exit-cancel-btn" type="button" class="exit-cancel-btn">Batal</button>
+          <button id="exit-confirm-btn" type="button" class="exit-confirm-btn">🚪 Ya, Keluar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Key Prompt (checked by the server) -->
+    <div id="admin-login-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Log Masuk Admin">
+      <form id="admin-login-form" class="shop-dialog exit-confirm-dialog">
+        <div class="exit-confirm-icon">👑</div>
+        <h2 class="exit-confirm-title">Kunci Admin</h2>
+        <input id="admin-key-input" type="password" class="mp-input" autocomplete="off" aria-label="Kunci admin" />
+        <p id="admin-login-error" class="exit-confirm-desc" role="status"></p>
+        <div class="exit-confirm-actions">
+          <button id="admin-login-cancel" type="button" class="exit-cancel-btn">Batal</button>
+          <button type="submit" class="exit-confirm-btn">Masuk</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Collapsible Quick-Chat Emoji Button (💬 -> 5 Expressive Emojis) -->
+    <div id="quick-chat-wrap" aria-label="Ekspresi pantas">
+      <div id="quick-chat-menu" class="quick-chat-menu">
+        <button type="button" class="quick-chat-btn" data-msg="👋 Hai!">👋 Hai!</button>
+        <button type="button" class="quick-chat-btn" data-msg="😂 Gelak">😂 Gelak</button>
+        <button type="button" class="quick-chat-btn" data-msg="🏃 Kejar!">🏃 Kejar!</button>
+        <button type="button" class="quick-chat-btn" data-msg="🎉 Jom Main!">🎉 Jom Main!</button>
+        <button type="button" class="quick-chat-btn" data-msg="❤️ Sayang Tokki">❤️ Sayang Tokki</button>
+      </div>
+      <button id="quick-chat-toggle" type="button" class="quick-chat-toggle" title="Ekspresi pantas">
+        💬
+      </button>
+    </div>
+
+    <!-- Fish Collection Book Modal -->
+    <!-- Pangkat Pemain & Tugasan Tokki harian (rankSystem.js) -->
+    <div id="rank-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Pangkat dan Tugasan Tokki">
+      <div class="shop-dialog rank-dialog">
+        <div class="shop-header rank-header">
+          <div class="shop-title-wrap">
+            <span class="shop-logo">🎖️</span>
+            <div>
+              <h2 class="shop-title">Pangkat &amp; Tugasan Tokki</h2>
+              <p class="shop-subtitle">Siapkan tugasan setiap hari untuk naik pangkat!</p>
+            </div>
+          </div>
+          <button id="close-rank-btn" type="button" class="close-shop-btn" aria-label="Tutup">✕</button>
+        </div>
+        <div class="shop-body">
+          <div id="rank-body" class="rank-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simpanan Awan: Kod Simpanan untuk tukar telefon (cloudSave.js) -->
+    <div id="cloud-modal" class="shop-modal cloud-modal" role="dialog" aria-modal="true" aria-label="Simpan Awan">
+      <div class="shop-dialog cloud-dialog">
+        <div class="shop-header cloud-header">
+          <div class="shop-title-wrap">
+            <span class="shop-logo">☁️</span>
+            <div>
+              <h2 class="shop-title">Simpan Awan</h2>
+              <p class="shop-subtitle">Tukar telefon tanpa hilang kemajuan</p>
+            </div>
+          </div>
+          <button id="close-cloud-btn" type="button" class="close-shop-btn" aria-label="Tutup">✕</button>
+        </div>
+        <div class="shop-body">
+          <div id="cloud-body" class="cloud-body" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="taman-modal" class="shop-modal taman-modal" role="dialog" aria-modal="true" aria-label="Pejabat Tanah Taman Sepupu">
+      <div class="shop-dialog taman-dialog">
+        <div class="shop-header taman-header">
+          <div class="shop-title-wrap">
+            <span class="shop-logo">🏡</span>
+            <div>
+              <h2 class="shop-title">Pejabat Tanah</h2>
+              <p class="shop-subtitle">Taman Sepupu: tanah 500, rumah 1,000 syiling</p>
+            </div>
+          </div>
+          <button id="close-taman-btn" type="button" class="close-shop-btn" aria-label="Tutup">✕</button>
+        </div>
+        <div class="shop-body">
+          <div id="taman-body" class="taman-body" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="fish-book-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Buku Koleksi Ikan">
+      <div class="shop-dialog">
+        <div class="shop-header">
+          <div class="shop-title-wrap">
+            <span class="shop-logo">📖</span>
+            <div>
+              <h2 class="shop-title">Buku Koleksi Ikan Tokki</h2>
+              <p class="shop-subtitle">Tangkap kesemua 5 jenis ikan di Kolam Memancing!</p>
+            </div>
+          </div>
+          <button id="close-fish-book-btn" type="button" class="close-shop-btn" aria-label="Tutup">
+            ✕
+          </button>
+        </div>
+        <div class="shop-body">
+          <div id="fish-book-list" class="shop-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smart Quiz Modal: Papan Kuiz Pintar Tokki -->
+    <div id="quiz-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Papan Kuiz Pintar Tokki">
+      <div class="shop-dialog quiz-dialog">
+        <div class="shop-header quiz-header">
+          <div class="shop-title-wrap">
+            <span class="shop-logo">🧠</span>
+            <div>
+              <h2 class="shop-title">Papan Kuiz Pintar Tokki</h2>
+              <p class="shop-subtitle">Soalan sentiasa bertukar • Jawab 5 berturut-turut untuk Jackpot +300 💰!</p>
+            </div>
+          </div>
+          <button id="close-quiz-btn" type="button" class="close-shop-btn" aria-label="Tutup Kuiz">
+            ✕
+          </button>
+        </div>
+
+        <div class="quiz-body">
+          <div class="quiz-tier-row">
+            <button type="button" class="quiz-tier-btn active" data-tier="adik">
+              🧒 Adik (4–7 thn)<span>+40 💰</span>
+            </button>
+            <button type="button" class="quiz-tier-btn" data-tier="abang">
+              🧑 Abang/Kakak (8–12)<span>+80 💰</span>
+            </button>
+            <button type="button" class="quiz-tier-btn" data-tier="otai">
+              🎓 Otai (Logik & Sains)<span>+150 💰</span>
+            </button>
+          </div>
+
+          <div id="quiz-streak" class="quiz-streak-pill">🔥 Kombo: 0/5 (Jackpot +300 💰)</div>
+          <div id="quiz-question-text" class="quiz-question-box">Memuatkan soalan...</div>
+          <div id="quiz-options-grid" class="quiz-options-grid"></div>
+          <div id="quiz-feedback" class="quiz-feedback"></div>
+          <button id="open-ilmu-btn" type="button" class="ilmu-open-btn">📖 Buku Ilmu &amp; Sijil</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Buku Ilmu: kemajuan belajar ikut tahap dan topik -->
+    <div id="ilmu-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Buku Ilmu Tokki">
+      <div class="shop-dialog ilmu-dialog">
+        <div class="shop-header quiz-header">
+          <div class="shop-title-wrap">
+            <span class="shop-logo">📖</span>
+            <div>
+              <h2 class="shop-title">Buku Ilmu Tokki</h2>
+              <p class="shop-subtitle">Kuasai semua topik satu tahap untuk Sijil Pendekar Ilmu Tokki!</p>
+            </div>
+          </div>
+          <button id="close-ilmu-btn" type="button" class="close-shop-btn" aria-label="Tutup Buku Ilmu">✕</button>
+        </div>
+        <div class="quiz-body">
+          <div class="quiz-tier-row">
+            <button type="button" class="ilmu-tier-btn" data-tier="adik">🧒 Adik</button>
+            <button type="button" class="ilmu-tier-btn" data-tier="abang">🧑 Abang/Kakak</button>
+            <button type="button" class="ilmu-tier-btn" data-tier="otai">🎓 Otai</button>
+          </div>
+          <div id="ilmu-topics" class="ilmu-topics"></div>
+          <div id="ilmu-review" class="ilmu-note"></div>
+          <div id="ilmu-cert-row" class="ilmu-cert-row"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sijil Pendekar Ilmu Tokki -->
+    <div id="sijil-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Sijil Pendekar Ilmu Tokki">
+      <div class="sijil-wrap">
+        <div class="sijil-card">
+          <div id="sijil-badge" class="sijil-badge">🎓</div>
+          <div id="sijil-title" class="sijil-title">SIJIL PENDEKAR ILMU TOKKI</div>
+          <div class="sijil-text">Dengan ini diakui bahawa</div>
+          <div id="sijil-name" class="sijil-name"></div>
+          <div id="sijil-desc" class="sijil-text"></div>
+          <div class="sijil-foot">
+            <span id="sijil-date"></span>
+            <span>Tokki &amp; Tokmi 🏡</span>
+          </div>
+        </div>
+        <div class="sijil-actions">
+          <button id="sijil-print-btn" type="button" class="ilmu-cert-btn">🖨️ Cetak / Simpan PDF</button>
+          <button id="sijil-close-btn" type="button" class="emergency-quiz-later">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Number Keypad Modal: Almari & Peti Harta Karun Berkunci -->
+    <div id="keypad-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Kunci Kod Rahsia">
+      <div class="shop-dialog keypad-dialog">
+        <div class="shop-header keypad-header">
+          <div class="shop-title-wrap">
+            <span class="shop-logo">🔐</span>
+            <div>
+              <h2 id="keypad-title" class="shop-title">Almari Berkunci</h2>
+              <p id="keypad-reward-tag" class="shop-subtitle">Ganjaran: +250 Syiling Emas</p>
+            </div>
+          </div>
+          <button id="close-keypad-btn" type="button" class="close-shop-btn" aria-label="Tutup Keypad">
+            ✕
+          </button>
+        </div>
+
+        <div class="keypad-body">
+          <div id="keypad-clue" class="keypad-clue-box"></div>
+          <div id="keypad-display" class="keypad-display">----</div>
+          <div id="keypad-feedback" class="keypad-feedback"></div>
+
+          <div class="keypad-grid">
+            <button type="button" class="kp-key" data-key="1">1</button>
+            <button type="button" class="kp-key" data-key="2">2</button>
+            <button type="button" class="kp-key" data-key="3">3</button>
+            <button type="button" class="kp-key" data-key="4">4</button>
+            <button type="button" class="kp-key" data-key="5">5</button>
+            <button type="button" class="kp-key" data-key="6">6</button>
+            <button type="button" class="kp-key" data-key="7">7</button>
+            <button type="button" class="kp-key" data-key="8">8</button>
+            <button type="button" class="kp-key" data-key="9">9</button>
+            <button type="button" class="kp-key kp-clear" data-key="clear">Padam</button>
+            <button type="button" class="kp-key" data-key="0">0</button>
+            <button type="button" class="kp-key kp-submit" data-key="submit">Buka 🔓</button>
+          </div>
+
+          <button id="reset-puzzles-btn" type="button" class="reset-puzzles-btn">
+            🔄 Reset Semua Teka-Teki (Main Bergilir)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wardrobe Studio Modal (Dark Split-View + Live 3D Chibi Preview Stage) -->
+    <div id="wardrobe-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Wardrobe Studio Avatar">
+      <div class="wb-dialog">
+        <div class="wb-header">
+          <div class="wb-title-wrap">
+            <span class="wb-logo">👕</span>
+            <div>
+              <h2 class="wb-title">Wardrobe Studio</h2>
+              <p class="wb-subtitle">Cuba pakaian Chibi 3D secara langsung sebelum beli!</p>
+            </div>
+          </div>
+          <div class="wb-header-right">
+            <div class="coin-pill wb-coin-pill">
+              <span>💰</span>
+              <span id="wardrobe-coin-count">0</span>
+            </div>
+            <button id="close-wardrobe-btn" type="button" class="wb-close-btn" aria-label="Tutup Studio">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="wb-split">
+          <!-- Left: Vertical Category Bar + Item Grid -->
+          <div class="wb-left">
+            <div id="wardrobe-sidebar" class="wb-sidebar"></div>
+            <div class="wb-grid-scroll">
+              <div id="wardrobe-grid" class="wb-grid"></div>
+            </div>
+          </div>
+
+          <!-- Right: Live 3D Rotating Preview Pedestal -->
+          <div class="wb-right">
+            <canvas id="wardrobe-preview-canvas" class="wb-preview-canvas"></canvas>
+            <div id="wardrobe-preview-status" class="wb-preview-status">
+              ✨ Seret watak untuk putar 360°
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bot Tokki Advice & Tajwid Quiz Modal -->
+    <div id="tokki-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Dialog & Kuiz Tajwid Tokki">
+      <div class="shop-dialog tokki-dialog">
+        <div class="shop-header tokki-header">
+          <div class="shop-title-wrap">
+            <span class="shop-logo">👴</span>
+            <div>
+              <h2 id="tokki-modal-title" class="shop-title">👴 Nasihat Tokki</h2>
+              <p id="tokki-modal-sub" class="shop-subtitle">Pesanan mesra daripada Tokki</p>
+            </div>
+          </div>
+          <button id="close-tokki-btn" type="button" class="close-shop-btn" aria-label="Tutup Dialog Tokki">
+            ✕
+          </button>
+        </div>
+        <div id="tokki-modal-body" class="shop-body"></div>
+      </div>
+    </div>
+
+    <!-- Bot Tokmi Advice & Sirah Quiz Modal -->
+    <div id="tokmi-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Dialog & Kuiz Sirah Tokmi">
+      <div class="shop-dialog tokmi-dialog">
+        <div class="shop-header tokmi-header">
+          <div class="shop-title-wrap">
+            <span class="shop-logo">👵</span>
+            <div>
+              <h2 id="tokmi-modal-title" class="shop-title">👵 Nasihat Tokmi</h2>
+              <p id="tokmi-modal-sub" class="shop-subtitle">Pesanan kasih sayang daripada Tokmi</p>
+            </div>
+          </div>
+          <button id="close-tokmi-btn" type="button" class="close-shop-btn" aria-label="Tutup Dialog Tokmi">
+            ✕
+          </button>
+        </div>
+        <div id="tokmi-modal-body" class="shop-body"></div>
+      </div>
+    </div>
+
+    <!-- Che Su: Sembang & Kuiz Teka-Teki Kampung dan Sains Harian -->
+    <div id="chesu-modal" class="shop-modal" role="dialog" aria-modal="true" aria-label="Sembang dan Kuiz Harian Che Su">
+      <div class="shop-dialog tokmi-dialog chesu-dialog">
+        <div class="shop-header tokmi-header chesu-header">
+          <div class="shop-title-wrap">
+            <span class="shop-logo">👩</span>
+            <div>
+              <h2 class="shop-title">Che Su</h2>
+              <p class="shop-subtitle">Teka-Teki Kampung & Sains Harian • +50 💰 setiap jawapan betul</p>
+            </div>
+          </div>
+          <button id="close-chesu-btn" type="button" class="close-shop-btn" aria-label="Tutup Dialog Che Su">
+            ✕
+          </button>
+        </div>
+        <div id="chesu-modal-body" class="shop-body"></div>
+      </div>
+    </div>
+
+    <!-- Admin Quick Control Panel (Visible only when Admin Mode is active) -->
+    <div id="admin-menu-popup" class="admin-menu-popup" role="dialog" aria-label="Menu Pantas Admin">
+      <div class="admin-menu-title">👑 Kawalan Pantas Admin</div>
+      <button id="admin-coins-btn" type="button" class="admin-menu-btn gold">💰 +5,000 Syiling</button>
+      <button id="admin-boss-btn" type="button" class="admin-menu-btn boss">🧟 Panggil Raja Zombi</button>
+      <button id="admin-time-btn" type="button" class="admin-menu-btn env">🌙 Tukar ke Malam</button>
+      <button id="admin-weather-btn" type="button" class="admin-menu-btn env">🌧️ Tukar ke Hujan</button>
+      <button id="admin-army-btn" type="button" class="admin-menu-btn army">🎖️ Buka Semua Set Askar (Ujian)</button>
+      <button id="admin-legend-btn" type="button" class="admin-menu-btn legend">🎁 Buka/Set Semula Item Lagenda</button>
+
+      <div class="admin-rooms-section">
+        <div class="admin-rooms-header">
+          <span>🔑 Bilik Dibuka (3 jam lepas)</span>
+          <button id="admin-rooms-refresh" type="button" class="admin-refresh-btn" title="Segar semula senarai bilik">🔄</button>
+        </div>
+        <div id="admin-rooms-list" class="admin-rooms-list">
+          <div class="admin-rooms-empty">Tiada bilik dibuka dalam 3 jam lepas.</div>
+        </div>
+      </div>
+
+      <div class="admin-rooms-section admin-logs-section">
+        <div class="admin-rooms-header">
+          <span>📋 Rekod Pemain Terkini</span>
+          <button id="admin-logs-refresh" type="button" class="admin-refresh-btn" title="Muat semula rekod pemain">🔄 Muat Semula</button>
+        </div>
+        <div id="admin-logs-list" class="admin-logs-list">
+          <div class="admin-rooms-empty">Memuatkan rekod pemain...</div>
+        </div>
+      </div>
+
+      <button id="admin-exit-btn" type="button" class="admin-menu-btn exit">🚪 Tutup Mod Admin</button>
+    </div>
+
+    <!-- Touch Controls (Virtual Joystick + Jump Button) -->
+    <!-- Item lagenda: hanya butang item yang sudah dijumpai kelihatan -->
+    <div id="legend-bar" aria-label="Item lagenda">
+      <button id="legend-tikar-btn" type="button" title="Tikar Terbang (G)" aria-label="Tikar Terbang">🛸<span>Tikar Terbang</span></button>
+      <button id="legend-keris-btn" type="button" title="Keris Halilintar" aria-label="Keris Halilintar">⚡<span>Keris</span></button>
+      <button id="legend-jubah-btn" type="button" title="Jubah Songket" aria-label="Jubah Songket">👻<span>Jubah</span></button>
+      <button id="legend-wau-btn" type="button" title="Wau Bulan" aria-label="Wau Bulan">🪁<span>Wau</span></button>
+    </div>
+    <button id="dash-btn" type="button" title="Langkah Kilat (Q)" aria-label="Langkah Kilat">
+      <span class="dash-icon">⚡</span><span class="dash-label">Langkah Kilat</span>
+    </button>
+    <div id="loot-popup" class="loot-popup" role="status">
+      <div class="loot-icon"></div>
+      <div class="loot-title"></div>
+      <div class="loot-desc"></div>
+    </div>
+
+    <div id="touch-controls">
+      <div id="joystick-zone" aria-label="Kawalan arah">
+        <div id="joystick-base">
+          <div id="joystick-knob"></div>
+        </div>
+      </div>
+
+      <button id="jump-btn" type="button" aria-label="Lompat">
+        <span class="jump-arrow">⬆</span>
+        <span class="jump-label">LOMPAT</span>
+      </button>
+    </div>
+
+  </body>
+</html>

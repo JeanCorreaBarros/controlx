@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja">
+<head><script>/* ControlX: pantalla dividida */(function(){
+try{
+  var id=(window.name||'').indexOf('cx')===0?window.name:''; if(!id) return;
+  var pre=id+':', q=new URLSearchParams(location.search);
+  function envolver(real){ return {
+    getItem:function(k){return real.getItem(pre+k)}, setItem:function(k,v){real.setItem(pre+k,String(v))},
+    removeItem:function(k){real.removeItem(pre+k)}, clear:function(){}, key:function(i){return real.key(i)}, get length(){return real.length} }; }
+  var ss=envolver(window.sessionStorage), ls=envolver(window.localStorage);
+  Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return ss}});
+  Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return ls}});
+  var alEscuchar=window.addEventListener;
+  window.addEventListener=function(tipo){ if(tipo==='blur') return; return alEscuchar.apply(this,arguments); };
+  var AC=window.AudioContext||window.webkitAudioContext, vol=Math.max(0,Math.min(1,parseFloat(q.get('cxvol')||'1')||0)), ganancias=[], contextos=[], medios=new Set();
+  if(q.get('cxmute')) vol=0;
+  if(AC){ var ConVol=function(o){ var c=new AC(o), g=c.createGain(); g.gain.value=vol; g.connect(c.destination);
+      Object.defineProperty(c,'destination',{value:g}); ganancias.push(g); contextos.push(c); return c; }; ConVol.prototype=AC.prototype;
+    window.AudioContext=ConVol; if(window.webkitAudioContext) window.webkitAudioContext=ConVol; }
+  var jugar=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){ medios.add(this); try{this.volume=vol}catch(e){} return jugar.apply(this,arguments); };
+  /* volumen que decide la consola (0 a 1) y reanudar el sonido tras un toque en la consola */
+  window.__cxVol=function(v){ vol=Math.max(0,Math.min(1,+v||0)); ganancias.forEach(function(g){g.gain.value=vol});
+    medios.forEach(function(m){try{m.volume=vol}catch(e){}}); document.querySelectorAll('audio,video').forEach(function(m){try{m.volume=vol}catch(e){}}); };
+  window.__cxSonar=function(){ contextos.forEach(function(c){ if(c.state==='suspended') try{c.resume()}catch(e){} }); };
+  var cx=window.__cx={code:q.get('cxcode')||'',name:q.get('cxname')||'',dentro:false};
+  window.__cxClic=function(b,abajo){ var code=b==='R'?'ShiftLeft':'Space'; window.dispatchEvent(new KeyboardEvent(abajo?'keydown':'keyup',{code:code,key:code===' '?' ':code,bubbles:true})); };
+  // Entrar sola a la partida con el código que da la consola
+  var ultimo=0, unido=0, ver=function(i){var e=document.getElementById(i);return e&&e.offsetParent?e:null};
+  var escribir=function(el,v){ el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); };
+  setInterval(function(){
+    if(cx.dentro||!cx.code) return;
+    var c=ver('in-code'), j=ver('btn-join');
+    if(unido&&!j&&!c){ cx.dentro=true; return; }        // el formulario se cerró: ya está en la sala
+    if(unido&&Date.now()-unido<6000) return;
+    var ahora=Date.now(); if(ahora-ultimo<1500) return;
+    if(c&&j&&!j.disabled){ ultimo=ahora; unido=ahora; var n=ver('in-name'); if(n&&cx.name) escribir(n,cx.name); escribir(c,cx.code); j.click(); return; }
+    var on=ver('btn-online'); if(on){ ultimo=ahora; on.click(); }
+  },400);
+}catch(e){}
+})();</script><script>/* nsb-mig: github.io から引き継いだ保存情報を受け取る */(function(){try{var h=location.hash,i=h.indexOf('nsbmig=');if(i<0)return;var r=h.slice(i+7),j=r.indexOf('&nsbh='),m=j<0?r:r.slice(0,j),oh=j<0?'':decodeURIComponent(r.slice(j+6)),d=JSON.parse(decodeURIComponent(m));for(var k in d){try{if(localStorage.getItem(k)===null)localStorage.setItem(k,d[k])}catch(e){}}history.replaceState(null,'',location.pathname+location.search+oh)}catch(e){}})();</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5RB6XMN0QR"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-5RB6XMN0QR');
+</script>
+<meta charset="utf-8">
+<!-- Googleの同意の仕組み（ヨーロッパから来た人にだけ同意の窓が出る） --><script async src="https://fundingchoicesmessages.google.com/i/pub-9877301846616121?ers=1"></script><script>(function(){function signalGooglefcPresent(){if(!window.frames['googlefcPresent']){if(document.body){const iframe=document.createElement('iframe');iframe.style='width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;';iframe.style.display='none';iframe.name='googlefcPresent';document.body.appendChild(iframe);}else{setTimeout(signalGooglefcPresent,0);}}}signalGooglefcPresent();})();</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f3ecd9">
+<meta name="description" content="柵で道をつくって、相手の柵と入れかえろ。6レーンの陣取りタワーディフェンス。">
+<title>さくがえ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<!-- nasubi-track: 結果画面とXへの投稿の回数を記録（ゲームの動きには影響しない） -->
+<script>(function(){try{var G="sakugae",IDS=["ov-result"];
+function ev(n){try{if(typeof gtag==='function')gtag('event',n,{game:G});}catch(e){}}
+var o=window.open;window.open=function(u){try{if(/intent\/(post|tweet)/.test(String(u)))ev('x_share');}catch(e){}return o.apply(window,arguments);};
+if(!IDS.length)return;
+function vis(e){if(!e||!e.isConnected||e.closest('[hidden]'))return false;var r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;for(var n=e;n&&n.nodeType===1;n=n.parentElement){var s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity)<0.05)return false;}return true;}
+var was={};setInterval(function(){try{var any=false;for(var i=0;i<IDS.length;i++){if(vis(document.getElementById(IDS[i])))any=true;}if(any&&!was.v)ev('result_view');was.v=any;}catch(e){}},700);
+}catch(e){}})();</script>
+<!-- nasubi-ad: スマホのとき、結果画面とタイトル画面の決めた場所に広告の帯（と、決めた場所だけその下に大きい広告）を出す（遊んでいる最中は出さない・ボタンに重ねない・広告の幅320pxを切らない・画面が出たらすぐ見せるが、最初の1.2秒は押しても反応しない・画面が出るたびに新しい広告を読みこむ（場所ごとに30秒に1回まで）・画面が隠れて2秒たったら広告を外して止める・帯は画面の下の広告専用の場所に出し、その分だけ画面を短くして何にもかぶらないようにする・大きい広告は画面に入ってから読みこむ・タイトル画面はタイトル用の広告枠を使う） -->
+<script>(function(){try{var C=[{"a": "#ov-result .card", "v": "#ov-result"}, {"a": "#title div.menu", "v": "#title", "t": 1, "b": 0, "m": 20, "x": "", "x2": ""}],BIG=1,M=20,EX="",EX2="",AD='https://nasubi-no-oniwa.com/ad/',AD2='https://nasubi-no-oniwa.com/ad/big.html',TAD='https://nasubi-no-oniwa.com/ad/t.html',TAD2='https://nasubi-no-oniwa.com/ad/tbig.html',LOCK=1200,HOLD=2000,MIN=30000;
+if(/[?&]noad=1/.test(location.search))return;
+if(!/iPhone|iPod|Android|Mobile|Windows Phone|BlackBerry/i.test(navigator.userAgent||''))return;
+var S=[];
+function vis(e){if(!e||!e.isConnected||e.closest('[hidden]'))return false;var r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;for(var n=e;n&&n.nodeType===1;n=n.parentElement){var s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity)<0.05)return false;}return true;}
+function opt(i,k,d){return C[i][k]===undefined?d:C[i][k];}
+function dk(i){return C[i].p!=='first';}
+var D=null,DV=null,DO=null,DB=null,DH='calc(58px + env(safe-area-inset-bottom,0px))';
+function dock(){if(D)return D;D=document.createElement('div');D.className='nsb-dock';D.style.cssText='position:fixed;left:0;right:0;bottom:0;height:58px;padding:0 0 env(safe-area-inset-bottom,0px);margin:0;display:none;justify-content:center;align-items:center;z-index:2147482000;background:rgba(24,18,14,.92);box-shadow:0 -2px 10px rgba(0,0,0,.25);transform:none';document.body.appendChild(D);return D;}
+function dockOn(k){var V=document.querySelector(C[k].v);dock().style.display='flex';document.documentElement.classList.add('nsb-docked');if(DV===V)return;dockOff();DV=V;var p=getComputedStyle(V).position;if(p==='fixed'||p==='absolute'){DO=V.style.bottom;V.style.bottom=DH;}else{DB=document.body.style.paddingBottom;document.body.style.paddingBottom=DH;}}
+function dockOff(){if(D)D.style.display='none';document.documentElement.classList.remove('nsb-docked');if(!DV)return;if(DO!==null)DV.style.bottom=DO;if(DB!==null)document.body.style.paddingBottom=DB;DV=null;DO=null;DB=null;}
+function mk(i){if(dk(i)){var m=document.createElement('div');m.className='nsb-ad';m.style.cssText='display:block;position:static;width:320px;height:1px;margin:'+opt(i,'m',M)+'px calc((100% - 320px) / 2) 0;padding:0;border:0;background:none;overflow:hidden;flex:0 0 auto;align-self:center';return m;}
+var b=document.createElement('div');b.className='nsb-ad';b.style.cssText='display:block;position:static;float:none;box-sizing:content-box;width:320px;min-width:320px;max-width:none;height:50px;margin:'+opt(i,'m',M)+'px calc((100% - 320px) / 2) 0;padding:0;border:0;background:none;box-shadow:none;border-radius:0;transform:none;overflow:hidden;flex:0 0 auto;align-self:center;'+opt(i,'x',EX);return b;}
+function mk2(i){var g=document.createElement('div');g.className='nsb-ad nsb-big';g.style.cssText='display:block;position:static;float:none;box-sizing:content-box;width:300px;min-width:300px;max-width:none;height:250px;margin:20px calc((100% - 300px) / 2) 0;padding:0;border:0;background:none;box-shadow:none;border-radius:0;transform:none;overflow:hidden;flex:0 0 auto;align-self:center;'+opt(i,'x2',EX2);return g;}
+function mkf(u,w,h){var f=document.createElement('iframe');f.title='ad';f.setAttribute('scrolling','no');f.width=w;f.height=h;f.style.cssText='border:0;margin:0;padding:0;width:'+w+'px;height:'+h+'px;display:block;max-width:none;visibility:hidden;pointer-events:none';f.src=u;return f;}
+function place(){for(var i=0;i<C.length;i++){var a=document.querySelector(C[i].a);if(!a)continue;var s=S[i]||(S[i]={b:mk(i),g:opt(i,'b',BIG)?mk2(i):null,on:false,since:0,hid:0,last:0,f:null,f2:null});var b=s.b;
+if(C[i].p==='first'){if(a.firstElementChild!==b)a.insertBefore(b,a.firstChild);}else if(b.parentNode!==a)a.appendChild(b);
+if(s.g){var y=C[i].t?null:((C[i].y&&document.querySelector(C[i].y))||m1a(a));if(y){if(s.g.nextSibling!==y||s.g.parentNode!==y.parentNode)y.parentNode.insertBefore(s.g,y);}else if(b.nextSibling!==s.g)a.insertBefore(s.g,b.nextSibling);}}}
+function m1c(e){var t=e.tagName;if(t==='BUTTON'||t==='SELECT'||t==='TEXTAREA')return 1;if(t==='INPUT')return e.type!=='hidden';if(t==='A'&&e.getAttribute('href'))return 1;var c=e.classList;if(c&&(c.contains('btn')||c.contains('button')))return 1;return e.getAttribute('role')==='button'||e.hasAttribute('onclick')?1:0;}
+function m1s(e,a){for(var n=e;n&&n!==a;n=n.parentElement){if(n.hasAttribute('hidden'))return 0;var cs=getComputedStyle(n);if(cs.display==='none'||cs.visibility==='hidden')return 0;}return 1;}
+function m1x(e){return e.closest('.nsb-ad,.nsb-next,.nsb-follow');}
+function m1h(n){if(m1c(n))return 1;var q=n.getElementsByTagName('*');for(var x=0;x<q.length;x++)if(m1c(q[x]))return 1;return 0;}
+function m1a(a){var L=a.getElementsByTagName('*');for(var j=0;j<L.length;j++){var e=L[j];if(m1x(e)||!m1c(e)||!m1s(e,a))continue;while(e.parentElement&&e.parentElement!==a){var p=e.parentElement,cs=getComputedStyle(p),d=cs.display;if(d.indexOf('grid')>=0||(d.indexOf('flex')>=0&&cs.flexDirection.indexOf('row')===0)||d.indexOf('inline')===0||p.tagName==='LABEL')e=p;else break;}return e;}return null;}
+function m1z(n){var b=0,L=[n].concat([].slice.call(n.getElementsByTagName('*')));for(var x=0;x<L.length;x++){var e=L[x],h=0;for(var c=e.firstChild;c;c=c.nextSibling)if(c.nodeType===3&&c.nodeValue.trim())h=1;if(h){var f=parseFloat(getComputedStyle(e).fontSize)||0;if(f>b)b=f;}}return b;}
+function m1f(i){var a=document.querySelector(C[i].a),s=S[i];if(!a||!s||!s.g||!s.g.parentNode)return;var L=a.querySelectorAll('img,canvas,video');for(var j=0;j<L.length;j++){var e=L[j];if(e.__m1||m1x(e)||e.closest('.nsb-m1'))continue;if(!(e.compareDocumentPosition(s.g)&4))continue;var r=e.getBoundingClientRect();if(r.width<170||r.height<60)continue;e.__m1=1;var w=r.width>r.height*1.15?150:112;var z=e.style;z.setProperty('width',w+'px','important');z.setProperty('height','auto','important');z.setProperty('max-width','none','important');z.setProperty('min-width','0','important');z.setProperty('max-height','none','important');z.setProperty('margin','0','important');z.setProperty('flex','0 0 auto','important');var t=e;while(t.parentElement&&t.parentElement!==a&&t.parentElement.children.length===1)t=t.parentElement;if(t!==e){t.style.setProperty('width','auto','important');t.style.setProperty('margin','0','important');t.style.setProperty('flex','0 0 auto','important');}var n=null,bz=0,P=t.parentElement.children;for(var q=0;q<P.length;q++){var c=P[q];if(c===t||c===s.g||c.classList.contains('nsb-ad')||c.classList.contains('nsb-m1')||/^(SCRIPT|STYLE|INPUT|BUTTON)$/.test(c.tagName)||m1h(c))continue;if(c.compareDocumentPosition(s.g)&2)break;var cr=c.getBoundingClientRect();if(cr.width<1||cr.height<1||!c.textContent.trim())continue;var fz=m1z(c);if(fz>bz){bz=fz;n=c;}}var row=document.createElement('div');row.className='nsb-m1';row.style.cssText='display:flex;align-items:center;justify-content:center;gap:14px;width:100%;max-width:100%;box-sizing:border-box;margin:6px 0;padding:0;flex:0 0 auto;align-self:stretch';t.parentElement.insertBefore(row,t);row.appendChild(t);if(n){row.appendChild(n);n.style.minWidth='0';n.style.flex='0 1 auto';n.style.margin='0';}}var R=a.querySelectorAll('.nsb-m1');for(var q2=0;q2<R.length;q2++){var w2=R[q2];if(w2.style.flexDirection!=='column'&&w2.scrollWidth>w2.clientWidth+2){w2.style.flexDirection='column';w2.style.gap='6px';}}}
+function off(s,now){if(s.f){s.f.style.visibility='hidden';if(s.f.parentNode===D)s.f.style.display='none';s.f.style.pointerEvents='none';}if(s.f2){s.f2.style.visibility='hidden';s.f2.style.pointerEvents='none';}s.on=false;s.since=0;s.hid=now;}
+function kill(s){if(s.f){if(s.f.parentNode)s.f.parentNode.removeChild(s.f);s.f=null;}if(s.f2){if(s.f2.parentNode)s.f2.parentNode.removeChild(s.f2);s.f2=null;}s.s2=0;}
+function tick(){try{place();var k=-1,i,s,res=false,now=Date.now();
+for(i=0;i<C.length;i++){s=S[i];if(!C[i].t&&s&&vis(document.querySelector(C[i].v))&&vis(s.b)){k=i;res=true;break;}}
+if(k<0)for(i=0;i<C.length;i++){s=S[i];if(C[i].t&&s&&vis(document.querySelector(C[i].v))&&vis(s.b)){k=i;break;}}
+if(document.hidden)k=-1;
+for(i=0;i<C.length;i++){s=S[i];if(!s)continue;
+if(C[i].t){var d=(res&&vis(document.querySelector(C[i].v)))?'none':'block';if(s.b.style.display!==d){s.b.style.display=d;if(s.g)s.g.style.display=d;}}
+if(i!==k){if(s.on)off(s,now);if(s.f&&now-s.hid>=HOLD&&now-s.last>=MIN)kill(s);}}
+if(k<0){dockOff();return;}
+if(res)m1f(k);
+s=S[k];var H=dk(k)?dock():s.b;if(dk(k))dockOn(k);else dockOff();
+if(!s.on){s.on=true;s.since=now;s.rl=0;}
+var t=!!C[k].t;if(!s.f){s.f=mkf(t?TAD:AD,320,50);H.appendChild(s.f);s.last=now;}
+if(s.g&&!s.f2){var q0=s.g.getBoundingClientRect(),vh0=window.innerHeight||0;if(q0.top<vh0+40&&q0.bottom>-40){s.f2=mkf(t?TAD2:AD2,300,250);s.g.appendChild(s.f2);s.s2=now;}}
+if(s.f.parentNode!==H)H.appendChild(s.f);if(s.f2&&s.f2.parentNode!==s.g)s.g.appendChild(s.f2);
+var pe=(now-s.since<LOCK)?'none':'auto',pe2=(now-Math.max(s.since,s.s2||0)<LOCK)?'none':'auto';
+s.f.style.visibility='visible';s.f.style.display='block';s.f.style.flex='0 0 auto';s.f.style.pointerEvents=pe;if(s.f2){s.f2.style.visibility='visible';s.f2.style.pointerEvents=pe2;}
+if(s.f2&&!s.rl){try{var q=s.g.getBoundingClientRect(),vh=window.innerHeight||0;if(q.top<vh-125&&q.bottom>125){var ins=s.f2.contentDocument&&s.f2.contentDocument.querySelector('ins'),st=ins&&ins.getAttribute('data-ad-status');if(st&&/^unfill/.test(st)){s.rl=1;s.f2.src=s.f2.src.split('?')[0]+'?r='+now;}}}catch(_){}}
+}catch(_){}}
+function go(){place();try{new MutationObserver(place).observe(document.body,{childList:true,subtree:true});}catch(_){}setInterval(tick,300);}
+if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+}catch(e){}})();</script>
+<!-- nasubi-next: 結果画面に「次のゲーム」を出す（右にスライドするか押すと、おすすめの画面。中身は nasubi-no-oniwa.github.io/next/next.js で全作品共通） -->
+<script>window.NSB_NEXT={"g": "sakugae", "r": [{"a": "#ov-result .card", "v": "#ov-result"}], "ad": 1};</script>
+</head>
+<body>
+<section id="title" class="screen active">
+  <div class="title-box">
+    <h1 class="logo" data-ih="logo">さく<span>がえ</span></h1>
+    <p class="tagline" data-i="tagline">柵で道をつくって、相手の柵と入れかえろ。</p>
+    <div class="menu">
+      <p class="menu-label" data-i="vs_cpu">CPUとたいせん</p>
+      <div class="lv-row">
+        <button class="btn lv" data-level="easy" data-i="easy">よわい</button>
+        <button class="btn lv" data-level="normal" data-i="normal">ふつう</button>
+        <button class="btn lv" data-level="hard" data-i="hard">つよい</button>
+      </div>
+      <button class="btn online" id="btn-online" data-i="online">あいことばで対戦</button>
+      <button class="btn sub" id="btn-howto" data-i="howto">あそびかた</button>
+    </div>
+    <a class="home-link" href="https://nasubi-no-oniwa.com/" data-i="home_e">🍆 なすびのお庭へ</a>
+    <div class="langs" role="group" aria-label="Language"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">English</button><button type="button" data-lang="zh">繁中</button><button type="button" data-lang="ko">한국어</button></div>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <div class="bar top"><span class="who opp" id="name1">CPU</span><span class="eyes" id="watchers"></span><span class="hp" id="hp1"></span><span class="coin" id="coin1">12</span></div>
+  <div class="status" id="status"></div>
+  <div class="board-wrap"><canvas id="board"></canvas></div>
+  <div class="bar bottom"><span class="who me" id="name0" data-i="you">あなた</span><span class="hp" id="hp0"></span><span class="coin" id="coin0">12</span><button class="mini" id="btn-quit" data-i="quit">やめる</button></div>
+</section>
+
+<div class="overlay" id="ov-result">
+  <div class="card">
+    <h2 id="res-title" data-i="res_win">かち！</h2>
+    <p id="res-sub"></p>
+    <button class="btn primary" id="btn-again" data-i="again">もう一回</button>
+    <p class="hint" id="again-msg"></p>
+    <button class="btn sub" id="btn-title" data-i="to_title">タイトルへ</button>
+  </div>
+</div>
+<div class="overlay" id="ov-howto">
+  <div class="card howto">
+    <h2 data-i="howto">あそびかた</h2>
+    <ul>
+      <li data-ih="h1"><b>下の城</b>があなた。レーンの下の <b>▲</b> を押してはなすと兵士が出ます（1コイン）。押しているあいだ、兵士の<b>道すじ</b>が点線で見えます。</li>
+      <li data-ih="h2">兵士が相手の城に着くと <b>1ダメージ</b>。先に相手のHP10をけずったら勝ち。受けた側は<b>2コイン</b>もらえます。</li>
+      <li data-ih="h3"><b>自分の陣地（下半分）の線</b>を押すと柵を置けます（1コイン）。もう一度押すとこわせますが、<b>コインはもどりません</b>。横1列をまるごとふさぐことはできません。</li>
+      <li data-ih="h4">兵士は前がふさがると横へ動きます。進めないままだと、しばらくして<b>目の前の柵をこわします</b>。</li>
+      <li data-ih="h5">敵と味方の兵士がぶつかると相殺。おたがい1コインもらえます。</li>
+      <li data-ih="h6">15秒ごとに、交互に<b>入れかえ</b>の番がきます。自分の列と相手の列を1つずつタップすると、3秒後に柵がまるごと入れかわります。</li>
+      <li data-ih="h7">入れかえでもらった<b>金色の柵</b>は、こわすと1コインになります。</li>
+      <li data-ih="h8"><b>あいことばで対戦</b>：同じあいことばを入れた2人で対戦。どちらも自分の城が下に見えます。3人目からは観戦です。先に入った人が画面をはなれると、試合が止まります。</li>
+    </ul>
+    <button class="btn primary" id="btn-howto-close" data-i="close">とじる</button>
+  </div>
+</div>
+<div class="overlay" id="ov-online">
+  <div class="card">
+    <h2 class="small" data-i="online">あいことばで対戦</h2>
+    <div id="online-form">
+      <label class="field-l"><span data-i="passcode">あいことば</span><input id="in-code" maxlength="20" autocomplete="off" placeholder="例：さくがえ123" data-ip="ex_code"></label>
+      <label class="field-l"><span data-i="name">なまえ</span><input id="in-name" maxlength="8" autocomplete="off" placeholder="ななし" data-ip="noname"></label>
+      <p class="hint" data-i="online_hint2">同じあいことばを入れた人と対戦します。3人目からは観戦になります。</p>
+      <button class="btn primary wide" id="btn-join" data-i="join">はいる</button>
+    </div>
+    <div id="online-wait" hidden>
+      <p class="wait-code"><span data-i="wait_pre">あいことば「</span><b id="wait-code"></b><span data-i="wait_post">」</span></p>
+      <p class="wait-msg" id="wait-msg" data-i="waiting">あいてを待っています…</p>
+      <button class="btn sub wide" id="btn-copy" data-i="copy_link">さそうリンクをコピー</button>
+    </div>
+    <p class="err" id="online-err"></p>
+    <button class="btn sub wide" id="btn-online-close" data-i="back">もどる</button>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="js/i18n.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/cpu.js"></script>
+<script src="js/online.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

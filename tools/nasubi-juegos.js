@@ -7,6 +7,8 @@ const JUEGOS = {
   sakasama: { carpeta: 'upside-down-drop' },
   daruma: { carpeta: 'the-4th-daruma' },
   pinchbowl: { carpeta: 'pinchbowl' },
+  panfa: { carpeta: 'panfa' },
+  sakugae: { carpeta: 'fence-swap' },
 };
 const EXT = /\.(js|css|json|png|jpg|jpeg|webp|svg|glb|gltf|bin|mp3|ogg|wav|m4a|woff2?)$/i;
 

@@ -149,6 +149,9 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .vista .quien{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:#000a;color:#fff;font:700 13px system-ui;pointer-events:none}
 .vista .quien span{display:flex;width:26px;height:26px}
 .vista .quien svg{width:100%;height:100%}
+.vista .espera{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;background:#05070dcc;color:#fff;font:600 16px system-ui}
+.vista .espera[hidden]{display:none}
+.vista.fuera iframe{filter:grayscale(1) brightness(.5)}
 .vista.vacia{display:flex;align-items:center;justify-content:center;color:#ffffff55;font:600 15px system-ui}
 .d-barra{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#06080b;border-bottom:1px solid #ffffff14;font-size:14px;color:#aab2c0;white-space:nowrap;overflow:hidden}
 .d-barra img{height:26px;border-radius:7px}
@@ -454,7 +457,7 @@ function quitar(j){
   difundir();
 }
 // Si un teléfono deja de responder: soltar sus botones; si sigue sin responder, sacarlo
-setInterval(()=>{const t=Date.now();for(const j of [...jugadores]){if(t-j.ultimo>2500)soltarJ(j);if(t-j.ultimo>15000){try{j.conn.close()}catch(e){}quitar(j)}}},1000);
+setInterval(()=>{const t=Date.now();for(const j of [...jugadores]){if(t-j.ultimo>2500)soltarJ(j);if(t-j.ultimo>(dividido?60000:15000)){try{j.conn.close()}catch(e){}quitar(j)}}},1000);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function mensaje(j,m){
@@ -467,7 +470,7 @@ function mensaje(j,m){
     j.name=(name||'').trim().slice(0,16)||'Jugador '+j.n;
     j.av=P.lista.some(p=>p.id===av)?av:P.lista[0].id;
     j.c=Math.max(0,Math.min(COL.length-1,parseInt(c)||0));
-    if(nuevo&&dividido){ agregarVista(j,0); ordenarVistas(); }
+    if(dividido){ agregarVista(j); ordenarVistas(); }
     if(nuevo){ aviso(`<span style="display:flex">${P.svg(j.av)}</span>${esc(j.name)} se unió`); j.recien=Date.now(); }
     difundir(); return;
   }
@@ -694,37 +697,64 @@ $('dCerrar').onclick=cerrarDentro;
 // ---------- Pantalla dividida ----------
 // Cada jugador tiene su propia copia del juego (window.name = cx<n>) y todas entran a la misma sala.
 // Las teclas de cada móvil se mandan solo a su copia, así que no hace falta el programa del PC.
-let dividido=null; // {g, sala, vistas: Map(n → {caja, frame})}
+let dividido=null; // {g, sala, vistas: Map(id del móvil → {caja, frame, quien, url, cargada}), anfitrion}
 const CODIGO={UP:'ArrowUp',DOWN:'ArrowDown',LEFT:'ArrowLeft',RIGHT:'ArrowRight',SPACE:'Space',ENTER:'Enter',ESC:'Escape',SHIFT:'ShiftLeft',CTRL:'ControlLeft',ALT:'AltLeft',TAB:'Tab',BACKSPACE:'Backspace'};
 const codigoDe=k=>CODIGO[k]||(/^[A-Z]$/.test(k)?'Key'+k:/^[0-9]$/.test(k)?'Digit'+k:k);
+const juegoDe=v=>{ try{ return v.frame.contentWindow.__G||null }catch(e){ return null } };
 function abrirDividido(g){
   if(!jugadores.length) return aviso('Conecta al menos un móvil');
   for(const k of Object.keys(sessionStorage)) if(/^cx\d+:/.test(k)) sessionStorage.removeItem(k);
   const sala='CX'+Array.from({length:4},()=>ALF[Math.floor(Math.random()*ALF.length)]).join('');
-  dividido={g,sala,vistas:new Map(),anfitrion:null};
+  dividido={g,sala,vistas:new Map(),anfitrion:null,sig:1};
   $('dTit').textContent=g.name; $('dAutor').textContent='Pantalla dividida';
   $('dAviso').hidden=true; $('dFrame').hidden=true; $('dVistas').hidden=false; $('dVistas').innerHTML='';
   $('dentro').classList.add('ver'); if(fondoAct&&fondoAct.pause) fondoAct.pause();
   for(const j of jugadores) j.teclas.clear();
-  jugadores.slice(0,g.max).forEach((j,i)=>agregarVista(j,i?4000:0));
+  jugadores.filter(j=>j.av).sort((a,b)=>a.n-b.n).slice(0,g.max).forEach(j=>agregarVista(j));
   ordenarVistas();
-  aviso(jugadores.length>1?'Pantalla dividida: cada móvil maneja su propia vista':'Cuando entre otro móvil, la pantalla se divide sola',5000);
+  aviso(dividido.vistas.size>1?'Pantalla dividida: cada móvil maneja su propia vista':'Cuando entre otro móvil, la pantalla se divide sola',5000);
 }
-function agregarVista(j,espera){
-  const D=dividido; if(!D||D.vistas.has(j.n)||D.vistas.size>=D.g.max) return;
+// ¿La sala del anfitrión ya está abierta? Hasta entonces los demás esperan, si no se quedarían fuera de la carrera
+function salaLista(){
+  const D=dividido, h=D&&D.vistas.get(D.anfitrion); const G=h&&juegoDe(h);
+  return !!(G&&G.mp&&G.mp.isHost&&G.mp.code===D.sala&&G.mp.me);
+}
+function agregarVista(j){
+  const D=dividido; if(!D) return;
+  const v0=D.vistas.get(j.id);
+  if(v0){ v0.quien.innerHTML='<span>'+P.svg(j.av)+'</span>'+esc(j.name); v0.caja.classList.remove('fuera'); return; } // volvió el mismo móvil
+  if(D.vistas.size>=D.g.max) return;
   const caja=document.createElement('div'); caja.className='vista';
-  const f=document.createElement('iframe'); f.name='cx'+j.n; f.allow='autoplay; fullscreen; gamepad';
+  const f=document.createElement('iframe'); f.name='cx'+(D.sig++); f.allow='autoplay; fullscreen; gamepad';
   const quien=document.createElement('div'); quien.className='quien';
   quien.innerHTML='<span>'+(j.av?P.svg(j.av):'')+'</span>'+esc(j.name||'Jugador '+j.n);
-  caja.append(f,quien); $('dVistas').appendChild(caja);
-  if(D.anfitrion==null){ D.anfitrion=j.n; sessionStorage.setItem('cx'+j.n+':tt-host',D.sala); }
-  const url=D.g.ruta+'?room='+D.sala+(D.g.extra?'&'+D.g.extra:'')+'&cxname='+encodeURIComponent((j.name||'Jugador '+j.n).slice(0,12))+(D.vistas.size?'&cxmute=1':'');
-  setTimeout(()=>{ if(dividido===D) f.src=url; },espera);
-  D.vistas.set(j.n,{caja,frame:f});
+  const espera=document.createElement('div'); espera.className='espera'; espera.textContent='Preparando la sala…';
+  caja.append(f,quien,espera); $('dVistas').appendChild(caja);
+  const primero=D.anfitrion==null;
+  if(primero){ D.anfitrion=j.id; sessionStorage.setItem(f.name+':tt-host',D.sala); }
+  const url=D.g.ruta+'?room='+D.sala+(D.g.extra?'&'+D.g.extra:'')+'&cxname='+encodeURIComponent((j.name||'Jugador '+j.n).slice(0,12))+(primero?'':'&cxmute=1');
+  const v={caja,frame:f,quien,url,cargada:0,anfitrion:primero};
+  D.vistas.set(j.id,v);
+  if(primero) cargarVista(v);
 }
+function cargarVista(v){ v.frame.src=v.url; v.cargada=Date.now(); }
+// Vigila las vistas: carga a los invitados cuando la sala existe y recarga al que se quedó fuera
+setInterval(()=>{
+  const D=dividido; if(!D) return;
+  const lista=salaLista();
+  for(const v of D.vistas.values()){
+    const G=juegoDe(v), dentro=!!(G&&G.mp&&G.mp.code===D.sala&&G.mp.me);
+    v.caja.querySelector('.espera').hidden=dentro||(G&&G.state&&G.state!=='title');
+    if(v.anfitrion){ if(!lista&&v.cargada&&Date.now()-v.cargada>45000) cargarVista(v); continue; }
+    if(!v.cargada){ if(lista) cargarVista(v); continue; }
+    // invitado que no logró entrar a la sala en 25 s: probar otra vez
+    if(!dentro&&lista&&G&&G.state==='title'&&Date.now()-v.cargada>25000) cargarVista(v);
+  }
+},1000);
+// Un móvil que se desconecta conserva su vista un rato por si vuelve
 function quitarVista(j){
-  const D=dividido; if(!D) return; const v=D.vistas.get(j.n); if(!v) return;
-  v.frame.src='about:blank'; v.caja.remove(); D.vistas.delete(j.n); ordenarVistas();
+  const D=dividido; if(!D) return; const v=D.vistas.get(j.id); if(!v) return;
+  v.caja.classList.add('fuera'); v.quien.lastChild.textContent=' Reconectando…';
 }
 function ordenarVistas(){
   const c=$('dVistas'); c.querySelectorAll('.vacia').forEach(e=>e.remove());
@@ -732,7 +762,7 @@ function ordenarVistas(){
   if(n===3){ const v=document.createElement('div'); v.className='vista vacia'; v.textContent='Conecta otro móvil para jugar aquí'; c.appendChild(v); }
 }
 function teclaVista(j,k,abajo){
-  const v=dividido&&dividido.vistas.get(j.n); if(!v) return;
+  const v=dividido&&dividido.vistas.get(j.id); if(!v) return;
   try{ const w=v.frame.contentWindow; const code=codigoDe(k);
     w.dispatchEvent(new w.KeyboardEvent(abajo?'keydown':'keyup',{code,key:code.replace(/^Key|^Digit/,''),bubbles:true,cancelable:true})); }catch(e){}
 }

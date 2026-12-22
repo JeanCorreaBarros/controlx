@@ -149,6 +149,8 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .vista .quien{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:#000a;color:#fff;font:700 13px system-ui;pointer-events:none}
 .vista .quien span{display:flex;width:26px;height:26px}
 .vista .quien svg{width:100%;height:100%}
+.vista .cxcur{position:absolute;z-index:2;width:22px;height:22px;margin:-2px 0 0 -2px;pointer-events:none;opacity:0;transition:opacity .2s;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l16 9-7 2-3 7z' fill='%23fff' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;filter:drop-shadow(0 2px 3px #000a)}
+.vista .cxcur.ver{opacity:1}.vista .cxcur.pulsa{transform:scale(.85)}
 .vista .espera{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;background:#05070dcc;color:#fff;font:600 16px system-ui}
 .vista .espera[hidden]{display:none}
 .vista.fuera iframe{filter:grayscale(1) brightness(.5)}
@@ -161,6 +163,10 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .d-aviso>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .d-aviso .btn-blanco{flex:none}
 .d-tip b{color:#fff}
+.d-vol{display:flex;align-items:center;gap:6px;margin-right:14px}
+.d-vol[hidden]{display:none}
+.d-vol button{background:#ffffff14;border:0;border-radius:8px;width:34px;height:30px;font-size:16px;cursor:pointer}
+.d-vol input{width:110px;accent-color:#3b82f6;cursor:pointer}
 .chico{padding:8px 16px!important;font-size:14px!important;text-decoration:none}
 #dFrame{flex:1;width:100%;border:0;background:#000}
 #filtros{scroll-behavior:smooth}
@@ -358,6 +364,7 @@ html.movil #panel .ayuda,html.movil #bLibre,html.movil #dAviso,html.movil .d-tip
     <b id="dTit"></b><span id="dAutor"></span>
     <span id="dAviso" class="d-aviso"><span>Para jugar con el móvil hace falta el ayudante de ControlX en este PC</span><button id="dInstalar" class="btn-blanco chico">Instalar</button></span>
     <span class="esp"></span>
+    <span class="d-vol" id="dSonido" hidden><button id="dMute" title="Silenciar">🔊</button><input type="range" id="dVol" min="0" max="100" step="5" aria-label="Volumen"></span>
     <span class="d-tip">En el móvil: <b>‹ Sala</b> para volver</span>
         <button class="btn-blanco chico" id="dCerrar">Cerrar</button>
   </div>
@@ -586,7 +593,11 @@ const PROPIO={propio:true,slug:'caza-estrellas',name:'Caza Estrellas',maker:'Con
 // Juegos con pantalla dividida: servidos desde este dominio, cada móvil maneja su propia vista
 const DIVIDIDOS=[{dividido:true,slug:'turbo-tails',name:'Turbo Tails',maker:'Turbo Tails',ruta:'juegos/turbo-tails/',extra:'level=jungle',max:4,thumb:'juegos/turbo-tails/portada.webp',tags:['Carreras','Pantalla dividida','Hasta 4'],tipo:'turbo',desc:'Carreras de karts para 1 a 4 jugadores en la misma pantalla. Cada móvil maneja su propio kart y la pantalla se divide para que cada uno vea su carrera. Acelera con ▲, derrapa con A y usa los objetos con B.'},
   {dividido:true,slug:'misi-rumah-tokki',name:'Misi Rumah Tokki',maker:'CikguRobo',ruta:'juegos/misi-rumah-tokki/',max:4,thumb:'juegos/misi-rumah-tokki/pintu-depan-tokki.jpg',tags:['Aventura','Mundo abierto','Pantalla dividida','Hasta 4'],tipo:'tokki',desc:'Explora la casa del abuelo y el pueblo en 3D con tus primos: recoge monedas, corre en go-kart y aguanta la noche juntos. Cada móvil es un primo con su propia vista. Muévete con las flechas, corre con Shift, salta con Espacio y usa E para interactuar.'},
-  {dividido:true,slug:'snowball-match',name:'Snowball Match',maker:'niwashi_game',ruta:'juegos/snowball-match/',max:2,thumb:'juegos/snowball-match/portada.webp',tags:['Disparos','3D','Pantalla dividida','1 contra 1'],tipo:'snow',desc:'Duelo de bolas de nieve 1 contra 1 en 3D: corre, deslízate, trepa muros de nieve y convierte a tu rival en muñeco de nieve. Cada móvil maneja a su jugador en su mitad de la pantalla. Muévete con las flechas, apunta con el panel del centro del mando, dispara con F o tocando el panel, salta con Espacio y deslízate con Shift.'}];
+  {dividido:true,slug:'snowball-match',name:'Snowball Match',maker:'niwashi_game',ruta:'juegos/snowball-match/',max:2,thumb:'juegos/snowball-match/portada.webp',tags:['Disparos','3D','Pantalla dividida','1 contra 1'],tipo:'snow',desc:'Duelo de bolas de nieve 1 contra 1 en 3D: corre, deslízate, trepa muros de nieve y convierte a tu rival en muñeco de nieve. Cada móvil maneja a su jugador en su mitad de la pantalla. Muévete con las flechas, apunta con el panel del centro del mando, dispara con F o tocando el panel, salta con Espacio y deslízate con Shift.'},
+  {dividido:true,slug:'bounce-tank',name:'Bounce Tank',maker:'niwashi_game',ruta:'juegos/bounce-tank/',max:2,thumb:'juegos/bounce-tank/portada.webp',tags:['Disparos','3D','Pantalla dividida','1 contra 1'],tipo:'nasubi',desc:'Tanques de juguete que se disparan balas que rebotan, al mejor de tres. Cada móvil maneja a su jugador en su mitad de la pantalla; entran solos a la misma partida.'},
+  {dividido:true,slug:'upside-down-drop',name:'Upside-Down Drop',maker:'niwashi_game',ruta:'juegos/upside-down-drop/',max:2,thumb:'juegos/upside-down-drop/portada.webp',tags:['Puzle','Pantalla dividida','1 contra 1'],tipo:'nasubi',desc:'Puzle de bloques que caen en duelo: une cuatro del mismo color y lanza piedras a tu rival. Cada móvil maneja a su jugador en su mitad de la pantalla; entran solos a la misma partida.'},
+  {dividido:true,slug:'the-4th-daruma',name:'The 4th Daruma',maker:'niwashi_game',ruta:'juegos/the-4th-daruma/',max:2,thumb:'juegos/the-4th-daruma/portada.webp',tags:['Tablero','Estrategia','Pantalla dividida','1 contra 1'],tipo:'nasubi',desc:'Cuatro en raya por turnos con un mazo que arranca filas. Elige columna con las flechas y suelta con ↓ o Enter. Cada móvil maneja a su jugador en su mitad de la pantalla; entran solos a la misma partida.'},
+  {dividido:true,slug:'pinchbowl',name:'Pinchbowl',maker:'niwashi_game',ruta:'juegos/pinchbowl/',max:2,thumb:'juegos/pinchbowl/portada.webp',tags:['Deportes','Arcade','Pantalla dividida','1 contra 1'],tipo:'nasubi',desc:'Lanza la bola y luego ocupa tu puesto entre cien bolos para esquivar el tiro de vuelta. Cada móvil maneja a su jugador en su mitad de la pantalla; entran solos a la misma partida.'}];
 const INICIO=()=>MOVIL?[]:DESDE_PC?[PROPIO]:[PROPIO,...DIVIDIDOS]; // servida por el programa no puede entrar a cada vista
 let filtro=0, juegos=INICIO(), sel=0, offset=0, fin=false, cargando=false, zona='fila', cache=new Map();
 function pintarFiltros(){
@@ -746,6 +757,13 @@ const ADAPTA={
     dentro:(D,w)=>!!(w&&w.__cx&&w.__cx.dentro),
     enJuego:(w)=>!!(w&&w.YD&&w.YD.In&&w.YD.In.active)
   },
+  nasubi:{ // misma sala que Snowball Match: los dos escriben el mismo código
+    url:(D,v,j)=>D.g.ruta+'?cxcode='+D.sala,
+    prepara:()=>{},
+    lista:(D,w)=>!!(w&&w.__cx&&w.__cx.dentro),
+    dentro:(D,w)=>!!(w&&w.__cx&&w.__cx.dentro),
+    enJuego:(w)=>!!(w&&w.__cx&&w.__cx.dentro)
+  },
   tokki:{ // el anfitrión abre la casa y la consola pasa su código de 4 cifras a los demás
     url:(D,v,j)=>D.g.ruta+'?'+(v.anfitrion?'cxhost=1':'cxcode='+D.codigo),
     prepara:()=>{},
@@ -761,7 +779,7 @@ function abrirDividido(g){
   const sala='CX'+Array.from({length:4},()=>ALF[Math.floor(Math.random()*ALF.length)]).join('');
   dividido={g,sala,vistas:new Map(),anfitrion:null,sig:1}; avisarJuego(g);
   $('dTit').textContent=g.name; $('dAutor').textContent='Pantalla dividida';
-  $('dAviso').hidden=true; $('dFrame').hidden=true; $('dVistas').hidden=false; $('dVistas').innerHTML='';
+  $('dAviso').hidden=true; $('dFrame').hidden=true; $('dVistas').hidden=false; $('dVistas').innerHTML=''; $('dSonido').hidden=false; aplicarVol(); if(navigator.userActivation&&!navigator.userActivation.hasBeenActive) setTimeout(()=>aviso('🔊 Haz clic o pulsa una tecla en esta pantalla para activar el sonido'),1500);
   $('dentro').classList.add('ver'); if(fondoAct&&fondoAct.pause) fondoAct.pause();
   for(const j of jugadores) j.teclas.clear();
   jugadores.filter(j=>j.av).sort((a,b)=>a.n-b.n).slice(0,g.max).forEach(j=>agregarVista(j));
@@ -797,7 +815,7 @@ function calidadVista(){
 }
 function cargarVista(v){
   const D=dividido, A=adapta(); A.prepara(D,v);
-  v.frame.src=A.url(D,v)+'&cxname='+encodeURIComponent(v.nombre)+(v.anfitrion?'':'&cxmute=1')+(D.g.tipo==='turbo'?calidadVista():'');
+  v.frame.src=A.url(D,v)+'&cxname='+encodeURIComponent(v.nombre)+'&cxvol='+volumenVistas()+(D.g.tipo==='turbo'?calidadVista():'');
   v.cargada=Date.now();
 }
 // Vigila las vistas: carga a los invitados cuando la sala existe y recarga al que se quedó fuera
@@ -823,12 +841,57 @@ function ordenarVistas(){
   const n=Math.max(1,c.children.length); c.className='n'+n;
   if(n===3){ const v=document.createElement('div'); v.className='vista vacia'; v.textContent='Conecta otro móvil para jugar aquí'; c.appendChild(v); }
 }
+// Ratón de cada móvil en su vista: en un juego 3D en marcha mueve la cámara; si no, mueve un cursor propio
+// que hace clic solo dentro de esa vista (menús, botones, tableros).
+// ---------- Sonido de las vistas: suena siempre; tú decides el volumen o silencias ----------
+let volumen=+(localStorage.getItem('cxVol')??80), mudo=localStorage.getItem('cxMudo')==='1';
+const volumenVistas=()=>mudo?0:volumen/100;
+function aplicarVol(){
+  const v=volumenVistas(); $('dMute').textContent=v===0?'🔇':v<.5?'🔉':'🔊'; $('dVol').value=volumen;
+  localStorage.setItem('cxVol',volumen); localStorage.setItem('cxMudo',mudo?'1':'0');
+  if(dividido) for(const vv of dividido.vistas.values()){ const w=ventanaDe(vv); try{ if(w&&w.__cxVol) w.__cxVol(v); if(w&&w.__cxSonar) w.__cxSonar(); }catch(e){} }
+}
+$('dVol').oninput=e=>{ volumen=+e.target.value; mudo=volumen===0; aplicarVol(); };
+$('dMute').onclick=()=>{ mudo=!mudo; if(!mudo&&!volumen) volumen=60; aplicarVol(); };
+// El navegador solo deja sonar después de un toque o una tecla en la página: se aprovecha cualquiera
+['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,()=>{ if(dividido) aplicarVol(); },true));
 function ratonVista(j,m){
   const v=dividido.vistas.get(j.id), w=v&&ventanaDe(v); if(!w) return;
   try{
-    if(m[0]==='r'){ const [dx,dy]=m.slice(1).split(',').map(Number); if(w.__cxMirar&&isFinite(dx)&&isFinite(dy)) w.__cxMirar(dx,dy); }
-    else if(/^c[du][LR]$/.test(m)&&w.__cxClic) w.__cxClic(m[2],m[1]==='d');
+    const camara=!!(w.__cxMirar&&w.YD&&w.YD.In&&w.YD.In.active);
+    if(m[0]==='r'){ const [dx,dy]=m.slice(1).split(',').map(Number); if(!isFinite(dx)||!isFinite(dy)) return;
+      if(camara) w.__cxMirar(dx,dy); else moverCursor(v,w,dx,dy); }
+    else if(/^c[du][LR]$/.test(m)){ if(camara&&w.__cxClic) w.__cxClic(m[2],m[1]==='d'); else clicCursor(v,w,m[2],m[1]==='d'); }
   }catch(e){}
+}
+function cursorDe(v){
+  if(!v.cur){ const c=document.createElement('div'); c.className='cxcur'; v.caja.appendChild(c); v.cur={x:.5,y:.5,el:c}; }
+  return v.cur;
+}
+function moverCursor(v,w,dx,dy){
+  const c=cursorDe(v), W=v.frame.clientWidth||1, H=v.frame.clientHeight||1;
+  c.x=Math.max(0,Math.min(1,c.x+dx/W)); c.y=Math.max(0,Math.min(1,c.y+dy/H));
+  c.el.style.left=(c.x*100)+'%'; c.el.style.top=(c.y*100)+'%'; c.el.classList.add('ver');
+  clearTimeout(c.t); c.t=setTimeout(()=>c.el.classList.remove('ver'),4000);
+  const p=puntoCursor(v,w); if(p) enviarRaton(w,p,'pointermove','mousemove',0);
+}
+function puntoCursor(v,w){
+  const c=cursorDe(v), x=c.x*v.frame.clientWidth, y=c.y*v.frame.clientHeight;
+  const el=w.document.elementFromPoint(x,y); return el?{el,x,y}:null;
+}
+function enviarRaton(w,p,tp,tm,boton){
+  const o={bubbles:true,cancelable:true,composed:true,clientX:p.x,clientY:p.y,screenX:p.x,screenY:p.y,button:boton,buttons:tm==='mouseup'||tm==='mousemove'?0:(boton===2?2:1),view:w};
+  try{ p.el.dispatchEvent(new w.PointerEvent(tp,Object.assign({pointerId:1,pointerType:'mouse',isPrimary:true},o))); }catch(e){}
+  p.el.dispatchEvent(new w.MouseEvent(tm,o));
+}
+function clicCursor(v,w,b,abajo){
+  const c=cursorDe(v), p=puntoCursor(v,w); if(!p) return; const boton=b==='R'?2:0;
+  c.el.classList.add('ver'); c.el.classList.toggle('pulsa',abajo);
+  if(abajo){ c.abajo=p.el; enviarRaton(w,p,'pointerdown','mousedown',boton); if(p.el.focus) try{p.el.focus({preventScroll:true})}catch(e){} return; }
+  enviarRaton(w,p,'pointerup','mouseup',boton);
+  if(boton===0&&c.abajo&&(c.abajo===p.el||c.abajo.contains(p.el)||p.el.contains(c.abajo))) p.el.dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,clientX:p.x,clientY:p.y,view:w}));
+  if(boton===2) p.el.dispatchEvent(new w.MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:p.x,clientY:p.y,button:2,view:w}));
+  c.abajo=null;
 }
 function teclaVista(j,k,abajo){
   const v=dividido&&dividido.vistas.get(j.id); if(!v) return;
@@ -838,7 +901,7 @@ function teclaVista(j,k,abajo){
 function cerrarDividido(){
   if(!dividido) return;
   for(const v of dividido.vistas.values()) v.frame.src='about:blank';
-  dividido=null; $('dVistas').innerHTML=''; $('dVistas').hidden=true; $('dFrame').hidden=false;
+  dividido=null; $('dVistas').innerHTML=''; $('dVistas').hidden=true; $('dFrame').hidden=false; $('dSonido').hidden=true;
 }
 $('dInstalar').onclick=()=>{ const a=document.createElement('a'); a.href=WEB+'/ControlX-Instalador.exe'; a.download='ControlX-Instalador.exe'; document.body.appendChild(a); a.click(); a.remove(); aviso('Descargando el instalador. Si Windows avisa, toca Más información y luego Ejecutar de todas formas',7000); };
 // si el foco sale del juego (por ejemplo, un clic en la barra), devolverlo

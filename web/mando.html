@@ -40,6 +40,7 @@ body:not(.v-pad) #tpad,body.edit #tpad{display:none!important}
 .btn.joy .pomo{position:absolute;left:50%;top:50%;width:min(42cqw,42cqh);height:min(42cqw,42cqh);margin:0;border-radius:50%;background:#3a4250;border:2px solid #56607080;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 4px 10px #0008}
 .btn.joy.on .pomo{background:#3b82f6;border-color:#93c5fd}
 .btn.joy small{position:absolute;bottom:2px;opacity:.45}
+.cal{display:flex;align-items:center;gap:10px;margin:6px 0}.cal span{flex:0 0 42%;font-size:14px;color:#c9ced6}.cal input{flex:1;accent-color:#3b82f6}.cal b{width:44px;text-align:right;font-size:14px}
 .btn.on{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 #0a0c0f;background:#3b82f6;border-color:#93c5fd}
 .btn.c-verde{border-color:#2c7a4b}.btn.c-verde.on{background:#22c55e;border-color:#86efac}
 .btn.c-rojo{border-color:#8a3434}.btn.c-rojo.on{background:#ef4444;border-color:#fca5a5}
@@ -285,6 +286,12 @@ body.web #bJuego{display:none}
   <div class="fila"><button id="aVisPanel">✋ Panel del centro</button><button id="aVisJoy">🕹 Joystick derecho</button></div>
   <p class="nota">Con el joystick derecho, un toque rápido en su centro es un clic izquierdo (disparar). Cada botón muestra debajo la tecla que envía.</p>
   <p class="nota">Para juegos de disparos usa la plantilla <b>Shooter</b> (Editar → Plantillas): joystick izquierdo para moverte, joystick derecho para mover la vista como el ratón y botones de clic para disparar.</p>
+  <div id="aCal">
+  <label>Calibrar joysticks</label>
+  <div class="cal"><span>Velocidad de la vista</span><input type="range" id="aSens" min="10" max="200" step="5"><b id="aSensV"></b></div>
+  <div class="cal"><span>Zona muerta</span><input type="range" id="aZona" min="5" max="50" step="5"><b id="aZonaV"></b></div>
+  <p class="nota">La zona muerta es cuánto hay que mover el dedo desde el centro para que el joystick responda. Se guarda con los botones de este juego.</p>
+  </div>
   <label>Configuración</label>
   <p class="nota" id="cfgTxt"></p>
   <div class="fila"><button id="aEditar">✎ Editar botones y teclas</button></div>
@@ -462,9 +469,10 @@ function aspecto(b){
 }
 const esJoy=b=>!!b&&(b.k==='JOYFLECHAS'||b.k==='JOYWASD'||b.k==='JOYRATON');
 const joyVista={}; // joystick de vista → hacia dónde apunta
-function girar(){ let dx=0,dy=0; for(const k in joyVista){ const v=joyVista[k]; const f=Math.pow(Math.min(1,Math.hypot(v.x,v.y)),1.6)*22; const l=Math.hypot(v.x,v.y)||1; dx+=v.x/l*f; dy+=v.y/l*f; }
+function girar(){ let dx=0,dy=0; for(const k in joyVista){ const v=joyVista[k]; const z=v.z, f=Math.pow(Math.max(0,Math.min(1,(Math.hypot(v.x,v.y)-z)/(1-z))),1.6)*22*v.s; const l=Math.hypot(v.x,v.y)||1; dx+=v.x/l*f; dy+=v.y/l*f; }
   dx=Math.round(dx); dy=Math.round(dy); if(dx||dy) enviar('r'+dx+','+dy); }
 setInterval(()=>{ for(const k in joyVista){ girar(); break; } },16);
+const zonaDe=b=>b.zona??.2;
 const JOYK={JOYFLECHAS:['UP','DOWN','LEFT','RIGHT'],JOYWASD:['W','S','A','D']};
 function dibujar(){
   document.body.className=document.body.className.replace(/\be-\w+/g,'').trim()+' e-'+estilo;
@@ -643,8 +651,8 @@ function direccion(i,p){
   let dx=(p.clientX-R.left-R.width/2)/rad, dy=(p.clientY-R.top-R.height/2)/rad;
   const l=Math.hypot(dx,dy), lim=Math.min(1,l), pomo=el.querySelector('.pomo');
   if(pomo) pomo.style.transform=l?'translate(calc(-50% + '+(dx/l*lim*rad*.6)+'px),calc(-50% + '+(dy/l*lim*rad*.6)+'px))':'';
-  if(btns[i].k==='JOYRATON'){ const t=toqueVista.get(p.identifier??'raton'); if(t) t.max=Math.max(t.max,l); if(t&&t.max<.35){ delete joyVista[i]; return []; } if(l<.15) delete joyVista[i]; else joyVista[i]={x:dx,y:dy}; return []; }
-  if(l<.28) return [];
+  if(btns[i].k==='JOYRATON'){ const t=toqueVista.get(p.identifier??'raton'); if(t) t.max=Math.max(t.max,l); const z=zonaDe(btns[i]); if(t&&t.max<Math.max(.35,z)){ delete joyVista[i]; return []; } if(l<z) delete joyVista[i]; else joyVista[i]={x:dx,y:dy,z,s:btns[i].sens??.7}; return []; }
+  if(l<zonaDe(btns[i])) return [];
   const [U,D,L,Rt]=JOYK[btns[i].k], ux=dx/l, uy=dy/l, k=[];
   if(uy<-.38) k.push(U); if(uy>.38) k.push(D); if(ux<-.38) k.push(L); if(ux>.38) k.push(Rt);
   return k;
@@ -712,9 +720,30 @@ $('bFull').onclick=()=>{
 $('fCerrar').onclick=()=>cerrar('mFull');
 const esIos=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 $(esIos?'fAndroid':'fIos').style.display='none';
-$('bAjustes').onclick=()=>{pintarEstilos();pintarCfg();abrir('mAjustes')};
+function pintarCal(){
+  const js=btns.filter(esJoy), vis=btns.find(b=>b.k==='JOYRATON');
+  $('aCal').hidden=!js.length; if(!js.length) return;
+  $('aSens').disabled=!vis; const sv=Math.round((vis&&vis.sens!=null?vis.sens:.7)*100), zv=Math.round(zonaDe(js[0])*100);
+  $('aSens').value=sv; $('aSensV').textContent=vis?sv+'%':'—'; $('aZona').value=zv; $('aZonaV').textContent=zv+'%';
+}
+$('aSens').oninput=e=>{ const v=+e.target.value/100; btns.forEach(b=>{ if(b.k==='JOYRATON') b.sens=v; }); guardar(); pintarCal(); };
+$('aZona').oninput=e=>{ const v=+e.target.value/100; btns.forEach(b=>{ if(esJoy(b)) b.zona=v; }); guardar(); pintarCal(); };
+$('bAjustes').onclick=()=>{pintarEstilos();pintarCfg();pintarCal();abrir('mAjustes')};
 $('aCerrar').onclick=()=>cerrar('mAjustes');
 $('aEditar').onclick=()=>{cerrar('mAjustes');editando=true;document.body.classList.add('edit')};
+const choca=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+function despejar(j){
+  const DIR=['UP','DOWN','LEFT','RIGHT','W','A','S','D'];
+  const tapados=btns.filter(b=>b!==j&&choca(b,j));
+  btns=btns.filter(b=>!(tapados.includes(b)&&!esJoy(b)&&DIR.includes(b.k)));
+  let movidos=0;
+  for(const b of tapados){ if(!btns.includes(b)) continue;
+    const w=Math.min(b.w,12), h=Math.min(b.h,20); let sitio=null;
+    for(const y of [74,50,26,13]){ for(let x=28;x<=72-w&&!sitio;x++){ const c={x,y,w,h}; if(!btns.some(o=>o!==b&&choca(o,c))) sitio=c; } if(sitio) break; }
+    if(sitio){ Object.assign(b,sitio); movidos++; } else btns=btns.filter(o=>o!==b);
+  }
+  return movidos;
+}
 function moverCon(joy){
   const FL=['UP','DOWN','LEFT','RIGHT'], WA=['W','S','A','D'];
   if(joy){
@@ -725,7 +754,8 @@ function moverCon(joy){
     const x1=g.length?Math.max(...g.map(b=>b.x+b.w)):27, y1=g.length?Math.max(...g.map(b=>b.y+b.h)):92;
     btns=btns.filter(b=>!g.includes(b));
     const lado=Math.max(22,Math.min(30,x1-x0));
-    btns.push({t:'Mover',k:g===wasd&&wasd.length?'JOYWASD':'JOYFLECHAS',x:Math.max(1,x0),y:Math.max(14,Math.min(y0,96-lado*2.1)),w:lado,h:Math.min(80,lado*2.1)});
+    const nuevo={t:'Mover',k:g===wasd&&wasd.length?'JOYWASD':'JOYFLECHAS',x:Math.max(1,x0),y:Math.max(14,Math.min(y0,96-lado*2.1)),w:lado,h:Math.min(80,lado*2.1)};
+    btns.push(nuevo); despejar(nuevo);
   }else{
     const j=btns.find(b=>esJoy(b)&&b.k!=='JOYRATON'); if(!j){ aviso('Ya usas botones de flechas'); return; }
     const [U,D,L,R]=JOYK[j.k]||JOYK.JOYFLECHAS, w=j.w/3, h=j.h/3;
@@ -737,9 +767,9 @@ function moverCon(joy){
 }
 function vistaCon(joy){
   const j=btns.find(b=>b.k==='JOYRATON');
-  if(joy){ if(j){ aviso('Ya tienes el joystick derecho'); return; } btns.push({t:'Vista',k:'JOYRATON',x:73,y:30,w:24,h:62}); }
+  if(joy){ if(j){ aviso('Ya tienes el joystick derecho'); return; } const nuevo={t:'Vista',k:'JOYRATON',x:73,y:30,w:24,h:62}; btns.push(nuevo); despejar(nuevo); }
   else{ if(!j){ aviso('Ya usas el panel del centro'); return; } btns=btns.filter(b=>b!==j); }
-  soltar(); guardar(); dibujar(); aviso(joy?'🕹 Joystick derecho activado: muévelo si tapa algún botón (Editar)':'✋ La vista se mueve con el panel del centro');
+  soltar(); guardar(); dibujar(); aviso(joy?'🕹 Joystick derecho activado; los botones que quedaban debajo se movieron':'✋ La vista se mueve con el panel del centro');
 }
 $('aVisJoy').onclick=()=>{cerrar('mAjustes');vistaCon(true)};
 $('aVisPanel').onclick=()=>{cerrar('mAjustes');vistaCon(false)};

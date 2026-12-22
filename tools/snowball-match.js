@@ -20,12 +20,16 @@ try{
   Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return ls}});
   var alEscuchar=window.addEventListener;
   window.addEventListener=function(tipo){ if(tipo==='blur') return; return alEscuchar.apply(this,arguments); };
-  if(q.get('cxmute')){
-    var AC=window.AudioContext||window.webkitAudioContext;
-    if(AC){ var Mudo=function(o){ var c=new AC(o), g=c.createGain(); g.gain.value=0; g.connect(c.destination);
-      Object.defineProperty(c,'destination',{value:g}); return c; }; Mudo.prototype=AC.prototype;
-      window.AudioContext=Mudo; if(window.webkitAudioContext) window.webkitAudioContext=Mudo; }
-  }
+  var AC=window.AudioContext||window.webkitAudioContext, vol=Math.max(0,Math.min(1,parseFloat(q.get('cxvol')||'1')||0)), ganancias=[], contextos=[], medios=new Set();
+  if(q.get('cxmute')) vol=0;
+  if(AC){ var ConVol=function(o){ var c=new AC(o), g=c.createGain(); g.gain.value=vol; g.connect(c.destination);
+      Object.defineProperty(c,'destination',{value:g}); ganancias.push(g); contextos.push(c); return c; }; ConVol.prototype=AC.prototype;
+    window.AudioContext=ConVol; if(window.webkitAudioContext) window.webkitAudioContext=ConVol; }
+  var jugar=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=function(){ medios.add(this); try{this.volume=vol}catch(e){} return jugar.apply(this,arguments); };
+  /* volumen que decide la consola (0 a 1) y reanudar el sonido tras un toque en la consola */
+  window.__cxVol=function(v){ vol=Math.max(0,Math.min(1,+v||0)); ganancias.forEach(function(g){g.gain.value=vol});
+    medios.forEach(function(m){try{m.volume=vol}catch(e){}}); document.querySelectorAll('audio,video').forEach(function(m){try{m.volume=vol}catch(e){}}); };
+  window.__cxSonar=function(){ contextos.forEach(function(c){ if(c.state==='suspended') try{c.resume()}catch(e){} }); };
   var cx=window.__cx={code:q.get('cxcode')||'',name:q.get('cxname')||'',dentro:false};
   // Apuntar con el panel táctil del móvil y disparar con su clic
   window.__cxMirar=function(dx,dy){ var In=window.YD&&YD.In; if(!In) return; In.dyaw-=dx*0.0023*(In.sens||1); In.dpitch-=dy*0.0023*(In.sens||1); };

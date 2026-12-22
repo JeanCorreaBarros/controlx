@@ -102,6 +102,35 @@ static class Teclas {
   public static void SoltarTodas() {
     lock (cerrojo) { foreach (var vk in pulsadas.Keys) Enviar(vk, true); pulsadas.Clear(); }
   }
+  // Ratón: mover, botones y rueda
+  static void Raton(int dx, int dy, uint flags, int datos) {
+    var a = new INPUT[1];
+    a[0].type = 0;
+    a[0].u.mi.dx = dx; a[0].u.mi.dy = dy; a[0].u.mi.mouseData = (uint)datos; a[0].u.mi.dwFlags = flags;
+    SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
+  }
+  static bool izq, der;
+  // r<dx>,<dy> | cdL cuL cdR cuR | w<pasos>
+  public static void RatonMsg(string t) {
+    try {
+      char o = t[0];
+      if (o == 'r') {
+        var p = t.Substring(1).Split(',');
+        int dx = Math.Max(-400, Math.Min(400, int.Parse(p[0]))), dy = Math.Max(-400, Math.Min(400, int.Parse(p[1])));
+        Raton(dx, dy, 0x0001, 0);
+      } else if (o == 'c' && t.Length >= 3) {
+        bool abajo = t[1] == 'd', derecho = t[2] == 'R';
+        lock (cerrojo) {
+          if (derecho) { if (der == abajo) return; der = abajo; Raton(0, 0, abajo ? 0x0008u : 0x0010u, 0); }
+          else { if (izq == abajo) return; izq = abajo; Raton(0, 0, abajo ? 0x0002u : 0x0004u, 0); }
+        }
+      } else if (o == 'w') {
+        int n = Math.Max(-10, Math.Min(10, int.Parse(t.Substring(1))));
+        Raton(0, 0, 0x0800, n * 120);
+      }
+    } catch { }
+  }
+  public static void SoltarRaton() { RatonMsg("cuL"); RatonMsg("cuR"); }
   public static int Vk(string nombre) {
     switch (nombre) {
       case "SPACE": return 32; case "ENTER": return 13; case "SHIFT": return 16; case "CTRL": return 17;
@@ -303,7 +332,9 @@ class Servidor {
         char o = t[0];
         if (o == 'p') { enviar("p"); return; }
         if (o == 'o') { enviar(AbrirJuego(t.Substring(1)) ? "ok" : "oerror"); return; }
+        if (o == 'r' || o == 'c' || o == 'w') { Teclas.RatonMsg(t); return; }
         if (o == 'x') {
+          Teclas.SoltarRaton();
           int nx;
           if (!int.TryParse(t.Substring(1), out nx)) { soltarTodo(); return; }
           lock (cer) { HashSet<int> hs; if (teclas.TryGetValue(nx, out hs)) { foreach (var k in hs) Teclas.Subir(k); hs.Clear(); } }
@@ -321,6 +352,7 @@ class Servidor {
       });
     } catch { }
     soltarTodo();
+    Teclas.SoltarRaton();
     lock (pantallas) pantallas.Remove(enviar);
     v.Registro("Consola desconectada");
   }
@@ -346,7 +378,8 @@ class Servidor {
         Interlocked.Exchange(ref ultimo, DateTime.UtcNow.Ticks);
         char o = t[0];
         if (o == 'p') { enviar("p"); return; }
-        if (o == 'x') { soltar(); return; }
+        if (o == 'x') { soltar(); Teclas.SoltarRaton(); return; }
+        if (o == 'r' || o == 'c' || o == 'w') { Teclas.RatonMsg(t); return; }
         if (o == 'n') { Nombrar(jugador, t.Substring(1)); return; }
         if (o == 'o') { enviar(AbrirJuego(t.Substring(1)) ? "ok" : "oerror"); return; }
         int vk = Teclas.Vk(t.Substring(1)); if (vk < 0) return;
@@ -386,7 +419,7 @@ class Ventana : Form {
 
   public Ventana() {
     Text = "ControlX";
-    ClientSize = new Size(520, 470);
+    ClientSize = new Size(520, 520);
     FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false;
     StartPosition = FormStartPosition.CenterScreen;
     BackColor = Color.FromArgb(15, 18, 22); ForeColor = Color.FromArgb(232, 234, 237);
@@ -405,30 +438,40 @@ class Ventana : Form {
     consola.Click += delegate { Servidor.AbrirUrl("http://localhost:" + Programa.PUERTO + "/consola"); };
     Controls.Add(consola);
 
-    var caja = new Panel { Left = 20, Top = 84, Width = 480, Height = 150, BackColor = Color.FromArgb(26, 30, 37) };
+    var caja = new Panel { Left = 20, Top = 84, Width = 480, Height = 206, BackColor = Color.FromArgb(26, 30, 37) };
     Controls.Add(caja);
     caja.Controls.Add(Etiqueta("CÓDIGO PARA TU TELÉFONO", 18, 14, 9f, FontStyle.Bold, Color.FromArgb(154, 161, 171)));
-    lCodigo = Etiqueta(cod, 14, 34, 40f, FontStyle.Bold, Color.FromArgb(96, 165, 250));
-    lCodigo.Font = new Font("Consolas", 40f, FontStyle.Bold);
+    lCodigo = Etiqueta(cod, 12, 34, 34f, FontStyle.Bold, Color.FromArgb(96, 165, 250));
+    lCodigo.Font = new Font("Consolas", 34f, FontStyle.Bold);
     caja.Controls.Add(lCodigo);
-    var paso = Etiqueta("En el teléfono abre  " + Programa.SITIO + "  y escribe el código.", 18, 104, 9.5f, FontStyle.Regular, Color.FromArgb(207, 211, 218));
+    var paso = Etiqueta("Escanea el QR con la cámara del teléfono\no escribe el código en " + Programa.SITIO, 18, 130, 9.5f, FontStyle.Regular, Color.FromArgb(207, 211, 218));
     caja.Controls.Add(paso);
-    lUrl = Etiqueta("O abre directo:  http://" + ip + ":" + Programa.PUERTO, 18, 124, 9f, FontStyle.Regular, Color.FromArgb(120, 128, 140));
+    lUrl = Etiqueta("Directo:  http://" + ip + ":" + Programa.PUERTO, 18, 176, 9f, FontStyle.Regular, Color.FromArgb(120, 128, 140));
     caja.Controls.Add(lUrl);
 
-    var copiar = new Button { Text = "Copiar código", Left = 360, Top = 46, Width = 104, Height = 32, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(35, 40, 49), ForeColor = Color.White };
+    var copiar = new Button { Text = "Copiar código", Left = 18, Top = 92, Width = 120, Height = 30, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(35, 40, 49), ForeColor = Color.White };
     copiar.FlatAppearance.BorderColor = Color.FromArgb(58, 65, 77);
     copiar.Click += delegate { Clipboard.SetText(cod); copiar.Text = "¡Copiado!"; };
     caja.Controls.Add(copiar);
 
-    lJug = Etiqueta("Jugadores conectados: 0", 20, 250, 10.5f, FontStyle.Bold, Color.White);
+    // QR con la dirección directa: la cámara del teléfono abre el mando
+    var matriz = Qr.Crear("http://" + ip + ":" + Programa.PUERTO + "/");
+    var qr = new Panel { Left = 304, Top = 12, Width = 164, Height = 164, BackColor = Color.White };
+    qr.Paint += (o, e) => {
+      if (matriz == null) return;
+      int n = matriz.GetLength(0), tot = n + 4, esc = qr.Width / tot, off = (qr.Width - esc * n) / 2;
+      for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (matriz[y, x]) e.Graphics.FillRectangle(Brushes.Black, off + x * esc, off + y * esc, esc, esc);
+    };
+    caja.Controls.Add(qr);
+
+    lJug = Etiqueta("Jugadores conectados: 0", 20, 300, 10.5f, FontStyle.Bold, Color.White);
     Controls.Add(lJug);
-    chips = new FlowLayoutPanel { Left = 20, Top = 278, Width = 480, Height = 36, BackColor = BackColor };
+    chips = new FlowLayoutPanel { Left = 20, Top = 328, Width = 480, Height = 36, BackColor = BackColor };
     Controls.Add(chips);
 
-    Controls.Add(Etiqueta("Abre la consola (pantalla con QR) o tu juego en el navegador del PC.", 20, 320, 9f, FontStyle.Regular, Color.FromArgb(154, 161, 171)));
+    Controls.Add(Etiqueta("Abre la consola o tu juego en el navegador del PC.", 20, 370, 9f, FontStyle.Regular, Color.FromArgb(154, 161, 171)));
 
-    registro = new ListBox { Left = 20, Top = 346, Width = 480, Height = 104, BackColor = Color.FromArgb(11, 13, 16), ForeColor = Color.FromArgb(154, 161, 171), BorderStyle = BorderStyle.None, Font = new Font("Consolas", 9f) };
+    registro = new ListBox { Left = 20, Top = 396, Width = 480, Height = 104, BackColor = Color.FromArgb(11, 13, 16), ForeColor = Color.FromArgb(154, 161, 171), BorderStyle = BorderStyle.None, Font = new Font("Consolas", 9f) };
     Controls.Add(registro);
     Registro("Listo. Esperando teléfonos en " + ip + ":" + Programa.PUERTO);
   }
@@ -453,5 +496,82 @@ class Ventana : Form {
       foreach (int n in lista)
         chips.Controls.Add(new Label { Text = " Jugador " + n + " ", AutoSize = true, BackColor = COL[(n - 1) % COL.Length], ForeColor = Color.White, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), Padding = new Padding(4), Margin = new Padding(0, 0, 8, 0) });
     });
+  }
+}
+
+// ---------- Código QR (nivel M, versiones 1 a 6, modo byte) ----------
+static class Qr {
+  static readonly int[] EC = { 0, 10, 16, 26, 18, 24, 16 };      // bytes de corrección por bloque
+  static readonly int[] BLOQ = { 0, 1, 1, 1, 2, 2, 4 };
+  static readonly int[] DATOS = { 0, 16, 28, 44, 32, 43, 27 };   // bytes de datos por bloque
+  static readonly int[] ALIN = { 0, 0, 18, 22, 26, 30, 34 };
+  static int[] exp = new int[512], log = new int[256];
+  static Qr() { int x = 1; for (int i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x >= 256) x ^= 0x11D; } for (int i = 255; i < 512; i++) exp[i] = exp[i - 255]; }
+  static int Mul(int a, int b) { return (a == 0 || b == 0) ? 0 : exp[log[a] + log[b]]; }
+
+  public static bool[,] Crear(string texto) {
+    byte[] b = Encoding.UTF8.GetBytes(texto);
+    int v = 1; while (v <= 6 && BLOQ[v] * DATOS[v] < b.Length + 2) v++;
+    if (v > 6) return null;
+    int total = BLOQ[v] * DATOS[v];
+    // bits de datos
+    var bits = new List<bool>();
+    Action<int, int> poner = (val, cnt) => { for (int i = cnt - 1; i >= 0; i--) bits.Add(((val >> i) & 1) == 1); };
+    poner(4, 4); poner(b.Length, 8); foreach (byte x in b) poner(x, 8);
+    poner(0, Math.Min(4, total * 8 - bits.Count));
+    while (bits.Count % 8 != 0) bits.Add(false);
+    var datos = new List<int>();
+    for (int i = 0; i < bits.Count; i += 8) { int x = 0; for (int j = 0; j < 8; j++) x = (x << 1) | (bits[i + j] ? 1 : 0); datos.Add(x); }
+    for (int p = 0; datos.Count < total; p++) datos.Add(p % 2 == 0 ? 0xEC : 0x11);
+    // Reed-Solomon
+    int n = EC[v];
+    int[] gen = { 1 };
+    for (int i = 0; i < n; i++) { var g = new int[gen.Length + 1]; for (int j = 0; j < gen.Length; j++) { g[j] ^= gen[j]; g[j + 1] ^= Mul(gen[j], exp[i]); } gen = g; }
+    var bloques = new int[BLOQ[v]][]; var corr = new int[BLOQ[v]][];
+    for (int k = 0; k < BLOQ[v]; k++) {
+      bloques[k] = datos.GetRange(k * DATOS[v], DATOS[v]).ToArray();
+      var r = new int[DATOS[v] + n]; Array.Copy(bloques[k], r, DATOS[v]);
+      for (int i = 0; i < DATOS[v]; i++) { int c = r[i]; if (c != 0) for (int j = 0; j <= n; j++) r[i + j] ^= Mul(gen[j], c); }
+      corr[k] = new int[n]; Array.Copy(r, DATOS[v], corr[k], 0, n);
+    }
+    var fin = new List<int>();
+    for (int i = 0; i < DATOS[v]; i++) for (int k = 0; k < BLOQ[v]; k++) fin.Add(bloques[k][i]);
+    for (int i = 0; i < n; i++) for (int k = 0; k < BLOQ[v]; k++) fin.Add(corr[k][i]);
+    // matriz
+    int t = 17 + 4 * v;
+    var m = new bool[t, t]; var f = new bool[t, t];   // [y, x]
+    Action<int, int, bool> fijo = (x, y, osc) => { m[y, x] = osc; f[y, x] = true; };
+    for (int i = 0; i < t; i++) { fijo(6, i, i % 2 == 0); fijo(i, 6, i % 2 == 0); }
+    int[][] esq = { new[] { 3, 3 }, new[] { t - 4, 3 }, new[] { 3, t - 4 } };
+    foreach (var e in esq)
+      for (int dy = -4; dy <= 4; dy++) for (int dx = -4; dx <= 4; dx++) {
+        int x = e[0] + dx, y = e[1] + dy; if (x < 0 || y < 0 || x >= t || y >= t) continue;
+        int d = Math.Max(Math.Abs(dx), Math.Abs(dy)); fijo(x, y, d != 2 && d != 4);
+      }
+    if (v >= 2) { int a = ALIN[v]; for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++) fijo(a + dx, a + dy, Math.Max(Math.Abs(dx), Math.Abs(dy)) != 1); }
+    // formato: nivel M (00), máscara 0
+    int fmt = 0; int rem = fmt; for (int i = 0; i < 10; i++) rem = (rem << 1) ^ (((rem >> 9) & 1) * 0x537);
+    int fb = ((fmt << 10) | rem) ^ 0x5412;
+    Func<int, bool> bit = i => ((fb >> i) & 1) == 1;
+    for (int i = 0; i <= 5; i++) fijo(8, i, bit(i));
+    fijo(8, 7, bit(6)); fijo(8, 8, bit(7)); fijo(7, 8, bit(8));
+    for (int i = 9; i < 15; i++) fijo(14 - i, 8, bit(i));
+    for (int i = 0; i < 8; i++) fijo(t - 1 - i, 8, bit(i));
+    for (int i = 8; i < 15; i++) fijo(8, t - 15 + i, bit(i));
+    fijo(8, t - 8, true);
+    // datos en zigzag con máscara 0 ((x + y) par)
+    int ib = 0;
+    for (int der = t - 1; der >= 1; der -= 2) {
+      if (der == 6) der = 5;
+      for (int vert = 0; vert < t; vert++) for (int j = 0; j < 2; j++) {
+        int x = der - j; bool sube = ((der + 1) & 2) == 0; int y = sube ? t - 1 - vert : vert;
+        if (f[y, x]) continue;
+        bool osc = false;
+        if (ib < fin.Count * 8) { osc = ((fin[ib >> 3] >> (7 - (ib & 7))) & 1) == 1; ib++; }
+        if ((x + y) % 2 == 0) osc = !osc;
+        m[y, x] = osc;
+      }
+    }
+    return m;
   }
 }

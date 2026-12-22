@@ -1,13 +1,33 @@
 // Funciones compartidas (Vercel no publica como ruta los archivos que empiezan por "_").
 
-// ¿Deja el sitio del juego que lo mostremos dentro de nuestra página (iframe)?
+// Portales y tiendas: muestran su propia web (menús, anuncios, otros juegos) en lugar del juego solo
+const PORTALES = /(^|\.)(aigameshare\.com|itch\.io|gamejolt\.com|newgrounds\.com|crazygames\.com|poki\.com|kongregate\.com|armorgames\.com|y8\.com|vibegamer\.io|rosebud\.ai|spawn\.co|claude\.ai|chatgpt\.com|x\.com|twitter\.com|youtube\.com|youtu\.be|github\.com|reddit\.com|discord\.gg|discord\.com|steampowered\.com|play\.google\.com|apps\.apple\.com|tiktok\.com|instagram\.com|facebook\.com)$/i;
+
+// patch.gg/<autor>/<juego> → patch.gg/play/<autor>/<juego> (la versión que se puede incrustar)
+function normalizar(url) {
+  try {
+    const u = new URL(url);
+    if (/(^|\.)patch\.gg$/i.test(u.hostname)) {
+      const p = u.pathname.split('/').filter(Boolean);
+      if (p.length === 2 && p[0] !== 'play' && p[0] !== 'games') return 'https://patch.gg/play/' + p[0] + '/' + p[1];
+      if (p.length === 3 && p[0] === 'games') return 'https://patch.gg/play/' + p[1] + '/' + p[2];
+    }
+    return u.href;
+  } catch (e) { return null; }
+}
+
+// ¿Se puede jugar dentro de nuestra página? Debe responder bien, ser una página HTML,
+// no ser un portal y dejar que la mostremos en un iframe.
 async function seIncrusta(url) {
   try {
+    if (PORTALES.test(new URL(url).hostname)) return false;
     const c = new AbortController(); const t = setTimeout(() => c.abort(), 4000);
     const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 ControlX' }, redirect: 'follow', signal: c.signal });
     clearTimeout(t);
     try { c.abort(); } catch (e) {}
     if (!r.ok) return false;
+    if (PORTALES.test(new URL(r.url || url).hostname)) return false;
+    if (!/text\/html/i.test(r.headers.get('content-type') || '')) return false;
     const xfo = (r.headers.get('x-frame-options') || '').toLowerCase();
     if (xfo.includes('deny') || xfo.includes('sameorigin')) return false;
     const csp = (r.headers.get('content-security-policy') || '').toLowerCase();
@@ -34,7 +54,7 @@ async function detalleVibe(slug) {
   const imgs = (juego.image || []).filter(u => typeof u === 'string');
   const jugar = (juego.potentialAction && juego.potentialAction.target) || juego.sameAs || null;
   const autor = juego.author || {};
-  const play = /^https?:\/\//.test(jugar || '') ? jugar : null;
+  const play = /^https?:\/\//.test(jugar || '') ? normalizar(jugar) : null;
   return {
     slug,
     name: juego.name,
@@ -50,4 +70,4 @@ async function detalleVibe(slug) {
   };
 }
 
-module.exports = { seIncrusta, detalleVibe };
+module.exports = { seIncrusta, detalleVibe, normalizar };

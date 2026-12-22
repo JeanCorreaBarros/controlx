@@ -343,10 +343,22 @@ section{padding:70px 0}
 }
 
 /* ---------- Preguntas ---------- */
-.faq{max-width:820px;margin:0 auto}
-details{background:var(--glass);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;transition:.25s}
-details[open]{border-color:#22d3ee55;background:var(--glass2)}
-summary{cursor:pointer;font-weight:700;padding:17px 20px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.faq2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:56px;align-items:start}
+.faq-lado{position:sticky;top:96px}
+.faq-lado h2{font-size:clamp(30px,3.4vw,46px);letter-spacing:-.03em;margin:10px 0 12px;line-height:1.05}
+.faq-lado>p{color:var(--sub);margin:0 0 24px;max-width:36ch}
+.faq-tarjeta{display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:20px;background:var(--glass);border:1px solid var(--line)}
+.faq-tarjeta span{color:var(--sub);font-size:14.5px;margin-bottom:8px}
+.faq-tarjeta .btn{align-self:flex-start}
+.faq{background:var(--glass);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.faq details{background:none;border:0;border-radius:0!important;margin:0;border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:0}
+.faq details[open]{background:#ffffff06}
+summary{cursor:pointer;font-weight:700;font-size:16px;padding:20px 24px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+summary:hover{background:#ffffff05}
+summary .i{flex:none;width:30px;height:30px;padding:7px;border-radius:50%;background:#ffffff0d}
+.faq details p{padding:0 24px 20px;line-height:1.6}
+@media(max-width:860px){.faq2{grid-template-columns:1fr;gap:28px}.faq-lado{position:static}}
 summary::-webkit-details-marker{display:none}
 summary .i{transition:.25s;color:var(--cian)}
 details[open] summary .i{transform:rotate(45deg)}
@@ -381,7 +393,7 @@ header{background:rgba(5,6,15,.7)}
 .estado{justify-self:end;display:flex;align-items:center;gap:16px}
 .reloj{display:flex;align-items:center;gap:8px;color:#dfe2f3;font-size:15px}
 .reloj b{font-weight:600;letter-spacing:.02em}
-.marca em{background:none;-webkit-background-clip:initial;background-clip:initial;color:#22d3ee}
+.marca em{background:none;-webkit-background-clip:initial;background-clip:initial;color:#2b9bff}
 .tabs button.on{background:#fff;color:#0a0c1c;border-color:#fff}
 .tabs button .barra{background:#22d3ee}
 .tabs button.on .barra{background:#0a0c1c55}
@@ -716,15 +728,26 @@ html,body{overflow-x:clip}
 
   <!-- AYUDA -->
   <section id="ayuda">
-    <div class="tit aparece"><small>Ayuda</small><h2>Preguntas frecuentes</h2></div>
+    <div class="faq2 aparece">
+      <div class="faq-lado">
+        <small class="kicker-c">AYUDA</small>
+        <h2>¿Tienes dudas?</h2>
+        <p>Lo más común al conectar el teléfono, instalar el ayudante de Windows o jugar en la TV.</p>
+        <div class="faq-tarjeta">
+          <b>¿Todo listo?</b>
+          <span>Abre la consola en la pantalla y escanea el QR con tu teléfono.</span>
+          <a class="btn btn-pri" href="consola.html"><svg class="i"><use href="#i-tv"/></svg>Abrir la consola</a>
+        </div>
+      </div>
     <div class="faq">
       <details><summary>Windows dice "Windows protegió su PC"<svg class="i"><use href="#i-plus"/></svg></summary><p>Es normal en programas nuevos sin firma comercial. Toca <b>Más información</b> y luego <b>Ejecutar de todas formas</b>.</p></details>
       <details><summary>Me pregunta por el Firewall<svg class="i"><use href="#i-plus"/></svg></summary><p>Marca <b>Redes privadas</b> y toca <b>Permitir acceso</b>. Sin esto el teléfono no puede llegar al PC.</p></details>
       <details><summary>El código no conecta<svg class="i"><use href="#i-plus"/></svg></summary><p>El teléfono y el PC deben estar en el <b>mismo WiFi</b> y ControlX debe estar abierto. Con datos móviles no funciona. También puedes escribir la dirección que aparece en la ventana de ControlX (http://192.168…:8765).</p></details>
-      <details><summary>¿Tengo que poner el link del juego?<svg class="i"><use href="#i-plus"/></svg></summary><p>No. Abre el juego en el PC como siempre y haz clic en él: el mando envía las teclas a la ventana activa.</p></details>
+      <details><summary>¿Tengo que poner el link del juego?<svg class="i"><use href="#i-plus"/></svg></summary><p>No. Los juegos aparecen en la consola cuando conectas el teléfono. Con el ayudante de Windows también puedes usar el móvil en cualquier juego abierto en el PC. </p></details>
       <details><summary>¿Funciona en una Smart TV sin PC?<svg class="i"><use href="#i-plus"/></svg></summary><p>Sí. Abre <b>controlx-beta.vercel.app/consola.html</b> en el navegador de tu TV y escanea el QR con el teléfono; no hay que instalar nada. Los juegos hechos para ControlX, como Caza Estrellas, se juegan con el móvil. Los juegos del catálogo se abren dentro de la consola y se manejan con teclado.</p></details>
       <details><summary>¿Cuántos jugadores se pueden conectar?<svg class="i"><use href="#i-plus"/></svg></summary><p>Hasta 8 teléfonos en la consola, cada uno con su personaje y su color. El primero en conectarse maneja el menú.</p></details>
       <details><summary>¿Cómo lo desinstalo?<svg class="i"><use href="#i-plus"/></svg></summary><p>Configuración de Windows → Aplicaciones → ControlX → Desinstalar.</p></details>
+    </div>
     </div>
   </section>
 </main>

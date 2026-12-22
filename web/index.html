@@ -458,8 +458,10 @@ html,body{overflow-x:clip}
 .hero2{width:100vw;margin-left:calc(50% - 50vw);padding:0 0 10px}
 .banner{position:relative;border-radius:0;overflow:hidden;min-height:620px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;padding:56px max(22px,calc((100vw - 1180px)/2 + 22px)) 170px;isolation:isolate}
 .banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(#0000,var(--bg,#06080b));z-index:0;pointer-events:none}
-.paisaje{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-#bNieve{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.paisaje{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:50% 100%;image-rendering:pixelated}
+#bNieve{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;image-rendering:pixelated}
+.b-escena{display:block;width:100%;height:auto;image-rendering:pixelated;filter:drop-shadow(0 24px 30px #0008)}
+.b-pie{margin:8px 0 0;text-align:center;color:#dfe7ff;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 2px 8px #0c1530}
 .b-txt{position:relative;z-index:2;max-width:600px}
 .b-kick{display:inline-flex;align-items:center;gap:8px;color:#bfe9ff;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}
 .b-txt h1{font-size:clamp(38px,4.6vw,68px);line-height:1;margin:14px 0 16px;letter-spacing:-.04em;font-weight:900;color:#fff;text-shadow:0 4px 30px #0c153099}
@@ -555,6 +557,7 @@ html,body{overflow-x:clip}
 .guia .btn{width:100%;justify-content:center}
 </style>
 <script src="personajes.js"></script>
+<script src="hero-pixel.js" defer></script>
 </head>
 <body>
 <div id="cargaW"><canvas id="cwNieve"></canvas><div class="lg"><img src="img/icono-192.png" alt=""><b>Control<span>X</span></b></div><svg class="suelo" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 6 Q20 2 45 5 T100 4 V10 H0Z" fill="#c9d4e6" opacity=".5"/><path d="M0 8 Q30 5 60 7 T100 6 V10 H0Z" fill="#eef3fb"/></svg><div class="barra"><i></i></div></div>
@@ -608,23 +611,8 @@ html,body{overflow-x:clip}
   <!-- PORTADA -->
   <section class="hero2" id="inicio">
     <div class="banner">
-      <svg class="paisaje" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="hCielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1530"/><stop offset=".55" stop-color="#223a78"/><stop offset="1" stop-color="#5d74c2"/></linearGradient>
-          <radialGradient id="hLuna"><stop offset="0" stop-color="#fff6dc" stop-opacity=".55"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient>
-        </defs>
-        <rect width="1600" height="640" fill="url(#hCielo)"/>
-        <circle cx="1330" cy="120" r="120" fill="url(#hLuna)"/><circle cx="1330" cy="120" r="44" fill="#fff6dc"/>
-        <g fill="#fff"><circle cx="0" cy="0" r="1" opacity="0.3"/><circle cx="397" cy="151" r="1.6" opacity="0.44999999999999996"/><circle cx="794" cy="2" r="2.2" opacity="0.6"/><circle cx="1191" cy="153" r="1" opacity="0.75"/><circle cx="1588" cy="4" r="1.6" opacity="0.3"/><circle cx="385" cy="155" r="2.2" opacity="0.44999999999999996"/><circle cx="782" cy="6" r="1" opacity="0.6"/><circle cx="1179" cy="157" r="1.6" opacity="0.75"/><circle cx="1576" cy="8" r="2.2" opacity="0.3"/><circle cx="373" cy="159" r="1" opacity="0.44999999999999996"/><circle cx="770" cy="10" r="1.6" opacity="0.6"/><circle cx="1167" cy="161" r="2.2" opacity="0.75"/><circle cx="1564" cy="12" r="1" opacity="0.3"/><circle cx="361" cy="163" r="1.6" opacity="0.44999999999999996"/><circle cx="758" cy="14" r="2.2" opacity="0.6"/><circle cx="1155" cy="165" r="1" opacity="0.75"/><circle cx="1552" cy="16" r="1.6" opacity="0.3"/><circle cx="349" cy="167" r="2.2" opacity="0.44999999999999996"/><circle cx="746" cy="18" r="1" opacity="0.6"/><circle cx="1143" cy="169" r="1.6" opacity="0.75"/><circle cx="1540" cy="20" r="2.2" opacity="0.3"/><circle cx="337" cy="171" r="1" opacity="0.44999999999999996"/><circle cx="734" cy="22" r="1.6" opacity="0.6"/><circle cx="1131" cy="173" r="2.2" opacity="0.75"/><circle cx="1528" cy="24" r="1" opacity="0.3"/><circle cx="325" cy="175" r="1.6" opacity="0.44999999999999996"/><circle cx="722" cy="26" r="2.2" opacity="0.6"/><circle cx="1119" cy="177" r="1" opacity="0.75"/><circle cx="1516" cy="28" r="1.6" opacity="0.3"/><circle cx="313" cy="179" r="2.2" opacity="0.44999999999999996"/><circle cx="710" cy="30" r="1" opacity="0.6"/><circle cx="1107" cy="181" r="1.6" opacity="0.75"/><circle cx="1504" cy="32" r="2.2" opacity="0.3"/><circle cx="301" cy="183" r="1" opacity="0.44999999999999996"/><circle cx="698" cy="34" r="1.6" opacity="0.6"/><circle cx="1095" cy="185" r="2.2" opacity="0.75"/><circle cx="1492" cy="36" r="1" opacity="0.3"/><circle cx="289" cy="187" r="1.6" opacity="0.44999999999999996"/><circle cx="686" cy="38" r="2.2" opacity="0.6"/><circle cx="1083" cy="189" r="1" opacity="0.75"/></g>
-        <path d="M0 400 L170 250 L300 360 L470 210 L640 380 L800 260 L980 390 L1150 230 L1320 370 L1460 270 L1600 360 V640 H0Z" fill="#2b4382" opacity=".9"/>
-        <path d="M170 250 L210 285 L190 290 L170 275 L150 292 L132 284Z M470 210 L515 252 L492 256 L470 240 L448 258 L426 250Z M1150 230 L1196 272 L1172 276 L1150 260 L1128 278 L1104 270Z M800 260 L838 294 L818 298 L800 284 L780 298 L762 292Z" fill="#e8eefb"/>
-        <path d="M0 470 Q260 400 520 450 T1040 440 T1600 430 V640 H0Z" fill="#a9bbe6"/>
-        <g transform="translate(70 430) scale(1.1)"><path d="M0 -150 L-46 -70 H-24 L-62 0 H-30 L-74 70 H74 L30 0 H62 L24 -70 H46Z" fill="#1d4a58"/><path d="M0 -150 L-22 -112 Q0 -100 22 -112Z M-24 -70 L-40 -42 Q-10 -52 0 -40 Q12 -52 40 -42 L24 -70Z M-30 0 L-50 34 Q-14 20 0 34 Q16 20 50 34 L30 0Z" fill="#eef3fb"/><rect x="-9" y="70" width="18" height="26" fill="#3a2a22"/></g><g transform="translate(190 470) scale(0.8)"><path d="M0 -150 L-46 -70 H-24 L-62 0 H-30 L-74 70 H74 L30 0 H62 L24 -70 H46Z" fill="#1d4a58"/><path d="M0 -150 L-22 -112 Q0 -100 22 -112Z M-24 -70 L-40 -42 Q-10 -52 0 -40 Q12 -52 40 -42 L24 -70Z M-30 0 L-50 34 Q-14 20 0 34 Q16 20 50 34 L30 0Z" fill="#eef3fb"/><rect x="-9" y="70" width="18" height="26" fill="#3a2a22"/></g><g transform="translate(1450 420) scale(1.15)"><path d="M0 -150 L-46 -70 H-24 L-62 0 H-30 L-74 70 H74 L30 0 H62 L24 -70 H46Z" fill="#1d4a58"/><path d="M0 -150 L-22 -112 Q0 -100 22 -112Z M-24 -70 L-40 -42 Q-10 -52 0 -40 Q12 -52 40 -42 L24 -70Z M-30 0 L-50 34 Q-14 20 0 34 Q16 20 50 34 L30 0Z" fill="#eef3fb"/><rect x="-9" y="70" width="18" height="26" fill="#3a2a22"/></g><g transform="translate(1560 470) scale(0.85)"><path d="M0 -150 L-46 -70 H-24 L-62 0 H-30 L-74 70 H74 L30 0 H62 L24 -70 H46Z" fill="#1d4a58"/><path d="M0 -150 L-22 -112 Q0 -100 22 -112Z M-24 -70 L-40 -42 Q-10 -52 0 -40 Q12 -52 40 -42 L24 -70Z M-30 0 L-50 34 Q-14 20 0 34 Q16 20 50 34 L30 0Z" fill="#eef3fb"/><rect x="-9" y="70" width="18" height="26" fill="#3a2a22"/></g><g transform="translate(1330 480) scale(0.7)"><path d="M0 -150 L-46 -70 H-24 L-62 0 H-30 L-74 70 H74 L30 0 H62 L24 -70 H46Z" fill="#1d4a58"/><path d="M0 -150 L-22 -112 Q0 -100 22 -112Z M-24 -70 L-40 -42 Q-10 -52 0 -40 Q12 -52 40 -42 L24 -70Z M-30 0 L-50 34 Q-14 20 0 34 Q16 20 50 34 L30 0Z" fill="#eef3fb"/><rect x="-9" y="70" width="18" height="26" fill="#3a2a22"/></g>
-        <g transform="translate(1180 450)"><path d="M0 0 L60 -50 L120 0Z" fill="#7a3b3b"/><path d="M-6 2 L60 -54 L126 2 L116 6 L60 -42 L4 6Z" fill="#eef3fb"/><rect x="12" y="0" width="96" height="62" fill="#5b3a2e"/><rect x="28" y="16" width="22" height="20" rx="3" fill="#ffd37a"/><rect x="70" y="16" width="22" height="20" rx="3" fill="#ffd37a"/></g>
-        <path d="M0 540 Q300 490 640 530 T1300 520 T1600 510 V640 H0Z" fill="#eef3fb"/>
-      </svg>
+      <canvas class="paisaje" id="bPaisaje" aria-hidden="true"></canvas>
       <canvas id="bNieve"></canvas>
-      <div class="b-pjs" id="bPjs"></div>
       <div class="b-txt">
         <small class="b-kick"><svg class="i"><use href="#i-wifi"/></svg>Sin app · sin cables · sin mandos</small>
         <h1>Tu móvil es el mando.<br><span>Esta pantalla es la consola.</span></h1>
@@ -636,8 +624,8 @@ html,body{overflow-x:clip}
         <div class="b-chips"><span>Gratis</span><span>Sin instalar</span><span>Hasta 8 jugadores</span><a id="descargar" href="ControlX-Instalador.exe" download><svg class="i"><use href="#i-win"/></svg>ControlX para Windows</a></div>
       </div>
       <div class="b-tel">
-        <div class="escena"><div class="luz" id="luz"></div><div class="mando" id="mando"></div></div>
-        <div class="estilos" id="estilos" hidden><div class="flechas"><button class="estilo-ant"></button><button class="estilo-sig"></button></div></div>
+        <canvas id="bEscena" class="b-escena" role="img" aria-label="Tres amigos juegan en la misma TV, cada uno con su móvil y su parte de la pantalla"></canvas>
+        <p class="b-pie">Cada móvil es un jugador · la pantalla se divide sola</p>
       </div>
     </div>
     <div class="carru">
@@ -860,12 +848,6 @@ document.getElementById('anio').textContent=new Date().getFullYear();
 /* ---------- Hero: nieve, personajes y juegos ---------- */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 (function(){
-  const c=document.getElementById('bNieve'),x=c.getContext('2d'),b=c.parentElement;let W,H,f=[];
-  const t=()=>{W=c.width=b.clientWidth;H=c.height=b.clientHeight};t();addEventListener('resize',t);
-  for(let i=0;i<90;i++)f.push({x:Math.random(),y:Math.random(),r:Math.random()*2.4+.7,v:Math.random()*.0011+.0005,d:Math.random()*6});
-  (function a(k){x.clearRect(0,0,W,H);x.fillStyle='#fff';for(const p of f){p.y+=p.v;if(p.y>1)p.y=0;x.globalAlpha=.4+p.r/5;x.beginPath();x.arc((p.x+Math.sin(k/1700+p.d)*.012)*W,p.y*H,p.r,0,7);x.fill()}requestAnimationFrame(a)})(0);
-  if(window.PERSONAJES){const L=[['michi',54,104,0],['pingo',61,86,.5],['zorri',67,98,1],['pio',84,80,.3],['croac',90,92,.8]];
-    $('#bPjs').innerHTML=L.map(([id,l,w,d])=>'<div style="left:'+l+'%;width:'+w+'px;animation-delay:'+d+'s">'+PERSONAJES.svg(id)+'</div>').join('');}
   const pista=$('#hPista');
   pista.innerHTML='<div class="c-card esq"></div>'.repeat(3);
   fetch('/api/patch?shelf=popular').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
@@ -876,74 +858,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
   $('#hIzq').onclick=()=>paso(-1); $('#hDer').onclick=()=>paso(1);
 })();
 
-/* ---------- Celular de la portada (el mando de verdad) ---------- */
-const TEMAS=[
-  {n:'Estilo Xbox',glow:'#16a34a',bg1:'#16351c',bg2:'#0c0e0c',btn:'#26292a',cara:'circ',f:[['Y','#f4c430'],['X','#2f7fd6'],['B','#e2403b'],['A','#3fb24a']],hom:['LB','RB'],mini:['⧉','☰']},
-  {n:'Estilo PlayStation',glow:'#2563eb',bg1:'#13254d',bg2:'#090c14',btn:'#1f2430',cara:'circ',f:[['△','#40c9a2'],['□','#f08ac2'],['○','#ff6b6b'],['✕','#8db4f0']],hom:['L1','R1'],mini:['SHARE','OPTIONS']},
-  {n:'Estilo Clásico',glow:'#3b82f6',bg1:'#141922',bg2:'#0f1216',btn:'#1d222a',cara:'cuad',f:[['C','#eab308'],['Z','#8b5cf6'],['X','#ef4444'],['␣','#22c55e']],hom:['SHIFT','E'],mini:['ESC','ENTER']}
-];
-function svgMando(t,id){
-  const g='g'+id, W=640, H=310;
-  const sx=34, sy=22, sw=W-68, sh=H-44; // pantalla
-  const cx=sx+sw*0.21, cy=sy+sh*0.58, fx=sx+sw*0.79, fy=sy+sh*0.58;
-  const caras=[[fx,fy-52],[fx-52,fy],[fx+52,fy],[fx,fy+52]].map(([x,y],i)=>{
-    const forma=t.cara==='circ'
-      ? `<circle cx="${x}" cy="${y}" r="26" fill="${t.btn}" stroke="${t.f[i][1]}55" stroke-width="1.5"/>`
-      : `<rect x="${x-25}" y="${y-25}" width="50" height="50" rx="10" fill="${t.btn}" stroke="${t.f[i][1]}" stroke-width="2"/>`;
-    return `<g class="btnx" data-c="${t.f[i][1]}">${forma}<text x="${x}" y="${y+7}" text-anchor="middle" font-size="${t.cara==='circ'?25:20}" font-weight="700" fill="${t.f[i][1]}" font-family="Segoe UI,Arial">${t.f[i][0]}</text></g>`;
-  }).join('');
-  const flecha=(x,y,r)=>`<g class="btnx" data-c="#3b82f6"><rect x="${x-22}" y="${y-22}" width="44" height="44" rx="10" fill="${t.btn}" stroke="#ffffff14"/><path d="M${x} ${y-6}l-6 9h12z" fill="#ffffffaa" transform="rotate(${r} ${x} ${y})"/></g>`;
-  const hombro=(x,txt)=>`<g class="btnx" data-c="#3b82f6"><rect x="${x}" y="${sy+40}" width="78" height="30" rx="12" fill="${t.btn}" stroke="#ffffff14"/><text x="${x+39}" y="${sy+60}" text-anchor="middle" font-size="12" font-weight="700" fill="#e8eaed" font-family="Segoe UI,Arial">${txt}</text></g>`;
-  const mini=(x,txt)=>`<g class="btnx" data-c="#3b82f6"><rect x="${x}" y="${sy+sh-44}" width="62" height="26" rx="13" fill="${t.btn}" stroke="#ffffff14"/><text x="${x+31}" y="${sy+sh-27}" text-anchor="middle" font-size="${txt.length>3?9:13}" font-weight="700" fill="#cfd3da" font-family="Segoe UI,Arial">${txt}</text></g>`;
-  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="${g}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f52"/><stop offset=".5" stop-color="#1a1d2a"/><stop offset="1" stop-color="#2d3142"/></linearGradient>
-    <radialGradient id="${g}p" cx=".5" cy="1.1" r="1"><stop offset="0" stop-color="${t.bg1}"/><stop offset=".7" stop-color="${t.bg2}"/></radialGradient>
-    <clipPath id="${g}c"><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="26"/></clipPath>
-  </defs>
-  <rect x="2" y="2" width="${W-4}" height="${H-4}" rx="46" fill="url(#${g}m)"/>
-  <rect x="6" y="6" width="${W-12}" height="${H-12}" rx="42" fill="#07080d"/>
-  <rect x="${W-4}" y="70" width="4" height="46" rx="2" fill="#2d3142"/><rect x="${W-4}" y="128" width="4" height="28" rx="2" fill="#2d3142"/>
-  <g clip-path="url(#${g}c)">
-    <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="url(#${g}p)"/>
-    <rect x="${sx+sw/2-112}" y="${sy+8}" width="224" height="24" rx="10" fill="#0b0d10cc"/>
-    <circle cx="${sx+sw/2-96}" cy="${sy+20}" r="4" fill="#22c55e"/>
-    <rect x="${sx+sw/2-86}" y="${sy+12}" width="58" height="16" rx="5" fill="#3b82f6"/>
-    <text x="${sx+sw/2-57}" y="${sy+24}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff" font-family="Segoe UI,Arial">Jugador 1</text>
-    <rect x="${sx+sw/2-20}" y="${sy+12}" width="40" height="16" rx="5" fill="#1c2027" stroke="#333a45"/><text x="${sx+sw/2}" y="${sy+24}" text-anchor="middle" font-size="8.5" fill="#cfd3da" font-family="Segoe UI,Arial">Juego</text>
-    <rect x="${sx+sw/2+26}" y="${sy+12}" width="76" height="16" rx="5" fill="#1c2027" stroke="#333a45"/><text x="${sx+sw/2+64}" y="${sy+24}" text-anchor="middle" font-size="8.5" fill="#cfd3da" font-family="Segoe UI,Arial">Ajustes</text>
-    ${hombro(sx+18,t.hom[0])}${hombro(sx+sw-96,t.hom[1])}
-    ${flecha(cx,cy-46,0)}${flecha(cx-46,cy,-90)}${flecha(cx+46,cy,90)}${flecha(cx,cy+46,180)}
-    ${caras}
-    ${mini(sx+sw/2-70,t.mini[0])}${mini(sx+sw/2+8,t.mini[1])}
-  </g>
-  <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="26" fill="none" stroke="#ffffff10"/>
-  <rect x="14" y="${H/2-34}" width="9" height="68" rx="4.5" fill="#000"/>
-  <path d="M${sx+30} ${sy} L${sx+sw*0.45} ${sy} L${sx+sw*0.2} ${sy+sh} L${sx} ${sy+sh} Z" fill="#ffffff06"/>
-  </svg>`;
-}
-let tema=0, mandoEl=$('#mando');
-function ponerTema(i,anim){
-  tema=(i+TEMAS.length)%TEMAS.length;
-  const pintar=()=>{mandoEl.innerHTML=svgMando(TEMAS[tema],'h');mandoEl.classList.remove('sale');document.documentElement.style.setProperty('--glow',TEMAS[tema].glow);$('#luz').style.background=`radial-gradient(circle,${TEMAS[tema].glow},transparent 65%)`};
-  if(anim){mandoEl.classList.add('sale');setTimeout(pintar,350)}else pintar();
-  $$('.estilos button[data-t]').forEach(b=>b.classList.toggle('sel',+b.dataset.t===tema));
-}
-const est=$('#estilos'), flechas=est.firstElementChild;
-TEMAS.forEach((t,i)=>{
-    const b=document.createElement('button');b.dataset.t=i;b.innerHTML=svgMando(t,'m'+i)+t.n;
-  b.onclick=()=>{ponerTema(i,true);reiniciarAuto()};
-  est.insertBefore(b,flechas);
-});
-$('.estilo-ant').onclick=()=>{ponerTema(tema-1,true);reiniciarAuto()};
-$('.estilo-sig').onclick=()=>{ponerTema(tema+1,true);reiniciarAuto()};
-ponerTema(0,false);
-let auto; function reiniciarAuto(){clearInterval(auto);auto=setInterval(()=>ponerTema(tema+1,true),6000)} reiniciarAuto();
-// Botones que se pulsan solos
-setInterval(()=>{
-  const bs=mandoEl.querySelectorAll('.btnx'); if(!bs.length)return;
-  const b=bs[Math.floor(Math.random()*bs.length)]; b.style.setProperty('--pc',b.dataset.c); b.classList.add('pulsa'); setTimeout(()=>b.classList.remove('pulsa'),260);
-},520);
+
 
 const hora=()=>{document.getElementById('hora').textContent=new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})};hora();setInterval(hora,15000);
 /* ---------- Demostración por pasos ---------- */

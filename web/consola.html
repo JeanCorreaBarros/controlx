@@ -179,8 +179,10 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   .muro p{font-size:14px}
   .kicker{font-size:11px}
   .lado{flex:none;overflow:visible;padding:18px 16px 26px;gap:16px}
-  .soy-movil{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:#7ee0ff;color:#06080b;text-decoration:none;font-size:14px;line-height:1.35}
-  .soy-movil .i{flex:none;width:22px;height:22px}
+  .soy-movil{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;background:#7ee0ff;color:#06080b;font-size:14px;line-height:1.4}
+  .sm-bot{display:flex;gap:10px;align-items:center}
+  .sm-bot .btn-blanco{background:#06080b;color:#fff}
+  .sm-sec{color:#06080b;font-weight:800;text-decoration:underline}
   .cab{flex-wrap:wrap}
   .cab h2{font-size:26px;flex-basis:100%}
   .chip{padding:8px 14px;font-size:13px}
@@ -199,6 +201,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   .pie{flex-direction:column;align-items:stretch;gap:12px}
   .pie .btn-blanco{justify-content:center}
 }
+html.movil #panel .ayuda,html.movil #bLibre,html.movil #dAviso,html.movil .d-tip{display:none!important}
 </style>
 </head>
 <body>
@@ -237,7 +240,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
     </div>
   </div>
   <div class="lado">
-    <a class="soy-movil" id="soyMovil" href="mando.html"><span><b>¿Estás en el teléfono?</b> Esta pantalla va en la TV o el PC. Toca aquí para usar este teléfono como mando.</span><svg class="i"><use href="#i-arrow"/></svg></a>
+    <div class="soy-movil"><span><b>¿Estás en el teléfono?</b> Puedes jugar aquí mismo juegos táctiles, o usar este teléfono como mando de una TV o PC.</span><div class="sm-bot"><button class="btn-blanco chico" id="bTactil">Jugar aquí</button><a class="sm-sec" href="mando.html">Usar como mando</a></div></div>
     <div class="cab">
       <h2>Únete con tu teléfono</h2>
       <span class="chip pc-ok" id="pcChip" hidden><svg class="i"><use href="#i-pc"/></svg><span>Teclado del PC activo</span></span>
@@ -367,7 +370,7 @@ if(DESDE_PC) document.querySelectorAll('[data-img]').forEach(i=>i.src=WEB+'/img/
 document.querySelectorAll('[data-sitio]').forEach(e=>e.textContent=SITIO);
 const MAX=8;
 
-function aviso(html){const a=$('aviso');a.innerHTML=html;a.classList.add('ver');clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.classList.remove('ver'),3200)}
+function aviso(html,ms){const a=$('aviso');a.innerHTML=html;a.classList.add('ver');clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.classList.remove('ver'),ms||3200)}
 function pantalla(id){document.querySelectorAll('.pantalla').forEach(p=>{if(p.id!=='carga')p.classList.toggle('ver',p.id===id)});actual=id;}
 let actual='carga';
 
@@ -533,7 +536,15 @@ $('jVolver').onclick=salirTeclado;
 
 // ---------- Catálogo ----------
 // Fuentes: VibeGamer (vg) y patch.gg (pt)
-const FILTROS=[
+// En un teléfono solo se muestran juegos táctiles de patch.gg: los de teclado no se pueden manejar con el dedo
+const MOVIL=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820;
+const FILTROS_MOVIL=[
+  {n:'Para el móvil',src:'pt',q:'shelf=phone&device=phone'},{n:'Populares',src:'pt',q:'shelf=popular&device=phone'},{n:'Nuevos',src:'pt',q:'shelf=new&device=phone'},
+  {n:'Acción',src:'pt',q:'shelf=genre&category=action&device=phone'},{n:'Carreras',src:'pt',q:'shelf=genre&category=racing&device=phone'},
+  {n:'Aventura',src:'pt',q:'shelf=genre&category=adventure&device=phone'},{n:'Disparos',src:'pt',q:'shelf=genre&category=shooter&device=phone'},
+  {n:'Estrategia',src:'pt',q:'shelf=genre&category=strategy&device=phone'}
+];
+const FILTROS_TV=[
   {n:'Todos',src:'vg',q:''},{n:'Multijugador',src:'vg',q:'Multiplayer'},
   {n:'patch · Populares',src:'pt',q:'shelf=popular'},{n:'patch · Juntos',src:'pt',q:'shelf=together'},{n:'patch · Nuevos',src:'pt',q:'shelf=new'},
   {n:'Carreras',src:'vg',q:'Racing'},{n:'Arcade',src:'vg',q:'Arcade'},{n:'Deportes',src:'vg',q:'Sports'},{n:'Acción',src:'vg',q:'Action'},
@@ -543,8 +554,11 @@ const FILTROS=[
   {n:'patch · Aventura',src:'pt',q:'shelf=genre&category=adventure'},{n:'patch · Disparos',src:'pt',q:'shelf=genre&category=shooter'},
   {n:'patch · Estrategia',src:'pt',q:'shelf=genre&category=strategy'}
 ];
+const FILTROS=MOVIL?FILTROS_MOVIL:FILTROS_TV;
+if(MOVIL) document.documentElement.classList.add('movil');
 const PROPIO={propio:true,slug:'caza-estrellas',name:'Caza Estrellas',maker:'ControlX',tags:['Multijugador','Party','Hasta 8'],desc:'Atrapa todas las estrellas que puedas en 60 segundos. Empuja a tus amigos para robarles las estrellas grandes. Se juega con el móvil, sin instalar nada.'};
-let filtro=0, juegos=[PROPIO], sel=0, offset=0, fin=false, cargando=false, zona='fila', cache=new Map();
+const INICIO=()=>MOVIL?[]:[PROPIO];
+let filtro=0, juegos=INICIO(), sel=0, offset=0, fin=false, cargando=false, zona='fila', cache=new Map();
 function pintarFiltros(){
   const f=$('filtros'); f.innerHTML='';
   FILTROS.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.n;if(x.src==='pt')b.classList.add('pt');if(i===filtro)b.classList.add('on');if(zona==='filtros'&&i===filtroFoco)b.classList.add('foco');b.onclick=()=>{filtroFoco=i;elegirFiltro(i)};f.appendChild(b)});
@@ -561,13 +575,13 @@ async function cargarMas(){
     if(F.src==='pt'){ offset=d.next==null?offset:d.next; fin=d.next==null||!d.games.length; }
     else { offset+=20; fin=offset>=d.total; }
     for(const g of d.games) if(g.detail) cache.set(g.slug,g.detail);
-    juegos.push(...d.games); pintarFila();
+    const vacia=!juegos.length; juegos.push(...d.games); pintarFila(); if(vacia&&juegos.length) seleccionar(0);
     if(!d.games.length&&!fin){ cargando=false; return cargarMas(); }
     if(juegos.length<=25) llenarMuro(d.games);
   }catch(e){ aviso('No se pudo cargar el catálogo'); }
   cargando=false;
 }
-function elegirFiltro(i){ filtro=i; juegos=[PROPIO]; sel=0; offset=0; fin=false; $('fila').innerHTML=''; pintarFiltros(); pintarFila(); cargarMas(); }
+function elegirFiltro(i){ filtro=i; juegos=INICIO(); sel=0; offset=0; fin=false; $('fila').innerHTML=''; pintarFiltros(); pintarFila(); cargarMas(); }
 const ARTE=()=>`<svg viewBox="0 0 120 120" style="width:100%;height:100%"><defs><radialGradient id="ae" cx="50%" cy="40%"><stop offset="0" stop-color="#3a55c8"/><stop offset="1" stop-color="#0c1238"/></radialGradient></defs><rect width="120" height="120" fill="url(#ae)"/>${[[20,20,3],[96,30,4],[30,96,3],[100,96,2],[60,14,2]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r/2}" fill="#fff" opacity=".7"/>`).join('')}<path d="M60 24l9 20 22 2-17 14 5 22-19-11-19 11 5-22-17-14 22-2z" fill="#ffd43b" stroke="#fff3b0" stroke-width="2"/><g transform="translate(10 62) scale(.42)">${P.svg('michi').replace(/<\/?svg[^>]*>/g,'')}</g><g transform="translate(64 62) scale(.42)">${P.svg('zorri').replace(/<\/?svg[^>]*>/g,'')}</g></svg>`;
 function pintarFila(){
   const f=$('fila');
@@ -593,12 +607,13 @@ function fondo(src,video){
   const mostrar=()=>{el.classList.add('ver'); if(viejo){viejo.classList.remove('ver');setTimeout(()=>viejo.remove(),900)}};
   if(video) el.oncanplay=mostrar; else el.onload=mostrar;
 }
-function pintarFicha(){
+function pintarFicha(){ if(!juegos[sel]) return;
   const g=juegos[sel]; if(!g)return; const d=cache.get(g.slug);
   $('fTit').textContent=g.name;
   let meta;
   if(g.propio) meta='<span class="ok">Se juega con el móvil · sin instalar</span>';
   else if(pcOk) meta='<span class="ok">Se juega con el móvil</span>';
+  else if(MOVIL) meta='<span class="tecl" style="color:#86efac">Se juega con el dedo</span>';
   else meta='<span class="tecl">Se juega con teclado</span>';
   if(g.players>1) meta+=` · hasta ${g.players} jugadores`;
   meta+=` · por ${esc(d&&d.author?d.author.name:g.maker)}`+(g.src==='patch'?' en patch.gg':'');
@@ -606,7 +621,7 @@ function pintarFicha(){
   $('fDesc').textContent=g.propio?g.desc:(d?d.description:'');
   $('fTrailer').hidden=!(d&&d.trailer);
 }
-async function detalle(i){
+async function detalle(i){ if(!juegos[i]) return;
   const g=juegos[i]; if(!g)return;
   if(g.propio){ fondo('data:image/svg+xml;utf8,'+encodeURIComponent(ARTE())); return; }
   fondo(g.thumb);
@@ -655,7 +670,7 @@ function cerrarDentro(){
   window.focus(); aviso('De vuelta en la consola');
 }
 $('dCerrar').onclick=cerrarDentro;
-$('dInstalar').onclick=()=>{ const a=document.createElement('a'); a.href=WEB+'/ControlX-Instalador.exe'; a.download='ControlX-Instalador.exe'; document.body.appendChild(a); a.click(); a.remove(); aviso('Descargando el instalador. Ábrelo y vuelve a abrir el juego'); };
+$('dInstalar').onclick=()=>{ const a=document.createElement('a'); a.href=WEB+'/ControlX-Instalador.exe'; a.download='ControlX-Instalador.exe'; document.body.appendChild(a); a.click(); a.remove(); aviso('Descargando el instalador. Si Windows avisa, toca Más información y luego Ejecutar de todas formas',7000); };
 // si el foco sale del juego (por ejemplo, un clic en la barra), devolverlo
 $('dentro').addEventListener('mouseup',e=>{ if(!e.target.closest('a,button')) setTimeout(()=>$('dFrame').focus(),0); });
 
@@ -683,6 +698,7 @@ function navegar(a){
 }
 function irPanel(){ pantalla('panel'); pintarFiltros(); seleccionar(sel); }
 $('bIr').onclick=()=>{ if(lider()) irPanel(); };
+$('bTactil').onclick=()=>irPanel();
 
 // Barra del panel
 const pedirFull=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else (d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen).call(d.documentElement)};

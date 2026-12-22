@@ -70,5 +70,7 @@ Start-Process -FilePath "$env:WINDIR\System32\iexpress.exe" -ArgumentList '/N', 
 if (-not (Test-Path $destino)) { throw 'No se creo el instalador' }
 Copy-Item $destino (Join-Path $sal 'ControlX-Instalador.exe') -Force
 Copy-Item $destino (Join-Path $raiz 'web\ControlX-Instalador.exe') -Force
+# Huella SHA-256 para que cualquiera compruebe que el instalador es el original
+(Get-FileHash $destino -Algorithm SHA256).Hash | Set-Content -Encoding ascii -NoNewline (Join-Path $raiz 'web\ControlX-Instalador.sha256')
 Remove-Item $tmp -Recurse -Force; Remove-Item (Join-Path $sal 'control.html'), (Join-Path $sal 'consola.html'), (Join-Path $sal 'personajes.js'), (Join-Path $sal 'icono.png')
 Write-Host 'OK  dist\ControlX-Instalador.exe  (copiado a web\)'

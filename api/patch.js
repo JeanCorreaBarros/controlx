@@ -12,7 +12,8 @@ module.exports = async (req, res) => {
   const shelf = SHELVES.includes(q.shelf) ? q.shelf : 'popular';
   const cat = /^[a-z-]{1,20}$/.test(q.category || '') ? q.category : 'action';
   const cursor = Math.max(0, Math.min(5000, parseInt(q.cursor, 10) || 0));
-  let url = 'https://patch.gg/api/v1/discover/shelves/' + shelf + '?device=desktop&limit=24&cursor=' + cursor;
+  const device = q.device === 'phone' ? 'phone' : 'desktop'; // phone: solo juegos que funcionan en el teléfono (táctiles)
+  let url = 'https://patch.gg/api/v1/discover/shelves/' + shelf + '?device=' + device + '&limit=24&cursor=' + cursor;
   if (shelf === 'genre') url += '&category=' + cat;
   try {
     const r = await fetch(url, { headers: { 'User-Agent': 'ControlX catalog', Accept: 'application/json' } });

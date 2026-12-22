@@ -116,12 +116,15 @@ static class Teclas {
 // ---------- Servidor web + WebSocket ----------
 class Servidor {
   readonly Ventana v;
-  readonly byte[] html;
-  readonly HashSet<int> jugadores = new HashSet<int>();
+  readonly byte[] html, consola, icono, personajes;
+  readonly Dictionary<int, string> jugadores = new Dictionary<int, string>(); // número -> perfil en JSON (nombre, personaje, color)
+  readonly List<Action<string>> pantallas = new List<Action<string>>();       // pantallas de consola abiertas
   TcpListener escucha;
+  public static string Ip, Cod;
 
-  readonly byte[] icono;
   const string MANIFIESTO = "{\"name\":\"ControlX\",\"short_name\":\"ControlX\",\"start_url\":\"/\",\"display\":\"fullscreen\",\"orientation\":\"landscape\",\"background_color\":\"#0f1216\",\"theme_color\":\"#0f1216\",\"icons\":[{\"src\":\"/icono.png\",\"sizes\":\"192x192\",\"type\":\"image/png\"}]}";
+  // Páginas web que pueden ver la pantalla de consola (solo lectura)
+  static readonly string[] ORIGENES_CONSOLA = { "https://" + Programa.SITIO };
 
   static byte[] Recurso(string nombre) {
     using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(nombre))
@@ -131,7 +134,9 @@ class Servidor {
   public Servidor(Ventana v) {
     this.v = v;
     html = Recurso("control.html");
+    consola = Recurso("consola.html");
     icono = Recurso("icono.png");
+    personajes = Recurso("personajes.js");
   }
 
   public void Iniciar() {
@@ -147,8 +152,46 @@ class Servidor {
     t.IsBackground = true; t.Start();
   }
 
-  int NuevoJugador() { lock (jugadores) { for (int n = 1; ; n++) if (jugadores.Add(n)) { v.Jugadores(new List<int>(jugadores)); return n; } } }
-  void QuitarJugador(int n) { lock (jugadores) { jugadores.Remove(n); v.Jugadores(new List<int>(jugadores)); } }
+  static string Json(string s) {
+    var sb = new StringBuilder("\"");
+    foreach (char ch in s) {
+      if (ch == '"' || ch == '\\') sb.Append('\\').Append(ch);
+      else if (ch < 32) sb.Append(' ');
+      else sb.Append(ch);
+    }
+    return sb.Append('"').ToString();
+  }
+
+  string ListaJson() {
+    var sb = new StringBuilder("[");
+    lock (jugadores) {
+      var ns = new List<int>(jugadores.Keys); ns.Sort();
+      for (int i = 0; i < ns.Count; i++) { if (i > 0) sb.Append(','); sb.Append("{\"n\":" + ns[i] + (jugadores[ns[i]].Length > 0 ? "," + jugadores[ns[i]] : "") + "}"); }
+    }
+    return sb.Append(']').ToString();
+  }
+
+  void Avisar() {
+    string l = "l" + ListaJson();
+    Action<string>[] ps; lock (pantallas) ps = pantallas.ToArray();
+    foreach (var p in ps) p(l);
+    List<int> ns; lock (jugadores) ns = new List<int>(jugadores.Keys);
+    v.Jugadores(ns);
+  }
+
+  int NuevoJugador() { int n; lock (jugadores) { for (n = 1; jugadores.ContainsKey(n); n++) { } jugadores[n] = ""; } Avisar(); return n; }
+  void QuitarJugador(int n) { lock (jugadores) jugadores.Remove(n); Avisar(); }
+  // El teléfono manda "nombre|personaje|color"
+  void Nombrar(int n, string datos) {
+    string[] p = datos.Split('|');
+    string nombre = p[0].Trim(); if (nombre.Length > 16) nombre = nombre.Substring(0, 16);
+    string av = p.Length > 1 ? p[1] : "";
+    if (!System.Text.RegularExpressions.Regex.IsMatch(av, "^[a-z]{1,12}$")) av = "";
+    int col; if (p.Length < 3 || !int.TryParse(p[2], out col) || col < 0 || col > 15) col = 0;
+    string perfil = "\"name\":" + Json(nombre) + ",\"av\":" + Json(av) + ",\"c\":" + col;
+    lock (jugadores) { if (!jugadores.ContainsKey(n)) return; jugadores[n] = perfil; }
+    Avisar();
+  }
 
   static string LeerCabecera(NetworkStream s) {
     var sb = new StringBuilder();
@@ -173,12 +216,26 @@ class Servidor {
       for (int i = 1; i < lineas.Length; i++) { int p = lineas[i].IndexOf(':'); if (p > 0) h[lineas[i].Substring(0, p).Trim()] = lineas[i].Substring(p + 1).Trim(); }
 
       string clave;
-      if (h.TryGetValue("Sec-WebSocket-Key", out clave)) { WebSocket(c, s, clave); return; }
+      if (h.TryGetValue("Sec-WebSocket-Key", out clave)) {
+        // Seguridad: solo nuestras páginas pueden conectarse. Otras webs no pueden pulsar teclas en este PC.
+        string origen, host;
+        h.TryGetValue("Origin", out origen); h.TryGetValue("Host", out host);
+        bool propio = origen != null && host != null && string.Equals(origen, "http://" + host, StringComparison.OrdinalIgnoreCase);
+        bool web = origen != null && Array.IndexOf(ORIGENES_CONSOLA, origen.ToLowerInvariant()) >= 0;
+        bool pantalla = ruta.Contains("pantalla");
+        if (pantalla && (propio || web)) { Pantalla(c, s, clave); return; }
+        if (!pantalla && propio) { WebSocket(c, s, clave); return; }
+        byte[] no = Encoding.ASCII.GetBytes("HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        s.Write(no, 0, no.Length); return;
+      }
 
       byte[] cuerpo; string tipo = "text/html; charset=utf-8", estado = "200 OK";
-      if (ruta == "/" || ruta.StartsWith("/?")) cuerpo = html;
-      else if (ruta == "/icono.png") { cuerpo = icono; tipo = "image/png"; }
-      else if (ruta == "/manifest.json") { cuerpo = Encoding.UTF8.GetBytes(MANIFIESTO); tipo = "application/manifest+json"; }
+      string sinQuery = ruta.Split('?')[0];
+      if (sinQuery == "/") cuerpo = html;
+      else if (sinQuery == "/consola" || sinQuery == "/consola.html") cuerpo = consola;
+      else if (sinQuery == "/personajes.js") { cuerpo = personajes; tipo = "text/javascript; charset=utf-8"; }
+      else if (sinQuery == "/icono.png") { cuerpo = icono; tipo = "image/png"; }
+      else if (sinQuery == "/manifest.json") { cuerpo = Encoding.UTF8.GetBytes(MANIFIESTO); tipo = "application/manifest+json"; }
       else { estado = "404 Not Found"; cuerpo = Encoding.UTF8.GetBytes("No encontrado"); tipo = "text/plain"; }
       byte[] r = Encoding.ASCII.GetBytes("HTTP/1.1 " + estado + "\r\nContent-Type: " + tipo + "\r\nContent-Length: " + cuerpo.Length + "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n");
       s.Write(r, 0, r.Length); s.Write(cuerpo, 0, cuerpo.Length); s.Flush();
@@ -191,12 +248,86 @@ class Servidor {
     while (l < n) { int r = s.Read(b, l, n - l); if (r <= 0) throw new IOException("cerrado"); l += r; }
   }
 
-  void WebSocket(TcpClient c, NetworkStream s, string clave) {
+  static void Aceptar(NetworkStream s, string clave) {
     string acepta;
     using (var sha = SHA1.Create()) acepta = Convert.ToBase64String(sha.ComputeHash(Encoding.ASCII.GetBytes(clave + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")));
     byte[] r = Encoding.ASCII.GetBytes("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + acepta + "\r\n\r\n");
     s.Write(r, 0, r.Length);
+  }
 
+  static Action<string> Emisor(NetworkStream s) {
+    return txt => {
+      byte[] p = Encoding.UTF8.GetBytes(txt);
+      byte[] f;
+      if (p.Length < 126) { f = new byte[2 + p.Length]; f[1] = (byte)p.Length; Buffer.BlockCopy(p, 0, f, 2, p.Length); }
+      else { f = new byte[4 + p.Length]; f[1] = 126; f[2] = (byte)(p.Length >> 8); f[3] = (byte)p.Length; Buffer.BlockCopy(p, 0, f, 4, p.Length); }
+      f[0] = 0x81;
+      lock (s) { try { s.Write(f, 0, f.Length); } catch { } }
+    };
+  }
+
+  // Lee mensajes de texto hasta que se cierre; llama a alRecibir con cada uno
+  static void Leer(NetworkStream s, Action<string> alRecibir) {
+    var cab = new byte[14];
+    while (true) {
+      LeerExacto(s, cab, 2);
+      int op = cab[0] & 15; bool mask = (cab[1] & 128) != 0; long len = cab[1] & 127;
+      if (len == 126) { LeerExacto(s, cab, 2); len = (cab[0] << 8) | cab[1]; }
+      else if (len == 127) { LeerExacto(s, cab, 8); len = 0; for (int i = 0; i < 8; i++) len = (len << 8) | cab[i]; }
+      if (len > 65536) return;
+      var m = new byte[4]; if (mask) LeerExacto(s, m, 4);
+      var p = new byte[len]; LeerExacto(s, p, (int)len);
+      if (mask) for (int i = 0; i < p.Length; i++) p[i] ^= m[i & 3];
+      if (op == 8) return;
+      if (op == 9) { var f = new byte[2 + p.Length]; f[0] = 0x8A; f[1] = (byte)p.Length; Buffer.BlockCopy(p, 0, f, 2, p.Length); lock (s) s.Write(f, 0, f.Length); continue; }
+      if (op != 1) continue;
+      string t = Encoding.UTF8.GetString(p);
+      if (t.Length > 0) alRecibir(t);
+    }
+  }
+
+  // Pantalla de consola: recibe los botones de los teléfonos conectados por internet y los pulsa aquí
+  // Mensajes: k<jugador>|d<TECLA>, k<jugador>|u<TECLA>, x<jugador> (soltar), x (soltar todo), o<url>, p
+  void Pantalla(TcpClient c, NetworkStream s, string clave) {
+    Aceptar(s, clave);
+    var enviar = Emisor(s);
+    var teclas = new Dictionary<int, HashSet<int>>();
+    object cer = new object();
+    Action soltarTodo = () => { lock (cer) { foreach (var hs in teclas.Values) foreach (var k in hs) Teclas.Subir(k); teclas.Clear(); } };
+    lock (pantallas) pantallas.Add(enviar);
+    enviar("i{\"ip\":" + Json(Ip) + ",\"port\":" + Programa.PUERTO + ",\"code\":" + Json(Cod) + ",\"site\":" + Json(Programa.SITIO) + "}");
+    enviar("l" + ListaJson());
+    v.Registro("Consola conectada");
+    try {
+      Leer(s, t => {
+        char o = t[0];
+        if (o == 'p') { enviar("p"); return; }
+        if (o == 'o') { enviar(AbrirJuego(t.Substring(1)) ? "ok" : "oerror"); return; }
+        if (o == 'x') {
+          int nx;
+          if (!int.TryParse(t.Substring(1), out nx)) { soltarTodo(); return; }
+          lock (cer) { HashSet<int> hs; if (teclas.TryGetValue(nx, out hs)) { foreach (var k in hs) Teclas.Subir(k); hs.Clear(); } }
+          return;
+        }
+        if (o != 'k') return;
+        int bar = t.IndexOf('|'), n;
+        if (bar < 2 || bar + 2 >= t.Length || !int.TryParse(t.Substring(1, bar - 1), out n)) return;
+        char du = t[bar + 1]; int vk = Teclas.Vk(t.Substring(bar + 2)); if (vk < 0) return;
+        lock (cer) {
+          HashSet<int> h; if (!teclas.TryGetValue(n, out h)) { h = new HashSet<int>(); teclas[n] = h; }
+          if (du == 'd' && h.Add(vk)) Teclas.Bajar(vk);
+          else if (du == 'u' && h.Remove(vk)) Teclas.Subir(vk);
+        }
+      });
+    } catch { }
+    soltarTodo();
+    lock (pantallas) pantallas.Remove(enviar);
+    v.Registro("Consola desconectada");
+  }
+
+  // Teléfono: es un jugador y pulsa teclas
+  void WebSocket(TcpClient c, NetworkStream s, string clave) {
+    Aceptar(s, clave);
     string quien = ((IPEndPoint)c.Client.RemoteEndPoint).Address.ToString();
     int jugador = NuevoJugador();
     v.Registro("Jugador " + jugador + " conectado (" + quien + ")");
@@ -204,54 +335,44 @@ class Servidor {
     object cerrojo = new object();
     long ultimo = DateTime.UtcNow.Ticks;
     Action soltar = () => { lock (cerrojo) { foreach (var k in mias) Teclas.Subir(k); mias.Clear(); } };
-    Action<string> enviar = txt => {
-      byte[] p = Encoding.UTF8.GetBytes(txt);
-      var f = new byte[2 + p.Length]; f[0] = 0x81; f[1] = (byte)p.Length; Buffer.BlockCopy(p, 0, f, 2, p.Length);
-      lock (s) { try { s.Write(f, 0, f.Length); } catch { } }
-    };
+    var enviar = Emisor(s);
+    lock (pantallas) pantallas.Add(enviar);
     // Si el teléfono deja de responder, soltar sus teclas
     var vigia = new System.Threading.Timer(_ => { if (DateTime.UtcNow.Ticks - Interlocked.Read(ref ultimo) > TimeSpan.TicksPerMillisecond * 2500) soltar(); }, null, 500, 500);
     enviar("j" + jugador);
 
     try {
-      var cab = new byte[14];
-      while (true) {
-        LeerExacto(s, cab, 2);
-        int op = cab[0] & 15; bool mask = (cab[1] & 128) != 0; long len = cab[1] & 127;
-        if (len == 126) { LeerExacto(s, cab, 2); len = (cab[0] << 8) | cab[1]; }
-        else if (len == 127) { LeerExacto(s, cab, 8); len = 0; for (int i = 0; i < 8; i++) len = (len << 8) | cab[i]; }
-        if (len > 65536) break;
-        var m = new byte[4]; if (mask) LeerExacto(s, m, 4);
-        var p = new byte[len]; LeerExacto(s, p, (int)len);
-        if (mask) for (int i = 0; i < p.Length; i++) p[i] ^= m[i & 3];
+      Leer(s, t => {
         Interlocked.Exchange(ref ultimo, DateTime.UtcNow.Ticks);
-        if (op == 8) break;
-        if (op == 9) { var f = new byte[2 + p.Length]; f[0] = 0x8A; f[1] = (byte)p.Length; Buffer.BlockCopy(p, 0, f, 2, p.Length); lock (s) s.Write(f, 0, f.Length); continue; }
-        if (op != 1) continue;
-        string t = Encoding.UTF8.GetString(p);
-        if (t.Length == 0) continue;
         char o = t[0];
-        if (o == 'p') { enviar("p"); continue; }
-        if (o == 'x') { soltar(); continue; }
-        if (o == 'o') { enviar(AbrirJuego(t.Substring(1)) ? "ok" : "oerror"); continue; }
-        int vk = Teclas.Vk(t.Substring(1)); if (vk < 0) continue;
+        if (o == 'p') { enviar("p"); return; }
+        if (o == 'x') { soltar(); return; }
+        if (o == 'n') { Nombrar(jugador, t.Substring(1)); return; }
+        if (o == 'o') { enviar(AbrirJuego(t.Substring(1)) ? "ok" : "oerror"); return; }
+        int vk = Teclas.Vk(t.Substring(1)); if (vk < 0) return;
         lock (cerrojo) {
           if (o == 'd' && mias.Add(vk)) Teclas.Bajar(vk);
           else if (o == 'u' && mias.Remove(vk)) Teclas.Subir(vk);
         }
-      }
+      });
     } catch { }
     vigia.Dispose();
     soltar();
+    lock (pantallas) pantallas.Remove(enviar);
     QuitarJugador(jugador);
     v.Registro("Jugador " + jugador + " desconectado");
   }
 
-  bool AbrirJuego(string url) {
+  public static bool AbrirUrl(string url) {
     Uri u;
     if (!Uri.TryCreate(url, UriKind.Absolute, out u) || (u.Scheme != "http" && u.Scheme != "https")) return false;
     try { Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); } catch { return false; }
-    v.Registro("Abriendo juego: " + u.Host);
+    return true;
+  }
+
+  bool AbrirJuego(string url) {
+    if (!AbrirUrl(url)) return false;
+    v.Registro("Abriendo juego");
     return true;
   }
 }
@@ -274,9 +395,15 @@ class Ventana : Form {
 
     var ip = Codigo.IpLocal();
     string cod = Codigo.DeIp(ip);
+    Servidor.Ip = ip.ToString(); Servidor.Cod = cod;
 
     Controls.Add(Etiqueta("ControlX", 20, 16, 16f, FontStyle.Bold, Color.White));
     Controls.Add(Etiqueta("Tu teléfono como mando para este PC", 22, 50, 10f, FontStyle.Regular, Color.FromArgb(154, 161, 171)));
+
+    var consola = new Button { Text = "Abrir la consola", Left = 340, Top = 22, Width = 160, Height = 40, FlatStyle = FlatStyle.Flat, BackColor = Color.White, ForeColor = Color.FromArgb(15, 18, 22), Font = new Font("Segoe UI", 10f, FontStyle.Bold), Cursor = Cursors.Hand };
+    consola.FlatAppearance.BorderSize = 0;
+    consola.Click += delegate { Servidor.AbrirUrl("http://localhost:" + Programa.PUERTO + "/consola"); };
+    Controls.Add(consola);
 
     var caja = new Panel { Left = 20, Top = 84, Width = 480, Height = 150, BackColor = Color.FromArgb(26, 30, 37) };
     Controls.Add(caja);
@@ -299,7 +426,7 @@ class Ventana : Form {
     chips = new FlowLayoutPanel { Left = 20, Top = 278, Width = 480, Height = 36, BackColor = BackColor };
     Controls.Add(chips);
 
-    Controls.Add(Etiqueta("Abre tu juego en el navegador y haz clic en él: el mando enviará las teclas ahí.", 20, 320, 9f, FontStyle.Regular, Color.FromArgb(154, 161, 171)));
+    Controls.Add(Etiqueta("Abre la consola (pantalla con QR) o tu juego en el navegador del PC.", 20, 320, 9f, FontStyle.Regular, Color.FromArgb(154, 161, 171)));
 
     registro = new ListBox { Left = 20, Top = 346, Width = 480, Height = 104, BackColor = Color.FromArgb(11, 13, 16), ForeColor = Color.FromArgb(154, 161, 171), BorderStyle = BorderStyle.None, Font = new Font("Consolas", 9f) };
     Controls.Add(registro);

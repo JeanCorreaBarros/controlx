@@ -396,9 +396,24 @@ header{background:rgba(5,6,15,.7)}
 .codigo input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
 .fondo b{opacity:.3}
 @media(max-width:980px){.nav{grid-template-columns:1fr auto}.links{display:none}.reloj{display:none}}
+/* Carga con el logo */
+#cargaW{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 60% 110%,#4a2a14 0%,#14110f 45%,#06080b 75%);transition:opacity .6s}
+#cargaW.fuera{opacity:0;pointer-events:none}
+#cargaW canvas{position:absolute;inset:0;width:100%;height:100%}
+#cargaW .lg{position:relative;display:flex;align-items:center;gap:18px;animation:cwEntra .9s cubic-bezier(.2,.9,.3,1.2) both}
+#cargaW .lg img{width:clamp(64px,9vw,110px);height:auto;border-radius:24%;box-shadow:0 20px 60px #0008}
+#cargaW .lg b{font-size:clamp(42px,7vw,84px);font-weight:900;letter-spacing:-.03em;color:#fff}
+#cargaW .lg b span{color:#9fb4ff}
+#cargaW svg.suelo{position:absolute;left:0;bottom:0;width:100%;height:12vh}
+#cargaW .barra{position:absolute;bottom:18%;left:50%;width:200px;height:4px;margin-left:-100px;border-radius:4px;background:#ffffff1a;overflow:hidden}
+#cargaW .barra i{display:block;height:100%;width:40%;background:#fff;border-radius:4px;animation:cwBarra 1.1s ease-in-out infinite}
+@keyframes cwEntra{from{opacity:0;transform:scale(.8) translateY(20px)}}
+@keyframes cwBarra{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 </style>
 </head>
 <body>
+<div id="cargaW"><canvas id="cwNieve"></canvas><div class="lg"><img src="img/icono-192.png" alt=""><b>Control<span>X</span></b></div><svg class="suelo" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 6 Q20 2 45 5 T100 4 V10 H0Z" fill="#c9d4e6" opacity=".5"/><path d="M0 8 Q30 5 60 7 T100 6 V10 H0Z" fill="#eef3fb"/></svg><div class="barra"><i></i></div></div>
+<script>(function(){const w=document.getElementById('cargaW'),c=document.getElementById('cwNieve'),x=c.getContext('2d');let W,H,f=[];const t=()=>{W=c.width=innerWidth;H=c.height=innerHeight};t();for(let i=0;i<110;i++)f.push({x:Math.random(),y:Math.random(),r:Math.random()*2.4+.6,v:Math.random()*.0012+.0006,d:Math.random()*6});(function a(k){if(!w.isConnected)return;x.clearRect(0,0,W,H);x.fillStyle='#fff';for(const p of f){p.y+=p.v;if(p.y>1)p.y=0;x.globalAlpha=.35+p.r/5;x.beginPath();x.arc((p.x+Math.sin(k/1600+p.d)*.01)*W,p.y*H,p.r,0,7);x.fill()}requestAnimationFrame(a)})(0);const fin=()=>setTimeout(()=>{w.classList.add('fuera');setTimeout(()=>w.remove(),700)},1300);if(document.readyState==='complete')fin();else addEventListener('load',fin);setTimeout(()=>w.remove(),6000)})();</script>
 <!-- Íconos -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
@@ -450,12 +465,13 @@ header{background:rgba(5,6,15,.7)}
     <div class="txt">
       <small><svg class="i"><use href="#i-wifi"/></svg>Tu móvil, tu control</small>
       <h1>Juega sin teclado.<br><span>Tu móvil es el mando.</span></h1>
-      <p>Instala ControlX en tu PC o en el PC conectado a tu TV, escribe el código en tu teléfono y a jugar. Tus amigos pueden unirse con sus teléfonos.</p>
+      <p>Abre la consola en tu TV o PC, escanea el QR con tu teléfono y a jugar, sin instalar nada. Tus amigos se unen con sus teléfonos. Para los juegos de teclado, instala ControlX para PC.</p>
       <div class="acciones">
-        <a class="btn btn-pri" id="descargar" href="ControlX-Instalador.exe" download><svg class="i"><use href="#i-win"/></svg>Descargar para Windows</a>
-        <a class="btn btn-sec" href="#conectar"><svg class="i"><use href="#i-phone"/></svg>Ya lo tengo</a>
+        <a class="btn btn-pri" id="abrirConsola" href="consola.html"><svg class="i"><use href="#i-tv"/></svg>Abrir la consola</a>
+        <a class="btn btn-sec" id="descargar" href="ControlX-Instalador.exe" download><svg class="i"><use href="#i-win"/></svg>ControlX para PC</a>
+        <a class="btn btn-sec" href="#conectar"><svg class="i"><use href="#i-phone"/></svg>Tengo un código</a>
       </div>
-      <div class="peq" style="margin-top:16px"><span class="chip"><svg class="i"><use href="#i-shield"/></svg>Gratis</span><span class="chip">Windows 10 / 11</span><span class="chip">~220 KB</span></div>
+      <div class="peq" style="margin-top:16px"><span class="chip"><svg class="i"><use href="#i-shield"/></svg>Gratis</span><span class="chip">Sin instalar</span><span class="chip">Hasta 8 jugadores</span></div>
     </div>
     <div class="escena">
       <div class="luz" id="luz"></div>
@@ -479,19 +495,19 @@ header{background:rgba(5,6,15,.7)}
     <div class="vidrio conectar aparece">
       <div class="movil-primero">
         <h3><svg class="i"><use href="#i-phone"/></svg>Conecta tu teléfono</h3>
-        <p>Usa el mismo WiFi que el PC y escribe el código que muestra ControlX.</p>
+        <p>Escribe el código de 4 letras que muestra la consola en tu TV, o el de 7 que muestra ControlX para PC.</p>
         <form class="codigo" id="form">
-          <input id="cod" maxlength="8" placeholder="ABC-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código de ControlX">
+          <input id="cod" maxlength="8" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código de ControlX">
           <button class="btn btn-pri" type="submit">Conectar<svg class="i"><use href="#i-right"/></svg></button>
         </form>
         <div id="error"></div>
         <button class="btn btn-sec" id="ultimo"></button>
       </div>
       <div class="lado">
-        <h3><svg class="i"><use href="#i-monitor"/></svg>¿Aún no tienes ControlX?</h3>
-        <p>Descárgalo en el PC (o en el PC conectado a tu TV). Al abrirlo verás tu código.</p>
-        <a class="btn btn-sec" href="ControlX-Instalador.exe" download id="descargar2"><svg class="i"><use href="#i-down"/></svg>Descargar instalador</a>
-        <div class="peq"><svg class="i"><use href="#i-shield"/></svg>Sin cuentas ni registros. Todo funciona dentro de tu casa.</div>
+        <h3><svg class="i"><use href="#i-tv"/></svg>Abre la consola en tu TV</h3>
+        <p>En el navegador de tu TV o del PC conectado a ella, abre la consola: verás el QR y el código. Para jugar con el móvil los juegos de teclado, instala también ControlX para PC.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-pri" href="consola.html"><svg class="i"><use href="#i-tv"/></svg>Abrir la consola</a><a class="btn btn-sec" href="ControlX-Instalador.exe" download id="descargar2"><svg class="i"><use href="#i-down"/></svg>ControlX para PC</a></div>
+        <div class="peq"><svg class="i"><use href="#i-shield"/></svg>Sin cuentas ni registros.</div>
       </div>
     </div>
   </section>
@@ -765,22 +781,23 @@ function aIp(c){
   return [n>>>24&255,n>>>16&255,n>>>8&255,n&255].join('.');
 }
 function ir(c){
+  const limpio=c.toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(limpio.length===4&&/^[A-HJ-NP-Z2-9]{4}$/.test(limpio)){localStorage.setItem('ultimoCodigo',limpio);location.href='mando.html?s='+limpio;return;}
   const ip=aIp(c);
-  if(!ip){err.textContent='Código no válido. Son 7 letras o números, como ABC-1234.';cod.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:300});return;}
+  if(!ip){err.textContent='Código no válido. Es el de 4 letras de la consola (como ABCD) o el de 7 de ControlX para PC.';cod.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:300});return;}
   localStorage.setItem('ultimoCodigo',c.toUpperCase());
   err.style.color='var(--cian)'; err.textContent='Conectando con tu PC…';
   location.href=`http://${ip}:${PUERTO}/`;
 }
 cod.addEventListener('input',()=>{
   let v=cod.value.toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,7);
-  cod.value=v.length>3?v.slice(0,3)+'-'+v.slice(3):v; err.textContent=''; err.style.color='';
+  cod.value=v.length>4?v.slice(0,3)+'-'+v.slice(3):v; err.textContent=''; err.style.color='';
 });
 $('#form').onsubmit=e=>{e.preventDefault();ir(cod.value)};
 const u=localStorage.getItem('ultimoCodigo');
 if(u){ult.style.display='flex';ult.innerHTML='<svg class="i"><use href="#i-refresh"/></svg>Volver a conectar a '+u.replace(/[^0-9A-Z-]/g,'');ult.onclick=()=>ir(u);}
 if(/Android|iPhone|iPad/i.test(navigator.userAgent)){
-  $('#descargar').classList.replace('btn-pri','btn-sec');
-  $('#descargar').insertAdjacentHTML('afterend','');
+  $('#abrirConsola').href='#conectar'; $('#abrirConsola').innerHTML='<svg class="i"><use href="#i-phone"/></svg>Unirme con un código';
   $('#descargar2').insertAdjacentHTML('afterend','<div class="peq">El instalador es para Windows: ábrelo desde el navegador del PC.</div>');
 }
 

@@ -11,7 +11,8 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icono.png">
 <link rel="apple-touch-icon" href="/icono.png">
-<title>ControlX</title>
+<title>ControlX · Mando</title>
+<script src="personajes.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0f1216;color:#e8eaed;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;overscroll-behavior:none}
@@ -81,13 +82,164 @@ body.edit .solo-juego{display:none}
 #girar{position:fixed;inset:0;background:#0f1216;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:30;text-align:center;padding:24px}
 #girar div{font-size:60px}
 @media (orientation:portrait){#girar{display:flex}}
+
+/* ---------- Pantallas del teléfono antes del mando (vertical) ---------- */
+.vista{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#101422;z-index:25;padding:max(14px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+body.v-unir #vUnir,body.v-perfil #vPerfil,body.v-sala #vSala{display:flex}
+body:not(.v-pad) #pad,body:not(.v-pad) #bar{display:none}
+body:not(.v-pad) #girar{display:none!important}
+.v-top{display:flex;align-items:center;gap:10px;min-height:40px}
+.v-top img{height:30px}
+.v-marca{font-weight:900;font-size:20px;letter-spacing:-.02em}.v-marca span{color:#9fb4ff}
+.pastilla{align-self:center;display:inline-flex;align-items:center;gap:8px;margin:14px 0 4px;padding:9px 16px;border-radius:999px;background:#17324a;color:#7ee0ff;font-weight:800;font-size:15px}
+.pastilla svg{width:16px;height:16px}
+.heroe{position:relative;height:200px;display:flex;align-items:center;justify-content:center;margin:4px 0}
+.heroe:before,.heroe:after{content:"";position:absolute;width:300px;height:120px;border:1.5px solid #ffffff22;border-radius:50%;transform:rotate(-12deg)}
+.heroe:after{transform:rotate(12deg)}
+.heroe .av{width:170px;height:170px;animation:flota 3s ease-in-out infinite;position:relative;z-index:1}
+@keyframes flota{50%{transform:translateY(-8px)}}
+.v-tit{font-size:25px;font-weight:900;text-align:center;margin:6px 0 12px;letter-spacing:-.02em}
+.v-input{width:100%;padding:16px 18px;border-radius:18px;border:1.5px solid #2c3550;background:#171c2e;color:#fff;font-size:19px;font-weight:600;font-family:inherit;-webkit-user-select:text;user-select:text;outline:none}
+.v-input:focus{border-color:#fff}
+.v-sub{font-size:12px;font-weight:800;letter-spacing:.14em;color:#8b93a8;margin:18px 2px 10px}
+.rejilla{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pj{position:relative;border-radius:16px;border:1.5px solid #262d44;background:#181d2f;padding:6px 2px 8px;color:#c9cfdc;font:700 13px/1.2 inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center}
+.pj svg{width:100%;max-width:74px;height:auto}
+.pj.sel{border-color:#c7d2ff;background:#232a44;color:#fff;box-shadow:0 0 0 2px #c7d2ff55}
+.pj.sel:after{content:"✓";position:absolute;top:5px;right:6px;width:20px;height:20px;border-radius:50%;background:#c7d2ff;color:#101422;font-size:12px;line-height:20px;font-weight:900}
+.colores{display:flex;flex-wrap:wrap;gap:10px}
+.colores button{width:38px;height:38px;border-radius:50%;border:3px solid transparent;background:var(--c);box-shadow:inset 0 0 0 2px #0003}
+.colores button.sel{border-color:#fff}
+.v-pie{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#101422ee;border-top:1px solid #ffffff10;z-index:26;display:none}
+body.v-perfil #pPie,body.v-unir #uPie,body.v-sala #sPie{display:block}
+.v-boton{width:100%;padding:17px;border-radius:18px;border:0;background:#fff;color:#101422;font:900 18px inherit;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:10px}
+.v-boton:disabled{opacity:.4}
+.v-boton svg{width:24px;height:24px}
+.v-boton.amarillo{background:#ffd166;box-shadow:0 4px 0 #b88a2c}
+.v-error{color:#ff9b9b;text-align:center;font-size:14px;min-height:20px;margin-top:10px}
+.v-codigo{width:100%;padding:18px;border-radius:18px;border:1.5px solid #2c3550;background:#171c2e;color:#fff;font:900 34px/1 ui-monospace,Consolas,monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase;-webkit-user-select:text;user-select:text;outline:none}
+
+/* Sala con sofá */
+#vSala{padding:0;padding-bottom:calc(96px + env(safe-area-inset-bottom));background:#1b1626}
+.s-top{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 10px;font-weight:900;font-size:19px}
+.s-top button{background:none;border:0;color:#fff;padding:4px;display:flex}
+.s-top svg{width:24px;height:24px}
+.s-top .esp{flex:1}
+.escena{position:relative;width:100%;aspect-ratio:1/1;max-height:62vh;overflow:hidden}
+.escena>svg{position:absolute;inset:0;width:100%;height:100%}
+.copo{position:absolute;top:-6px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.85;animation:cae linear infinite}
+@keyframes cae{to{transform:translateY(42vw)}}
+.asiento{position:absolute;bottom:31%;width:24%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.asiento .av{width:100%;animation:flota 2.6s ease-in-out infinite}
+.asiento .vacio{width:62%;aspect-ratio:1;border:3px dashed #ffffffcc;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;font-weight:300;margin-bottom:8%}
+.etiq{margin-top:-4px;padding:5px 12px;border-radius:10px;background:#141826;color:#fff;font-weight:800;font-size:14px;white-space:nowrap;max-width:120%;overflow:hidden;text-overflow:ellipsis}
+.etiq.yo{background:#ffd166;color:#2a1d05}
+.globo{position:absolute;left:6%;top:14%;background:#fffaf0;color:#2a2233;padding:8px 14px;border-radius:16px;font-weight:900;font-size:15px;transform:rotate(-6deg);box-shadow:0 4px 0 #0003;display:none}
+.globo:after{content:"";position:absolute;left:30px;bottom:-9px;border:10px solid transparent;border-top-color:#fffaf0;border-bottom:0}
+.otros{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:6px 14px 0}
+.otros span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 4px;border-radius:999px;background:#ffffff14;font-size:13px;font-weight:700}
+.otros svg{width:24px;height:24px}
+.s-tit{font-size:28px;font-weight:900;text-align:center;margin:18px 0 8px;letter-spacing:-.02em}
+.s-txt{text-align:center;color:#cfc8dc;font-size:15px;margin:0 20px}
+.s-cod{display:flex;align-items:center;justify-content:center;gap:16px;margin:22px 0 6px;font:900 44px/1 ui-monospace,Consolas,monospace;letter-spacing:.18em;color:#fff3dc}
+.s-cod button{background:#ffffff14;border:0;border-radius:12px;padding:8px;color:#fff;display:flex}
+.s-cod svg{width:30px;height:30px}
+#qrCaja{display:flex;justify-content:center;margin:10px auto 0;background:#fff;border-radius:16px;padding:12px;width:max-content}
+#qrCaja[hidden]{display:none}
+#qrCaja img,#qrCaja svg{width:200px;height:200px;display:block}
+
+
+body.web #bJuego{display:none}
 </style>
 </head>
 <body>
 <div id="pad"></div>
 
+<!-- Unirse con código (solo si no vino desde el QR) -->
+<section class="vista" id="vUnir">
+  <div class="v-top"><img src="" data-logo alt=""><span class="v-marca">Control<span>X</span></span></div>
+  <div class="heroe"><div class="av" id="uAv"></div></div>
+  <div class="v-tit">Escribe el código de la TV</div>
+  <input class="v-codigo" id="uCod" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+  <div class="v-error" id="uErr"></div>
+  <p class="s-txt" style="font-size:14px;color:#8b93a8">El código aparece en la pantalla de la consola, junto al QR.</p>
+</section>
+<div class="v-pie" id="uPie"><button class="v-boton" id="uOk">Continuar</button></div>
+
+<!-- Elegir personaje, nombre y color -->
+<section class="vista" id="vPerfil">
+  <div class="v-top"><img src="" data-logo alt=""><span class="v-marca">Control<span>X</span></span></div>
+  <div class="pastilla" id="pSala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span></span></div>
+  <div class="heroe"><div class="av" id="pAv"></div></div>
+  <div class="v-tit">¿Qué nombre va en la pantalla?</div>
+  <input class="v-input" id="pNom" maxlength="16" autocomplete="off" placeholder="Tu nombre">
+  <div class="v-sub">TU PERSONAJE</div>
+  <div class="rejilla" id="pLista"></div>
+  <div class="v-sub">TU COLOR</div>
+  <div class="colores" id="pCol"></div>
+</section>
+<div class="v-pie" id="pPie"><button class="v-boton" id="pOk">Entrar a la sala</button></div>
+
+<!-- Sala: el sofá con los jugadores -->
+<section class="vista" id="vSala">
+  <div class="s-top"><button id="sAtras" aria-label="Cambiar personaje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span id="sTv">TV</span><span class="esp"></span><span id="sEstado" style="font-size:13px;color:#cfc8dc;font-weight:700"></span></div>
+  <div class="escena" id="escena">
+    <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26306b"/><stop offset=".6" stop-color="#7a4a8c"/><stop offset="1" stop-color="#f29a7a"/></linearGradient>
+        <linearGradient id="pared" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2347"/><stop offset="1" stop-color="#3a2c4f"/></linearGradient>
+      </defs>
+      <rect width="400" height="400" fill="url(#pared)"/>
+      <g opacity=".08" stroke="#fff" stroke-width="2">
+        <path d="M20 0V300M60 0V300M100 0V300M300 0V300M340 0V300M380 0V300"/>
+      </g>
+      <!-- ventana -->
+      <path d="M110 250 V110 A90 90 0 0 1 290 110 V250Z" fill="#6b3f2a"/>
+      <path d="M122 250 V112 A78 78 0 0 1 278 112 V250Z" fill="url(#cielo)"/>
+      <circle cx="240" cy="78" r="14" fill="#fff6d6"/><circle cx="246" cy="74" r="12" fill="#5b4180" opacity=".55"/>
+      <g fill="#fff" opacity=".9"><circle cx="150" cy="80" r="1.5"/><circle cx="175" cy="60" r="1.2"/><circle cx="205" cy="90" r="1.4"/><circle cx="160" cy="120" r="1"/><circle cx="262" cy="120" r="1.2"/></g>
+      <path d="M122 250 V205 h14 v-20 h12 v28 h10 v-40 h16 v40 h8 v-18 h14 v26 h12 v-34 h18 v34 h10 v-24 h12 v24 h14 v-14 h16 v-14 h10 V250Z" fill="#23193a" opacity=".85"/>
+      <g fill="#ffd37a" opacity=".9"><rect x="152" y="180" width="3" height="4"/><rect x="164" y="196" width="3" height="4"/><rect x="214" y="190" width="3" height="4"/><rect x="226" y="204" width="3" height="4"/><rect x="250" y="214" width="3" height="4"/></g>
+      <path d="M200 30 V250 M122 160 H278" stroke="#6b3f2a" stroke-width="8"/>
+      <!-- repisas -->
+      <rect x="8" y="120" width="80" height="7" rx="3" fill="#6b3f2a"/>
+      <rect x="312" y="112" width="80" height="7" rx="3" fill="#6b3f2a"/>
+      <rect x="18" y="96" width="10" height="24" rx="2" fill="#ef6b6b"/><rect x="30" y="100" width="9" height="20" rx="2" fill="#5fb3f2"/><rect x="41" y="92" width="11" height="28" rx="2" fill="#ffd166"/>
+      <path d="M70 120 q-14 -20 0 -34 q14 14 0 34Z" fill="#4caf6e"/><path d="M70 120 q-20 -6 -18 -26 q18 6 18 26Z" fill="#3d9a5e"/>
+      <path d="M332 112 h20 l-3 -18 h-14Z" fill="#d68a4b"/><path d="M342 94 q-16 -18 -4 -34 q10 16 4 34Z" fill="#4caf6e"/><path d="M342 94 q14 -22 24 -16 q-6 18 -24 16Z" fill="#3d9a5e"/>
+      <path d="M370 112 v-14 a8 8 0 0 1 16 0 v14Z" fill="#ffcf4a"/><rect x="374" y="88" width="8" height="5" rx="2" fill="#ffcf4a"/>
+      <!-- suelo y alfombra -->
+      <rect y="300" width="400" height="100" fill="#4a2f2a"/>
+      <ellipse cx="200" cy="350" rx="180" ry="34" fill="#9c3b45"/>
+      <ellipse cx="200" cy="350" rx="150" ry="24" fill="none" stroke="#f2b45f" stroke-width="3" stroke-dasharray="10 8"/>
+      <!-- sofá -->
+      <rect x="40" y="200" width="320" height="92" rx="34" fill="#1d6f68"/>
+      <g stroke="#155a54" stroke-width="3" opacity=".7"><path d="M146 210 V270 M254 210 V270"/></g>
+      <rect x="54" y="262" width="292" height="40" rx="14" fill="#238077"/>
+      <path d="M146 266 V300 M254 266 V300" stroke="#1b6a62" stroke-width="3"/>
+      <rect x="18" y="222" width="46" height="88" rx="22" fill="#1a655f"/>
+      <rect x="336" y="222" width="46" height="88" rx="22" fill="#1a655f"/>
+      <rect x="40" y="308" width="10" height="16" rx="3" fill="#3a2418"/><rect x="350" y="308" width="10" height="16" rx="3" fill="#3a2418"/>
+      <path d="M302 232 l26 -6 4 30 -26 6Z" fill="#ffcf4a"/><path d="M318 236 l-6 10 6 0 -4 10 10 -14 -6 0 4 -8Z" fill="#c47a12"/>
+      <!-- palomitas -->
+      <path d="M30 372 h56 l-8 30 h-40Z" fill="#fff"/><path d="M38 372 v30 M50 372 v30 M62 372 v30 M74 372 v30" stroke="#e5484d" stroke-width="5"/>
+      <g fill="#fff6d6"><circle cx="40" cy="366" r="8"/><circle cx="54" cy="362" r="9"/><circle cx="68" cy="366" r="8"/><circle cx="80" cy="368" r="6"/></g>
+    </svg>
+    <div class="globo" id="sGlobo">¡Llegué primero!</div>
+    <div id="sAsientos"></div>
+  </div>
+  <div class="otros" id="sOtros"></div>
+  <div class="s-tit" id="sTit">¡Estás en la sala!</div>
+  <p class="s-txt" id="sTxt">Tus amigos también pueden unirse con el código.</p>
+  <div class="s-cod"><span id="sCod">----</span><button id="sQr" aria-label="Ver QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/></svg></button></div>
+  <div id="qrCaja" hidden></div>
+</section>
+<div class="v-pie" id="sPie"><button class="v-boton amarillo" id="sOk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-3.98 3.6L2 15.5A3 3 0 0 0 5 19c1 0 2-.6 2.5-1.5L9 15h6l1.5 2.5c.5.9 1.5 1.5 2.5 1.5a3 3 0 0 0 3-3.5l-.7-6.9A4 4 0 0 0 17.3 5z"/></svg>Usar el mando</button></div>
+
+
 <div id="bar">
   <span id="estado"><span id="dot"></span><span id="jug"></span><span id="txt">Conectando…</span></span>
+  <button class="solo-juego" id="bSala">‹ Sala</button>
   <button class="solo-juego" id="bJuego">🎮 Juego</button>
   <button class="solo-juego" id="bFull">⛶</button>
   <button class="solo-juego" id="bAjustes">⚙ Ajustes</button>
@@ -257,24 +409,145 @@ dibujar();
 
 function aviso(t){const a=$('aviso');a.textContent=t;a.style.display='block';clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',2500)}
 
+// ---------- Modo: programa del PC (red local) o web (por internet, sin instalar) ----------
+const COLJ=PERSONAJES.colores;
+const MODO=location.port==='8765'?'pc':'web';
+if(MODO==='web') document.body.classList.add('web');
+document.querySelectorAll('[data-logo]').forEach(i=>i.src=MODO==='pc'?'/icono.png':'img/icono-192.png');
+const ALF='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let SALA=(new URLSearchParams(location.search).get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+let miId=localStorage.getItem('cxId'); if(!miId){miId=Math.random().toString(36).slice(2,12);localStorage.setItem('cxId',miId)}
+let perfil=leer('perfil',null); if(!perfil||!PERSONAJES.lista.some(p=>p.id===perfil.av)) perfil={name:'',av:PERSONAJES.lista[Math.floor(Math.random()*PERSONAJES.lista.length)].id,c:Math.floor(Math.random()*COLJ.length)};
+let dentro=false, miNum=0, lista=[];
+
+function vista(v){document.body.className=document.body.className.replace(/\bv-\w+/g,'').trim()+' v-'+v; if(v!=='pad') soltar&&soltar();}
+
 // ---------- Conexión ----------
-const COLJ=['#3b82f6','#ef4444','#22c55e','#ec4899','#eab308','#8b5cf6','#14b8a6','#f97316'];
-let ws;
-function conectar(){
-  ws=new WebSocket(`ws://${location.host}/ws`);
-  ws.onopen=()=>{$('dot').className='ok';$('txt').textContent='Conectado'};
-  ws.onclose=()=>{$('dot').className='';$('txt').textContent='Sin conexión';$('jug').style.display='none';setTimeout(conectar,1000)};
-  ws.onerror=()=>ws.close();
-  ws.onmessage=e=>{
-    const m=e.data;
-    if(m[0]==='j'){const n=+m.slice(1),j=$('jug');j.textContent='Jugador '+n;j.style.background=COLJ[(n-1)%8];j.style.display='inline';$('txt').textContent='';}
-    else if(m==='ok') aviso('✓ Juego abierto en el PC. Tócalo una vez en el PC.');
-    else if(m==='oerror') aviso('Ese link no es válido');
-  };
+let ws, peer, conn, abierto=false;
+function marcar(ok,t){abierto=ok;$('dot').className=ok?'ok':'';$('txt').textContent=t||'';$('sEstado').textContent=ok?'':'Conectando…';}
+function alAbrir(){marcar(true,'');if(dentro)enviar('n'+perfilTxt())}
+function recibir(m){
+  if(typeof m!=='string')return;
+  if(m[0]==='j'){miNum=+m.slice(1);const j=$('jug');j.textContent=(perfil.name||'Jugador '+miNum);j.style.background=COLJ[perfil.c%COLJ.length];j.style.display='inline';$('txt').textContent='';pintarSala();}
+  else if(m[0]==='l'){try{lista=JSON.parse(m.slice(1))}catch(e){lista=[]} pintarSala();}
+  else if(m==='f'){aviso('La sala está llena');}
+  else if(m==='ok') aviso('✓ Juego abierto en el PC. Tócalo una vez en el PC.');
+  else if(m==='oerror') aviso('Ese link no es válido');
 }
-if(location.protocol.startsWith('http')) conectar(); else $('txt').textContent='Vista previa';
-const enviar=m=>{if(ws&&ws.readyState===1){ws.send(m);return true}return false};
-setInterval(()=>enviar('p'),800);
+function conectarPc(){
+  ws=new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen=alAbrir;
+  ws.onclose=()=>{marcar(false,'Sin conexión');$('jug').style.display='none';setTimeout(conectarPc,1000)};
+  ws.onerror=()=>ws.close();
+  ws.onmessage=e=>recibir(e.data);
+}
+let cargandoPeer=null;
+function cargarPeer(){
+  if(window.Peer) return Promise.resolve();
+  return cargandoPeer||(cargandoPeer=new Promise((ok,mal)=>{const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=mal;document.head.appendChild(s)}));
+}
+let reintento;
+function caido(motivo){
+  if(conn){try{conn.close()}catch(e){}conn=null}
+  marcar(false,motivo||'Sin conexión');$('jug').style.display='none';
+  clearTimeout(reintento);reintento=setTimeout(conectarWeb,2000);
+}
+async function conectarWeb(){
+  try{await cargarPeer()}catch(e){cargandoPeer=null;return caido('Sin internet')}
+  if(!peer||peer.destroyed){
+    peer=new Peer({debug:0});
+    peer.on('error',e=>{ if(e.type==='peer-unavailable') caido('No se encuentra la TV '+SALA); else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){try{peer.destroy()}catch(x){} caido('Sin conexión'); } });
+    peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+    await new Promise(r=>peer.once?peer.once('open',r):peer.on('open',r));
+  }
+  const c=peer.connect('controlx-'+SALA,{reliable:true,metadata:{id:miId}});
+  conn=c;
+  c.on('open',()=>{if(conn===c)alAbrir()});
+  c.on('data',recibir);
+  c.on('close',()=>{if(conn===c)caido()});
+  c.on('error',()=>{if(conn===c)caido()});
+}
+const enviar=m=>{
+  if(MODO==='pc'){if(ws&&ws.readyState===1){ws.send(m);return true}return false}
+  if(conn&&conn.open){try{conn.send(m);return true}catch(e){}}return false;
+};
+setInterval(()=>{if(abierto)enviar('p')},800);
+const perfilTxt=()=>perfil.name.replace(/\|/g,' ')+'|'+perfil.av+'|'+perfil.c;
+
+// ---------- Unirse con código ----------
+function irUnir(){$('uAv').innerHTML=PERSONAJES.svg(perfil.av);vista('unir');}
+function okCodigo(){
+  const v=$('uCod').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(v.length===4){SALA=v;history.replaceState(null,'','?s='+v);irPerfil();return;}
+  if(v.length===7){ // código del programa del PC (red local)
+    let n=0;for(const ch of v){const i='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'.indexOf(ch);if(i<0){n=-1;break}n=n*32+i}
+    if(n>=0){location.href=`http://${n>>>24&255}.${n>>>16&255}.${n>>>8&255}.${n&255}:8765/`;return;}
+  }
+  $('uErr').textContent='Ese código no es válido. Son 4 letras o números.';
+}
+$('uOk').onclick=okCodigo;
+$('uCod').addEventListener('keydown',e=>{if(e.key==='Enter')okCodigo()});
+
+// ---------- Perfil: personaje, nombre y color ----------
+function irPerfil(){
+  $('pSala').style.display=MODO==='web'&&SALA?'':'none';
+  $('pSala').querySelector('span').textContent='Código de sala '+SALA;
+  $('pNom').value=perfil.name;
+  pintarPerfil();vista('perfil');
+}
+function pintarPerfil(){
+  $('pAv').innerHTML=PERSONAJES.svg(perfil.av);
+  const l=$('pLista'); if(!l.children.length){
+    for(const p of PERSONAJES.lista){const b=document.createElement('button');b.className='pj';b.dataset.id=p.id;b.innerHTML=PERSONAJES.svg(p.id)+'<span></span>';b.lastChild.textContent=p.n;b.onclick=()=>{perfil.av=p.id;pintarPerfil()};l.appendChild(b)}
+    COLJ.forEach((c,i)=>{const b=document.createElement('button');b.style.setProperty('--c',c);b.setAttribute('aria-label','Color '+(i+1));b.onclick=()=>{perfil.c=i;pintarPerfil()};$('pCol').appendChild(b)});
+  }
+  [...l.children].forEach(b=>b.classList.toggle('sel',b.dataset.id===perfil.av));
+  [...$('pCol').children].forEach((b,i)=>b.classList.toggle('sel',i===perfil.c));
+  $('pNom').style.borderColor=COLJ[perfil.c];
+}
+$('pOk').onclick=()=>{
+  perfil.name=$('pNom').value.trim().slice(0,16)||PERSONAJES.lista.find(p=>p.id===perfil.av).n;
+  localStorage.setItem('perfil',JSON.stringify(perfil));
+  const primera=!dentro; dentro=true;
+  if(abierto) enviar('n'+perfilTxt());
+  else if(primera&&MODO==='web') conectarWeb();
+  irSala();
+};
+$('pNom').addEventListener('keydown',e=>{if(e.key==='Enter')$('pNom').blur()});
+
+// ---------- Sala con sofá ----------
+function irSala(){$('sCod').textContent=MODO==='web'?SALA:'PC';$('sTv').textContent=MODO==='web'?'TV '+SALA:'PC';pintarSala();vista('sala');}
+function pintarSala(){
+  if(!dentro)return;
+  let js=lista.filter(j=>j.av);
+  if(!js.some(j=>j.n===miNum)) js=[{n:miNum||0,name:perfil.name,av:perfil.av,c:perfil.c},...js];
+  js.sort((a,b)=>a.n-b.n);
+  const primero=js[0]&&js[0].n===miNum;
+  const pos=[50,22,78], cont=$('sAsientos'); cont.innerHTML='';
+  for(let i=0;i<3;i++){
+    const j=js[i], d=document.createElement('div'); d.className='asiento'; d.style.left=pos[i]+'%';
+    if(j){d.innerHTML=`<div class="av" style="animation-delay:${i*.4}s">${PERSONAJES.svg(j.av)}</div><span class="etiq"></span>`;const e=d.lastChild;e.textContent=j.n===miNum?'Tú':j.name;if(j.n===miNum)e.classList.add('yo');else e.style.background=COLJ[(j.c||0)%COLJ.length];}
+    else d.innerHTML='<div class="vacio">+</div><span class="etiq">Libre</span>';
+    cont.appendChild(d);
+  }
+  const o=$('sOtros');o.innerHTML='';
+  js.slice(3).forEach(j=>{const s=document.createElement('span');s.innerHTML=PERSONAJES.svg(j.av)+'<b></b>';s.lastChild.textContent=j.name;s.style.boxShadow='inset 0 0 0 2px '+COLJ[(j.c||0)%COLJ.length];o.appendChild(s)});
+  $('sGlobo').style.display=primero&&js.length===1?'block':'none';
+  $('sTit').textContent=primero?'¡Tienes el mando!':'¡Estás en la sala!';
+  $('sTxt').textContent=primero?'Tú manejas el menú de la TV. Tus amigos también pueden unirse con el código.':'Tus amigos también pueden unirse con el código.';
+}
+(function nieve(){const e=$('escena');for(let i=0;i<22;i++){const c=document.createElement('i');c.className='copo';c.style.left=(30+Math.random()*40)+'%';c.style.animationDuration=(5+Math.random()*6)+'s';c.style.animationDelay=(-Math.random()*10)+'s';c.style.opacity=.3+Math.random()*.6;e.insertBefore(c,e.children[1])}})();
+$('sAtras').onclick=irPerfil;
+$('sOk').onclick=()=>{enviar('g');vista('pad');};
+$('sQr').onclick=async()=>{
+  const q=$('qrCaja'); if(!q.hidden){q.hidden=true;return}
+  const url=location.origin+location.pathname+(MODO==='web'?'?s='+SALA:'');
+  try{
+    if(!window.qrcode) await new Promise((ok,mal)=>{const s=document.createElement('script');s.src='https://unpkg.com/qrcode-generator@1.4.4/qrcode.js';s.onload=ok;s.onerror=mal;document.head.appendChild(s)});
+    const qr=qrcode(0,'M');qr.addData(url);qr.make();q.innerHTML=qr.createSvgTag({cellSize:6,margin:0});q.hidden=false;
+  }catch(e){aviso('No se pudo crear el QR')}
+};
+
 
 // ---------- Jugar (multitáctil, se puede deslizar entre botones) ----------
 let editando=false, teclas=new Set();
@@ -423,6 +696,11 @@ for(const p of Object.values(PLANTILLAS)){
 }
 $('bPre').onclick=()=>abrir('mPre');
 $('pCan').onclick=()=>cerrar('mPre');
+$('bSala').onclick=()=>{soltar();enviar('m');irSala()};
+// Inicio
+if(MODO==='pc'){ if(location.protocol.startsWith('http')) conectarPc(); irPerfil(); }
+else if(SALA.length===4) irPerfil(); else irUnir();
+
 </script>
 </body>
 </html>

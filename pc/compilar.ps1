@@ -7,14 +7,17 @@ New-Item -ItemType Directory -Force $sal | Out-Null
 
 # 1) Icono: el logo de ControlX (pc\controlx.ico)
 Copy-Item (Join-Path $pc 'controlx.ico') (Join-Path $sal 'controlx.ico')
-Copy-Item (Join-Path $pc 'control.html') (Join-Path $sal 'control.html')
+# Las páginas del mando y de la consola son las mismas que publica la web
+Copy-Item (Join-Path $raiz 'web\mando.html') (Join-Path $sal 'control.html')
+Copy-Item (Join-Path $raiz 'web\consola.html') (Join-Path $sal 'consola.html')
+Copy-Item (Join-Path $raiz 'web\personajes.js') (Join-Path $sal 'personajes.js')
 Copy-Item (Join-Path $pc 'icono.png') (Join-Path $sal 'icono.png')
 
 # 2) Programa
 $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 Push-Location $sal
 & $csc /nologo /target:winexe /optimize+ /codepage:65001 /out:ControlX.exe /win32icon:controlx.ico `
-  /resource:control.html,control.html /resource:icono.png,icono.png /r:System.Windows.Forms.dll /r:System.Drawing.dll (Join-Path $pc 'ControlPC.cs')
+  /resource:control.html,control.html /resource:icono.png,icono.png /resource:consola.html,consola.html /resource:personajes.js,personajes.js /r:System.Windows.Forms.dll /r:System.Drawing.dll (Join-Path $pc 'ControlPC.cs')
 if ($LASTEXITCODE -ne 0) { Pop-Location; throw 'Error al compilar' }
 Pop-Location
 Write-Host 'OK  dist\ControlX.exe'
@@ -67,5 +70,5 @@ Start-Process -FilePath "$env:WINDIR\System32\iexpress.exe" -ArgumentList '/N', 
 if (-not (Test-Path $destino)) { throw 'No se creo el instalador' }
 Copy-Item $destino (Join-Path $sal 'ControlX-Instalador.exe') -Force
 Copy-Item $destino (Join-Path $raiz 'web\ControlX-Instalador.exe') -Force
-Remove-Item $tmp -Recurse -Force; Remove-Item (Join-Path $sal 'control.html'), (Join-Path $sal 'icono.png')
+Remove-Item $tmp -Recurse -Force; Remove-Item (Join-Path $sal 'control.html'), (Join-Path $sal 'consola.html'), (Join-Path $sal 'personajes.js'), (Join-Path $sal 'icono.png')
 Write-Host 'OK  dist\ControlX-Instalador.exe  (copiado a web\)'

@@ -1,6 +1,7 @@
 // Catálogo de juegos de VibeGamer, pasado por Vercel (su API no permite pedirlo desde otra página).
 // GET /api/juegos?tag=Multiplayer&offset=0
 module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*'); // la consola servida por el programa del PC también lo usa
   const q = req.query || {};
   const offset = Math.max(0, Math.min(5000, parseInt(q.offset, 10) || 0));
   const tag = /^[\w \-]{0,30}$/.test(q.tag || '') ? (q.tag || '') : '';

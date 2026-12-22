@@ -2,6 +2,7 @@
 // Lee los datos públicos (schema.org VideoGame) de su página en VibeGamer.
 // GET /api/juego?slug=orrow
 module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*'); // la consola servida por el programa del PC también lo usa
   const slug = String((req.query || {}).slug || '');
   if (!/^[a-z0-9-]{1,100}$/.test(slug)) return res.status(400).json({ error: 'slug no válido' });
   try {

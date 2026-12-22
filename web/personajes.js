@@ -1,94 +1,96 @@
-// Personajes de ControlX: dibujos propios en SVG (sin imágenes externas)
+// Personajes de ControlX: pixel art propio (16 × 16) dibujado en SVG, sin imágenes externas.
+// Cada fila se escribe con 8 letras (mitad izquierda) y se refleja, o con 16 si no es simétrica.
 (function(){
+// Letras: . vacío · k contorno · a color · s sombra · b panza · w blanco · e ojo · h brillo · p mejilla · x y z r c extras
+const BASE=[
+  '........',
+  '........',
+  '........',
+  '........',
+  '..kkkkkk',
+  '.kaaaaaa',
+  'kaaaaaaa',
+  'kaaheaaa',
+  'kaaeeaaa',
+  'kapaaaak',
+  '.kaaaaaa',
+  '..kkaaaa',
+  '...kabbb',
+  '..kaabbb',
+  '...kabbb',
+  '...kkkk.'
+];
 const P=[
-  {id:'michi',n:'Michi',c:'#a9b6ff',b:'#eef0ff'},
-  {id:'saltin',n:'Saltín',c:'#f3f2fa',b:'#ffffff'},
-  {id:'osito',n:'Osito',c:'#b9804f',b:'#f1d3b0'},
-  {id:'panchi',n:'Panchi',c:'#f6f6f8',b:'#ffffff'},
-  {id:'croac',n:'Croac',c:'#5fd36a',b:'#d9f7c9'},
-  {id:'zorri',n:'Zorri',c:'#ff8a3d',b:'#fff1e4'},
-  {id:'pingo',n:'Pingo',c:'#30407a',b:'#ffffff'},
-  {id:'pio',n:'Pío',c:'#ffd43b',b:'#fff3b8'},
-  {id:'robi',n:'Robi',c:'#c6cedb',b:'#eef1f6'},
-  {id:'zeta',n:'Zeta',c:'#8de36b',b:'#e3fbd6'},
-  {id:'bu',n:'Bú',c:'#f4f6ff',b:'#ffffff'},
-  {id:'dino',n:'Dino',c:'#3fd0b5',b:'#d6fbf3'},
-  {id:'chispa',n:'Chispa',c:'#ff5d7a',b:'#ffe1e7'},
-  {id:'mago',n:'Mago',c:'#8a7bff',b:'#e6e2ff'},
-  {id:'pulpi',n:'Pulpi',c:'#f472d0',b:'#ffe3f6'},
-  {id:'nube',n:'Nube',c:'#7cc7ff',b:'#e4f4ff'}
+  {id:'michi',n:'Michi',fondo:'#6d5bd0',col:{a:'#b9bfd6',s:'#8d93ad',b:'#eef0f8',p:'#ff9ab8'},
+    filas:{1:'.k......',2:'.kk.....',3:'.kpk....',4:'.kpakkkk',5:'.kaaasas',
+      12:'...kabbb',13:'..kaabbb'}},
+  {id:'saltin',n:'Saltín',fondo:'#a66bd6',col:{a:'#f4f1fb',s:'#d6d0e8',b:'#ffffff',p:'#ff9ab8',x:'#ff8a3d',y:'#46c25a'},
+    filas:{0:'..kk....',1:'.kapk...',2:'.kapk...',3:'.kapk...',4:'.kaakkkk',
+      13:'..kaabbb'}},
+  {id:'osito',n:'Osito',fondo:'#4f6fd9',col:{a:'#a8693c',s:'#7d4a27',b:'#e9c49a',p:'#ff9ab8',r:'#e23b3b'},
+    filas:{2:'.kk.....',3:'kssk....',4:'kaakkkkk',9:'kapaabbk',10:'.kaabbbb',11:'..krrrrr',12:'...krrrb'}},
+  {id:'panchi',n:'Panchi',fondo:'#2fae8a',col:{a:'#f7f7fa',s:'#d9dbe4',b:'#ffffff',z:'#25233a',p:'#ff9ab8',y:'#7bd35a'},
+    filas:{2:'.kk.....',3:'kzzk....',4:'kzzkkkkk',7:'kazhezaa',8:'kazeezaa',12:'...kzzzb',13:'..kzzzbb',14:'...kzzbb'}},
+  {id:'croac',n:'Croac',fondo:'#2c8f5a',col:{a:'#68d46a',s:'#41a64c',b:'#dff7c8',p:'#ff9ab8'},
+    filas:{2:'.kkk....',3:'kwhek...',4:'kweekkkk',5:'kaaaaaaa',7:'kaaaaaaa',8:'kaaaaaaa',9:'kapaaaaa',10:'.kaaakkk'}},
+  {id:'zorri',n:'Zorri',fondo:'#e08a2c',col:{a:'#ff8a3d',s:'#d9651f',b:'#fff4e6',z:'#2a1e2e',p:'#ff9ab8'},
+    filas:{1:'.k......',2:'kzk.....',3:'kask....',4:'kaaakkkk',9:'kbpaaaak',10:'.kbbbbbb',11:'..kkbbbb'}},
+  {id:'pingo',n:'Pingo',fondo:'#3c63c9',col:{a:'#2e3a6b',s:'#1f2850',b:'#ffffff',w:'#ffffff',y:'#ffb02e',r:'#e23b3b',p:'#ff9ab8'},
+    filas:{4:'..kkkkkk',6:'kaabbbbb',7:'kabhsbbb',8:'kabeebbb',9:'kapbbbby',10:'.kabbbbb',11:'..krrrrr',12:'...karrb'}},
+  {id:'pio',n:'Pío',fondo:'#e0a020',col:{a:'#ffd43b',s:'#e5b116',b:'#fff3b8',y:'#ff8a1f',p:'#ff9ab8'},
+    filas:{2:'.......k',3:'......kk',9:'kapaaayy',10:'.kaaaaay'}},
+  {id:'robi',n:'Robi',fondo:'#4b77c4',col:{a:'#b9c3d4',s:'#8b97ac',b:'#dbe2ec',z:'#16233b',c:'#41e1ff',r:'#ff4d5e'},
+    filas:{0:'.......r',1:'.......k',2:'.......k',3:'..kkkkkk',4:'.kaaaaaa',5:'kazzzzzz',6:'kazzzzzz',7:'kazzczzz',8:'kazzczzz',
+      9:'kazzzzzz',10:'kaaaaaaa',11:'.kkkaaaa',12:'...kabbr',13:'..kaabbb'}},
+  {id:'zeta',n:'Zeta',fondo:'#7b4fd0',col:{a:'#8fe068',s:'#5fb543',b:'#dff8cf',x:'#9b6bff',p:'#ff9ab8'},
+    filas:{2:'..k.....',3:'.kxk....',4:'.kxkkkkk',6:'kaaaakkk',7:'kaaakwww',8:'kaaakwwe',9:'kapakwwe',10:'.kaaaakk'}},
+  {id:'bu',n:'Bú',fondo:'#6c74c9',col:{a:'#f6f7ff',s:'#d3d8f2',b:'#f6f7ff',p:'#ff9ab8'},
+    filas:{3:'....kkkk',4:'..kkaaaa',11:'kaaaaaaa',12:'kaaaaaaa',13:'kaaaaaaa',14:'kaaaaaaa',15:'kk.kk.kk'}},
+  {id:'dino',n:'Dino',fondo:'#8a4fd0',col:{a:'#9b6bff',s:'#7547d6',b:'#ffe0f4',y:'#ffb02e',p:'#ff9ab8'},
+    filas:{1:'.......k',2:'......ky',3:'....k.ky',4:'..kkykkk'}},
+  {id:'chispa',n:'Chispa',fondo:'#d0478a',col:{a:'#ff7ab8',s:'#e0519a',b:'#ffe1ef',y:'#fff1c2',p:'#ff4d8a'},
+    filas:{1:'..k.....',2:'..kyk...',3:'..kyk...',4:'.kaakkkk'}},
+  {id:'mago',n:'Mago',fondo:'#4a3fb8',col:{a:'#ffd6b3',s:'#e8b98f',b:'#5b49d6',x:'#5b49d6',y:'#ffd43b',w:'#ffffff',p:'#ff9ab8'},
+    filas:{0:'.......k',1:'......kx',2:'.....kxx',3:'....kxxy',4:'kkkkkkkk',5:'.kaaaaaa',9:'kapwwwww',10:'.kwwwwww',11:'..kkwwww',12:'...kbbww'}},
+  {id:'pulpi',n:'Pulpi',fondo:'#3fa0c9',col:{a:'#b77cff',s:'#8f55e0',b:'#e7d4ff',p:'#ff9ab8'},
+    filas:{3:'....kkkk',4:'..kkaaaa',11:'.kaaaaaa',12:'kaakaaka',13:'kak.kak.',14:'.k..kak.',15:'.....k..'}},
+  {id:'nube',n:'Nube',fondo:'#3c8fd9',col:{a:'#f2f8ff',s:'#c9dff5',b:'#f2f8ff',p:'#ff9ab8'},
+    filas:{2:'....kkk.',3:'..kkaaak',4:'.kaaaaaa',11:'.kaaaaaa',12:'..kkkkkk',13:'........',14:'........',15:'........'}}
 ];
 const COLORES=['#3b82f6','#ef4444','#22c55e','#eab308','#ec4899','#8b5cf6','#14b8a6','#f97316','#06b6d4','#84cc16','#f43f5e','#a855f7'];
-let u=0;
-function mezcla(h,p){ // aclara (p>0) u oscurece (p<0) un color
-  const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=x=>Math.round(p>0?x+(255-x)*p:x*(1+p));
-  return '#'+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1);
+const COMUN={k:'#1b1530',e:'#1b1530',h:'#ffffff',w:'#ffffff',p:'#ff9ab8'};
+
+// Cuadrícula 16×16 de cada personaje (se calcula una vez)
+const malla={};
+function rejilla(p){
+  if(malla[p.id]) return malla[p.id];
+  const g=[];
+  for(let y=0;y<16;y++){
+    let f=(p.filas&&p.filas[y]!==undefined)?p.filas[y]:BASE[y];
+    if(f.length===8) f=f+f.split('').reverse().join('');
+    g.push(f.padEnd(16,'.').slice(0,16));
+  }
+  return malla[p.id]=g;
 }
+
 function svg(id,opt){
   opt=opt||{};
-  const p=P.find(x=>x.id===id)||P[0], k='pj'+(u++), c=p.c, osc=mezcla(c,-.28), cla=mezcla(c,.45);
-  const ojo='#1d2333';
-  let atras='',delante='',cuerpo='',ojos='',boca='',extra='';
-  const ojosStd=(dx,cy,r)=>`<g>${[60-dx,60+dx].map(x=>`<circle cx="${x}" cy="${cy}" r="${r}" fill="#fff"/><circle cx="${x+1}" cy="${cy+1}" r="${r*.68}" fill="${ojo}"/><circle cx="${x+3}" cy="${cy-2}" r="${r*.26}" fill="#fff"/>`).join('')}</g>`;
-  ojos=ojosStd(13,60,8.5);
-  boca=`<path d="M54 74 Q60 79 66 74" stroke="${ojo}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-  const mejillas=`<ellipse cx="38" cy="72" rx="6" ry="3.6" fill="#ff8fb1" opacity=".55"/><ellipse cx="82" cy="72" rx="6" ry="3.6" fill="#ff8fb1" opacity=".55"/>`;
-  const panza=`<ellipse cx="60" cy="88" rx="21" ry="15" fill="${p.b}"/>`;
-  let base=`<ellipse cx="60" cy="68" rx="38" ry="36" fill="url(#${k}g)"/>`;
-  const brazos=`<ellipse cx="22" cy="80" rx="8" ry="11" fill="${osc}" transform="rotate(25 22 80)"/><ellipse cx="98" cy="80" rx="8" ry="11" fill="${osc}" transform="rotate(-25 98 80)"/>`;
-  const pies=`<ellipse cx="45" cy="103" rx="11" ry="7" fill="${osc}"/><ellipse cx="75" cy="103" rx="11" ry="7" fill="${osc}"/>`;
-  switch(p.id){
-    case 'michi':
-      atras=`<path d="M30 48 L34 14 L56 36Z" fill="${c}"/><path d="M90 48 L86 14 L64 36Z" fill="${c}"/><path d="M35 40 L37 22 L49 34Z" fill="#ff9fc0"/><path d="M85 40 L83 22 L71 34Z" fill="#ff9fc0"/>`;
-      extra=`<g stroke="${ojo}" stroke-width="1.4" opacity=".6"><path d="M28 70 L16 68M28 74 L16 76M92 70 L104 68M92 74 L104 76"/></g><path d="M57 69 L63 69 L60 72Z" fill="#ff7aa8"/>`;break;
-    case 'saltin':
-      atras=`<ellipse cx="44" cy="20" rx="9" ry="24" fill="${c}"/><ellipse cx="76" cy="20" rx="9" ry="24" fill="${c}"/><ellipse cx="44" cy="22" rx="4.5" ry="17" fill="#ffb3cb"/><ellipse cx="76" cy="22" rx="4.5" ry="17" fill="#ffb3cb"/>`;break;
-    case 'osito':
-      atras=`<circle cx="30" cy="38" r="12" fill="${c}"/><circle cx="90" cy="38" r="12" fill="${c}"/><circle cx="30" cy="38" r="6" fill="${p.b}"/><circle cx="90" cy="38" r="6" fill="${p.b}"/>`;
-      extra=`<ellipse cx="60" cy="74" rx="12" ry="9" fill="${p.b}"/><ellipse cx="60" cy="70" rx="5" ry="3.5" fill="#3a2418"/>`;boca='';break;
-    case 'panchi':
-      atras=`<circle cx="30" cy="38" r="12" fill="#22252e"/><circle cx="90" cy="38" r="12" fill="#22252e"/>`;
-      extra=`<ellipse cx="46" cy="61" rx="12" ry="10" fill="#22252e" transform="rotate(-20 46 61)"/><ellipse cx="74" cy="61" rx="12" ry="10" fill="#22252e" transform="rotate(20 74 61)"/>`+ojosStd(13,60,6.5)+`<ellipse cx="60" cy="71" rx="4.5" ry="3" fill="#22252e"/>`;
-      ojos='';break;
-    case 'croac':
-      atras=`<circle cx="40" cy="36" r="14" fill="${c}"/><circle cx="80" cy="36" r="14" fill="${c}"/>`;
-      ojos=ojosStd(20,36,9);boca=`<path d="M42 70 Q60 84 78 70" stroke="${ojo}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;break;
-    case 'zorri':
-      atras=`<path d="M28 50 L28 12 L54 34Z" fill="${c}"/><path d="M92 50 L92 12 L66 34Z" fill="${c}"/><path d="M32 40 L32 22 L45 34Z" fill="#3a2418"/><path d="M88 40 L88 22 L75 34Z" fill="#3a2418"/>`;
-      extra=`<path d="M24 66 Q40 92 60 76 Q80 92 96 66 Q90 96 60 98 Q30 96 24 66Z" fill="${p.b}"/><ellipse cx="60" cy="72" rx="4" ry="3" fill="#2a1a12"/>`;break;
-    case 'pingo':
-      extra=`<path d="M30 70 Q30 40 60 42 Q90 40 90 70 Q90 102 60 102 Q30 102 30 70Z" fill="${p.b}"/>`+ojosStd(12,62,7.5)+`<path d="M53 72 L67 72 L60 80Z" fill="#ffa63b"/>`;
-      ojos='';boca='';break;
-    case 'pio':
-      atras=`<path d="M56 34 Q54 18 60 14 Q62 24 66 18 Q68 28 64 34Z" fill="${osc}"/>`;
-      boca=`<path d="M52 70 L68 70 L60 79Z" fill="#ff9a2e"/>`;break;
-    case 'robi':
-      atras=`<rect x="58" y="16" width="4" height="18" fill="#8d96a8"/><circle cx="60" cy="14" r="6" fill="#ff5d7a"/>`;
-      extra=`<rect x="30" y="50" width="60" height="24" rx="12" fill="#1a2030"/><circle cx="47" cy="62" r="6" fill="#4ff0ff"/><circle cx="73" cy="62" r="6" fill="#4ff0ff"/><rect x="50" y="86" width="20" height="5" rx="2.5" fill="#8d96a8"/>`;
-      ojos='';boca='';break;
-    case 'zeta':
-      atras=`<path d="M46 36 Q40 20 36 12" stroke="${osc}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M74 36 Q80 20 84 12" stroke="${osc}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="36" cy="11" r="6" fill="#ff7ad9"/><circle cx="84" cy="11" r="6" fill="#ff7ad9"/>`;
-      ojos=ojosStd(14,60,10);break;
-    case 'bu':
-      base=`<path d="M22 70 Q22 32 60 32 Q98 32 98 70 L98 100 Q90 92 84 100 Q78 108 72 100 Q66 92 60 100 Q54 108 48 100 Q42 92 36 100 Q30 108 22 100Z" fill="url(#${k}g)"/>`;
-      boca=`<ellipse cx="60" cy="76" rx="5" ry="6" fill="${ojo}"/>`;break;
-    case 'dino':
-      atras=`<path d="M44 34 L50 20 L56 32 L62 18 L68 32 L74 20 L78 36Z" fill="#ffcf4a"/>`;
-      boca=`<path d="M48 74 Q60 82 72 74" stroke="${ojo}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M52 75 L54 79 L56 76" fill="#fff"/>`;break;
-    case 'chispa':
-      atras=`<path d="M34 42 Q26 22 38 16 Q36 30 46 36Z" fill="#fff4cc"/><path d="M86 42 Q94 22 82 16 Q84 30 74 36Z" fill="#fff4cc"/>`;
-      boca=`<path d="M52 73 Q60 80 68 73" stroke="${ojo}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M55 74 L57 78 L59 75" fill="#fff"/>`;break;
-    case 'mago':
-      delante=`<path d="M28 44 Q60 50 92 44 Q78 40 72 34 L62 4 L48 34 Q40 40 28 44Z" fill="#3b2f8f"/><circle cx="62" cy="5" r="4" fill="#ffd43b"/><path d="M55 26 l2 4 4 1 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 -1z" fill="#ffd43b"/>`;break;
-    case 'pulpi':
-      base=`<path d="M24 66 Q24 28 60 28 Q96 28 96 66 Q96 80 90 86 Q96 98 88 102 Q82 94 76 98 Q72 106 64 102 Q60 96 56 102 Q48 106 44 98 Q38 94 32 102 Q24 98 30 86 Q24 80 24 66Z" fill="url(#${k}g)"/>`;break;
-    case 'nube':
-      base=`<path d="M26 84 Q12 84 14 68 Q16 54 30 54 Q30 34 50 34 Q62 22 76 34 Q98 32 96 54 Q110 58 106 74 Q104 88 90 86 Q88 104 60 102 Q30 104 26 84Z" fill="url(#${k}g)"/>`;break;
+  const p=P.find(x=>x.id===id)||P[0];
+  const col=Object.assign({},COMUN,p.col), g=rejilla(p);
+  let r='';
+  for(let y=0;y<16;y++){
+    let x=0;
+    while(x<16){
+      const c=g[y][x];
+      if(c==='.'||!col[c]){x++;continue}
+      let n=1; while(x+n<16&&g[y][x+n]===c) n++;
+      r+=`<rect x="${x}" y="${y}" width="${n}" height="1" fill="${col[c]}"/>`;
+      x+=n;
+    }
   }
-  const sinPies=p.id==='bu'||p.id==='pulpi'||p.id==='nube';
   const tam=opt.size?` width="${opt.size}" height="${opt.size}"`:'';
-  return `<svg viewBox="0 0 120 120"${tam} xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="${k}g" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="${cla}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${osc}"/></radialGradient></defs>`+
-    `<ellipse cx="60" cy="112" rx="32" ry="5" fill="#000" opacity=".25"/>`+atras+(sinPies?'':pies+brazos)+base+(['bu','nube','pulpi','robi','pingo'].includes(p.id)?'':panza)+extra+ojos+boca+(p.id==='robi'?'':mejillas)+delante+`</svg>`;
+  return `<svg viewBox="-1 -1 18 18"${tam} xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true">`+
+    `<rect x="3" y="16.2" width="10" height="0.8" fill="#000" opacity=".22"/>`+r+`</svg>`;
 }
 window.PERSONAJES={lista:P,colores:COLORES,svg};
 })();

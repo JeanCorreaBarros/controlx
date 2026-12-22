@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ControlX">
 <meta name="theme-color" content="#0f1216">
-<title>Control</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icono.png">
+<link rel="apple-touch-icon" href="/icono.png">
+<title>ControlX</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0f1216;color:#e8eaed;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;overscroll-behavior:none}
@@ -101,6 +106,22 @@ body.edit .solo-juego{display:none}
 </div></div>
 
 <!-- Abrir juego -->
+<!-- Ayuda pantalla completa -->
+<div class="modal" id="mFull"><div class="caja">
+  <h3>⛶ Pantalla completa</h3>
+  <p class="nota" style="font-size:14px">Tu navegador no deja poner esta página en pantalla completa. Agrega el mando a la pantalla de inicio: al abrirlo desde ese ícono se ve sin las barras del navegador.</p>
+  <div id="fIos">
+    <label>En iPhone / iPad (Safari)</label>
+    <p class="nota" style="font-size:14px">1. Toca <b>Compartir</b> (el cuadrado con la flecha hacia arriba).<br>2. Elige <b>Agregar a pantalla de inicio</b>.<br>3. Abre <b>ControlX</b> desde ese ícono.</p>
+  </div>
+  <div id="fAndroid">
+    <label>En Android (Chrome)</label>
+    <p class="nota" style="font-size:14px">1. Toca el menú <b>⋮</b> arriba a la derecha.<br>2. Elige <b>Agregar a pantalla principal</b>.<br>3. Abre <b>ControlX</b> desde ese ícono.</p>
+  </div>
+  <p class="nota">Si el PC cambia de dirección (código nuevo), vuelve a crear el ícono.</p>
+  <div class="fila"><button class="pri" id="fCerrar">Entendido</button></div>
+</div></div>
+
 <div class="modal" id="mJuego"><div class="caja">
   <h3>🎮 Abrir un juego en el PC</h3>
   <label>Pega el link del juego</label>
@@ -285,10 +306,27 @@ addEventListener('contextmenu',e=>e.preventDefault());
 
 // ---------- Barra ----------
 const abrir=id=>{soltar();$(id).classList.add('ver')}, cerrar=id=>$(id).classList.remove('ver');
-$('bFull').onclick=async()=>{
-  try{ if(!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:'hide'}); else await document.exitFullscreen(); }catch(e){}
-  try{ await screen.orientation.lock('landscape'); }catch(e){}
+// ---------- Pantalla completa ----------
+const D=document, enPantallaCompleta=()=>!!(D.fullscreenElement||D.webkitFullscreenElement);
+const instalada=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone;
+if(instalada) $('bFull').style.display='none'; // abierta desde la pantalla de inicio: ya ocupa todo
+function iconoFull(){ $('bFull').textContent=enPantallaCompleta()?'✕ Salir':'⛶'; }
+D.addEventListener('fullscreenchange',iconoFull); D.addEventListener('webkitfullscreenchange',iconoFull);
+$('bFull').onclick=()=>{
+  soltar();
+  const el=D.documentElement;
+  if(enPantallaCompleta()){ (D.exitFullscreen||D.webkitExitFullscreen).call(D); return; }
+  const pedir=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!pedir){ abrir('mFull'); return; } // iPhone: Safari no lo permite en páginas
+  try{
+    const p=pedir.call(el,{navigationUI:'hide'});
+    if(p&&p.then) p.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>abrir('mFull'));
+  }catch(e){ abrir('mFull'); return; }
+  setTimeout(()=>{ if(!enPantallaCompleta()) abrir('mFull'); },700);
 };
+$('fCerrar').onclick=()=>cerrar('mFull');
+const esIos=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+$(esIos?'fAndroid':'fIos').style.display='none';
 $('bAjustes').onclick=()=>{pintarEstilos();abrir('mAjustes')};
 $('aCerrar').onclick=()=>cerrar('mAjustes');
 $('aEditar').onclick=()=>{cerrar('mAjustes');editando=true;document.body.classList.add('edit')};

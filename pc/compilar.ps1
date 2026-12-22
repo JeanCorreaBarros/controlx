@@ -5,39 +5,16 @@ $pc = $PSScriptRoot
 $sal = Join-Path $raiz 'dist'
 New-Item -ItemType Directory -Force $sal | Out-Null
 
-# 1) Icono (mando blanco sobre fondo azul)
-Add-Type -AssemblyName System.Drawing
-$ico = Join-Path $sal 'controlx.ico'
-$bmp = New-Object System.Drawing.Bitmap 64, 64
-$g = [System.Drawing.Graphics]::FromImage($bmp)
-$g.SmoothingMode = 'AntiAlias'
-$g.Clear([System.Drawing.Color]::Transparent)
-$fondo = New-Object System.Drawing.Drawing2D.GraphicsPath
-$r = 14
-$fondo.AddArc(0, 0, $r*2, $r*2, 180, 90); $fondo.AddArc(64-$r*2, 0, $r*2, $r*2, 270, 90)
-$fondo.AddArc(64-$r*2, 64-$r*2, $r*2, $r*2, 0, 90); $fondo.AddArc(0, 64-$r*2, $r*2, $r*2, 90, 90); $fondo.CloseFigure()
-$g.FillPath((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(59,130,246))), $fondo)
-$blanco = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
-$azul = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(59,130,246))
-$g.FillEllipse($blanco, 8, 20, 22, 26); $g.FillEllipse($blanco, 34, 20, 22, 26); $g.FillRectangle($blanco, 18, 20, 28, 18)
-$g.FillRectangle($azul, 15, 30, 10, 3); $g.FillRectangle($azul, 18.5, 26.5, 3, 10)
-$g.FillEllipse($azul, 42, 26, 5, 5); $g.FillEllipse($azul, 46, 31, 5, 5)
-$g.Dispose()
-$png = New-Object System.IO.MemoryStream
-$bmp.Save($png, [System.Drawing.Imaging.ImageFormat]::Png)
-$pb = $png.ToArray()
-$fs = [System.IO.File]::Create($ico); $w = New-Object System.IO.BinaryWriter $fs
-$w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]1)
-$w.Write([byte]64); $w.Write([byte]64); $w.Write([byte]0); $w.Write([byte]0)
-$w.Write([uint16]1); $w.Write([uint16]32); $w.Write([uint32]$pb.Length); $w.Write([uint32]22)
-$w.Write($pb); $w.Close()
+# 1) Icono: el logo de ControlX (pc\controlx.ico)
+Copy-Item (Join-Path $pc 'controlx.ico') (Join-Path $sal 'controlx.ico')
 Copy-Item (Join-Path $pc 'control.html') (Join-Path $sal 'control.html')
+Copy-Item (Join-Path $pc 'icono.png') (Join-Path $sal 'icono.png')
 
 # 2) Programa
 $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 Push-Location $sal
 & $csc /nologo /target:winexe /optimize+ /codepage:65001 /out:ControlX.exe /win32icon:controlx.ico `
-  /resource:control.html,control.html /r:System.Windows.Forms.dll /r:System.Drawing.dll (Join-Path $pc 'ControlPC.cs')
+  /resource:control.html,control.html /resource:icono.png,icono.png /r:System.Windows.Forms.dll /r:System.Drawing.dll (Join-Path $pc 'ControlPC.cs')
 if ($LASTEXITCODE -ne 0) { Pop-Location; throw 'Error al compilar' }
 Pop-Location
 Write-Host 'OK  dist\ControlX.exe'
@@ -90,5 +67,5 @@ Start-Process -FilePath "$env:WINDIR\System32\iexpress.exe" -ArgumentList '/N', 
 if (-not (Test-Path $destino)) { throw 'No se creo el instalador' }
 Copy-Item $destino (Join-Path $sal 'ControlX-Instalador.exe') -Force
 Copy-Item $destino (Join-Path $raiz 'web\ControlX-Instalador.exe') -Force
-Remove-Item $tmp -Recurse -Force; Remove-Item (Join-Path $sal 'control.html')
+Remove-Item $tmp -Recurse -Force; Remove-Item (Join-Path $sal 'control.html'), (Join-Path $sal 'icono.png')
 Write-Host 'OK  dist\ControlX-Instalador.exe  (copiado a web\)'

@@ -120,10 +120,18 @@ class Servidor {
   readonly HashSet<int> jugadores = new HashSet<int>();
   TcpListener escucha;
 
+  readonly byte[] icono;
+  const string MANIFIESTO = "{\"name\":\"ControlX\",\"short_name\":\"ControlX\",\"start_url\":\"/\",\"display\":\"fullscreen\",\"orientation\":\"landscape\",\"background_color\":\"#0f1216\",\"theme_color\":\"#0f1216\",\"icons\":[{\"src\":\"/icono.png\",\"sizes\":\"192x192\",\"type\":\"image/png\"}]}";
+
+  static byte[] Recurso(string nombre) {
+    using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(nombre))
+    using (var ms = new MemoryStream()) { s.CopyTo(ms); return ms.ToArray(); }
+  }
+
   public Servidor(Ventana v) {
     this.v = v;
-    using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("control.html"))
-    using (var ms = new MemoryStream()) { s.CopyTo(ms); html = ms.ToArray(); }
+    html = Recurso("control.html");
+    icono = Recurso("icono.png");
   }
 
   public void Iniciar() {
@@ -169,6 +177,8 @@ class Servidor {
 
       byte[] cuerpo; string tipo = "text/html; charset=utf-8", estado = "200 OK";
       if (ruta == "/" || ruta.StartsWith("/?")) cuerpo = html;
+      else if (ruta == "/icono.png") { cuerpo = icono; tipo = "image/png"; }
+      else if (ruta == "/manifest.json") { cuerpo = Encoding.UTF8.GetBytes(MANIFIESTO); tipo = "application/manifest+json"; }
       else { estado = "404 Not Found"; cuerpo = Encoding.UTF8.GetBytes("No encontrado"); tipo = "text/plain"; }
       byte[] r = Encoding.ASCII.GetBytes("HTTP/1.1 " + estado + "\r\nContent-Type: " + tipo + "\r\nContent-Length: " + cuerpo.Length + "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n");
       s.Write(r, 0, r.Length); s.Write(cuerpo, 0, cuerpo.Length); s.Flush();

@@ -276,31 +276,71 @@ section{padding:70px 0}
 .car p{margin:0;color:var(--sub);font-size:15px}
 @media(max-width:900px){.carac{grid-template-columns:1fr 1fr}}@media(max-width:600px){.carac{grid-template-columns:1fr}}
 
-/* ---------- Catálogo ---------- */
-.filtros{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none;justify-content:center;flex-wrap:wrap}
-.filtros button{flex:none;display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--sub);font:600 14px inherit;font-family:inherit;cursor:pointer;transition:.2s}
-.filtros button:hover{color:var(--txt)}
-.filtros button.on{background:var(--grad);color:#fff;border-color:transparent}
-.cat-info{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:14px;margin:6px 0 16px;gap:10px;flex-wrap:wrap}
-.juegos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
-.juego{display:block;text-decoration:none;border-radius:18px;overflow:hidden;background:var(--glass);border:1px solid var(--line);transition:transform .3s,border-color .3s,box-shadow .3s;animation:aparecer .5s both}
-@keyframes aparecer{from{opacity:0;transform:translateY(16px)}}
-.juego:hover{transform:translateY(-5px);border-color:#22d3ee77;box-shadow:0 20px 40px -18px #3b5bffaa}
-.juego .img{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,#1a1f45,#2a1250);overflow:hidden}
-.juego .img img,.juego .img video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.juego:hover .img img{transform:scale(1.06)}
-.juego .jugar{position:absolute;right:10px;bottom:10px;width:42px;height:42px;border-radius:50%;background:var(--grad);display:grid;place-items:center;transform:scale(0);transition:.3s;box-shadow:0 6px 20px #0008;color:#fff}
-.juego:hover .jugar{transform:scale(1)}
-.juego .multi{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;background:rgba(5,6,15,.75);backdrop-filter:blur(6px);padding:4px 9px;border-radius:999px;color:var(--cian)}
-.juego .info{padding:12px 14px 14px}
-.juego h4{margin:0;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.juego .por{color:var(--sub);font-size:12.5px;margin:2px 0 8px}
-.juego .tags{display:flex;gap:5px;flex-wrap:wrap}
-.juego .tags span{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--glass2);color:var(--sub)}
-.esqueleto{border-radius:18px;height:250px;background:linear-gradient(90deg,var(--glass) 0,var(--glass2) 50%,var(--glass) 100%);background-size:200% 100%;animation:shimmer 1.3s infinite}
+/* ---------- Catálogo estilo consola ---------- */
+.consola{position:relative;border-radius:28px;overflow:hidden;border:1px solid var(--line);isolation:isolate;background:#070814;min-height:680px}
+.consola .bg{position:absolute;inset:0;z-index:-2}
+.consola .bg img,.consola .bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s;transform:scale(1.04)}
+.consola .bg .ver{opacity:1}
+.consola:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,6,15,.94) 0%,rgba(5,6,15,.7) 45%,rgba(5,6,15,.25) 100%),linear-gradient(0deg,rgba(5,6,15,.95) 0%,transparent 45%,rgba(5,6,15,.6) 100%)}
+.c-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 32px 0;flex-wrap:wrap}
+.filtros{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.filtros::-webkit-scrollbar{display:none}
+.filtros button{flex:none;display:flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(10,12,25,.55);backdrop-filter:blur(8px);color:#cfd3ea;font:600 13.5px inherit;font-family:inherit;cursor:pointer;transition:background .2s,color .2s}
+.filtros button:hover{color:#fff;background:rgba(255,255,255,.12)}
+.filtros button.on{background:#fff;color:#0a0c1c;border-color:#fff}
+.c-cuenta{color:#b8bdd8;font-size:13px;white-space:nowrap}
+.c-fila{position:relative}
+.fila{display:flex;gap:18px;overflow-x:auto;scroll-behavior:smooth;padding:34px 32px 30px;scrollbar-width:none}
+.fila::-webkit-scrollbar{display:none}
+.tile{flex:none;width:170px;aspect-ratio:1;border-radius:18px;overflow:hidden;position:relative;cursor:pointer;background:linear-gradient(135deg,#1a1f45,#2a1250);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;border:0;padding:0}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile .tm{position:absolute;left:8px;top:8px;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:rgba(5,6,15,.75);color:var(--cian)}
+.tile:hover{transform:translateY(-4px)}
+.tile.sel{transform:scale(1.16);box-shadow:0 0 0 3px #fff,0 0 32px 4px rgba(255,255,255,.35),0 24px 40px -10px #000;margin:0 16px;z-index:2}
+.tile.esq{background:linear-gradient(90deg,var(--glass) 0,var(--glass2) 50%,var(--glass) 100%);background-size:200% 100%;animation:shimmer 1.3s infinite;cursor:default}
 @keyframes shimmer{to{background-position:-200% 0}}
-.mas{display:flex;justify-content:center;margin-top:28px}
+.c-flecha{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(5,6,15,.7);backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer}
+.c-flecha:hover{background:rgba(255,255,255,.15)}
+.c-flecha.izq{left:10px}.c-flecha.der{right:10px}
+.detalle{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px;padding:6px 32px 34px;align-items:end}
+.detalle h3{font-size:clamp(32px,4.4vw,54px);line-height:1;margin:0 0 6px;letter-spacing:-.03em;text-shadow:0 4px 30px #000}
+.d-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#c3c8e2;font-size:13.5px;margin-bottom:14px}
+.d-meta a{color:#fff;text-decoration:none;font-weight:700}
+.d-meta a:hover{text-decoration:underline}
+.d-meta .pt{width:4px;height:4px;border-radius:50%;background:#ffffff66}
+.detalle h5{margin:0 0 4px;font-size:17px}
+.d-desc{color:#dfe2f3;margin:0 0 14px;max-width:560px;min-height:48px;font-size:15.5px}
+.d-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.d-tags span{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:#dfe2f3}
+.d-acc{display:flex;gap:10px;flex-wrap:wrap}
+.d-acc .btn[disabled]{opacity:.5;pointer-events:none}
+.d-media h5{color:#c3c8e2;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.d-media .tira{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.d-media button{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.15);padding:0;cursor:pointer;background:#111;transition:transform .2s,border-color .2s}
+.d-media button:hover{transform:translateY(-3px);border-color:#fff}
+.d-media button img{width:100%;height:100%;object-fit:cover}
+.d-media .pl{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);color:#fff;font-size:22px}
+.d-media .mas-n{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,6,15,.7);font-weight:800;font-size:18px;color:#fff}
+.c-ayuda{display:flex;align-items:center;gap:8px;color:#b8bdd8;font-size:13px;padding:0 32px 22px}
+.c-ayuda kbd{font:600 11px inherit;font-family:inherit;padding:2px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08)}
 .credito-cat{text-align:center;color:var(--sub);font-size:13px;margin-top:16px}
+/* Visor de imágenes y tráiler */
+.visor{position:fixed;inset:0;z-index:100;background:rgba(3,4,10,.94);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:60px 70px}
+.visor.ver{display:flex}
+.visor .cont{max-width:1200px;width:100%;aspect-ratio:16/9;display:grid;place-items:center}
+.visor img,.visor video{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 30px 80px #000}
+.visor .cerrar,.visor .ant,.visor .sig{position:absolute;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:20px}
+.visor .cerrar{top:18px;right:18px}.visor .ant{left:14px;top:50%}.visor .sig{right:14px;top:50%}
+.visor .n{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#b8bdd8;font-size:13px}
+@media(max-width:820px){
+  .consola{min-height:0}
+  .c-top{padding:16px 16px 0}.fila{padding:26px 16px 22px;gap:12px}
+  .tile{width:118px;border-radius:14px}.tile.sel{margin:0 10px}
+  .c-flecha{display:none}
+  .detalle{grid-template-columns:1fr;padding:0 16px 22px;gap:20px}
+  .c-ayuda{display:none}
+  .visor{padding:60px 10px}
+}
 
 /* ---------- Preguntas ---------- */
 .faq{max-width:820px;margin:0 auto}
@@ -321,6 +361,41 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:40px 0 50px}
 .firma small{display:block;color:var(--sub);font-size:12px}
 .firma b{font-size:16px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+
+/* ================= Tema panel de consola ================= */
+.btn{border-radius:999px;transition:transform .15s,background .15s,box-shadow .15s}
+.btn:hover{transform:none}
+.btn-pri{background:#fff;color:#0a0c1c;box-shadow:0 8px 24px -10px rgba(255,255,255,.5);animation:none}
+.btn-pri:hover{background:#e9ecf7;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.btn-pri .i{color:#0a0c1c}
+.btn-sec{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.28)}
+.btn-sec:hover{background:rgba(255,255,255,.16);border-color:#fff}
+.btn:focus-visible,.tile:focus-visible,.filtros button:focus-visible,.tabs button:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 24px rgba(255,255,255,.35)}
+.hero h1 span{background:none;-webkit-background-clip:initial;background-clip:initial;color:#9fb4ff;animation:none}
+.hero .txt small{color:#cfd6ff}
+header{background:rgba(5,6,15,.7)}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;height:74px}
+.links{justify-self:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px}
+.links a{padding:8px 18px;border-radius:999px;color:#c3c8e2;font-weight:600}
+.links a.activo{background:#fff;color:#0a0c1c;border:0;box-shadow:none}
+.estado{justify-self:end;display:flex;align-items:center;gap:16px}
+.reloj{display:flex;align-items:center;gap:8px;color:#dfe2f3;font-size:15px}
+.reloj b{font-weight:600;letter-spacing:.02em}
+.marca em{background:none;-webkit-background-clip:initial;background-clip:initial;color:#22d3ee}
+.tabs button.on{background:#fff;color:#0a0c1c;border-color:#fff}
+.tabs button .barra{background:#22d3ee}
+.tabs button.on .barra{background:#0a0c1c55}
+.tit{text-align:left;margin:0 0 28px;max-width:none}
+.tit h2{font-weight:700}
+.tit small{color:#9fb4ff}
+.estilos button.sel{border-color:#fff;box-shadow:0 0 0 3px #fff,0 0 30px rgba(255,255,255,.25)}
+.stat:hover,.car:hover{transform:none;box-shadow:0 0 0 3px #fff;border-color:transparent}
+.car:before{display:none}
+.vidrio,.stat,.car,details{border-radius:22px}
+.conectar .lado{background:rgba(255,255,255,.03)}
+.codigo input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.fondo b{opacity:.3}
+@media(max-width:980px){.nav{grid-template-columns:1fr auto}.links{display:none}.reloj{display:none}}
 </style>
 </head>
 <body>
@@ -357,17 +432,21 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:40px 0 50px}
   <div class="wrap nav">
     <a class="marca" href="#"><img src="img/icono-192.png" alt=""><span>Control<em>X</em></span></a>
     <nav class="links">
-      <a href="#como" class="activo">Cómo funciona</a>
+      <a href="#inicio">Inicio</a>
       <a href="#juegos">Juegos</a>
+      <a href="#como">Cómo funciona</a>
       <a href="#ayuda">Ayuda</a>
-      <a href="#conectar" class="btn btn-pri cta"><svg class="i"><use href="#i-hash"/></svg>Conectar</a>
     </nav>
+    <div class="estado">
+      <span class="reloj"><svg class="i"><use href="#i-wifi"/></svg><b id="hora">--:--</b></span>
+      <a href="#conectar" class="btn btn-pri cta"><svg class="i"><use href="#i-phone"/></svg>Conectar</a>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
   <!-- PORTADA -->
-  <section class="hero" style="padding-top:20px">
+  <section class="hero" id="inicio" style="padding-top:20px">
     <div class="txt">
       <small><svg class="i"><use href="#i-wifi"/></svg>Tu móvil, tu control</small>
       <h1>Juega sin teclado.<br><span>Tu móvil es el mando.</span></h1>
@@ -417,7 +496,53 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:40px 0 50px}
     </div>
   </section>
 
-  <!-- CÓMO FUNCIONA -->
+  <!-- CATÁLOGO -->
+  <section id="juegos">
+    <div class="tit aparece">
+      <small>Catálogo</small>
+      <h2>Miles de juegos para tu mando</h2>
+      <p>Elige un juego, ábrelo en el PC y juega con tu teléfono. Funciona con los juegos que se juegan con teclado.</p>
+    </div>
+    <div class="consola aparece" id="consola">
+      <div class="bg" id="cBg"></div>
+      <div class="c-top">
+        <div class="filtros" id="filtros"></div>
+        <span class="c-cuenta" id="cuenta">Cargando…</span>
+      </div>
+      <div class="c-fila">
+        <button class="c-flecha izq" id="cIzq" aria-label="Anterior"><svg class="i"><use href="#i-left"/></svg></button>
+        <div class="fila" id="fila"></div>
+        <button class="c-flecha der" id="cDer" aria-label="Siguiente"><svg class="i"><use href="#i-right"/></svg></button>
+      </div>
+      <div class="detalle">
+        <div>
+          <h3 id="dTit">&nbsp;</h3>
+          <div class="d-meta" id="dMeta"></div>
+          <h5>Sobre el juego</h5>
+          <p class="d-desc" id="dDesc"></p>
+          <div class="d-tags" id="dTags"></div>
+          <div class="d-acc">
+            <a class="btn btn-pri" id="dJugar" target="_blank" rel="noopener" disabled><svg class="i"><use href="#i-play"/></svg>Jugar ahora</a>
+            <button class="btn btn-sec" id="dTrailer" style="display:none"><svg class="i"><use href="#i-tv"/></svg>Ver tráiler</button>
+            <button class="btn btn-sec" id="dCopiar"><svg class="i"><use href="#i-ext"/></svg>Copiar link</button>
+          </div>
+        </div>
+        <div class="d-media" id="dMedia"></div>
+      </div>
+      <div class="c-ayuda"><kbd>←</kbd><kbd>→</kbd> elegir <kbd>Enter</kbd> jugar · también con las flechas de tu mando ControlX</div>
+    </div>
+    <p class="credito-cat">Juegos de la comunidad, listados por <a href="https://vibegamer.io/es" target="_blank" rel="noopener">VibeGamer</a>. Cada juego pertenece a su creador.</p>
+  </section>
+
+  <div class="visor" id="visor">
+    <button class="cerrar" id="vCerrar" aria-label="Cerrar">✕</button>
+    <button class="ant" id="vAnt" aria-label="Anterior"><svg class="i"><use href="#i-left"/></svg></button>
+    <div class="cont" id="vCont"></div>
+    <button class="sig" id="vSig" aria-label="Siguiente"><svg class="i"><use href="#i-right"/></svg></button>
+    <div class="n" id="vN"></div>
+  </div>
+
+<!-- CÓMO FUNCIONA -->
   <section id="como">
     <div class="tit aparece">
       <small>Cómo funciona</small>
@@ -507,20 +632,6 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:40px 0 50px}
       <div class="car aparece"><div class="ico"><svg class="i"><use href="#i-play"/></svg></div><h4>Abre juegos desde el móvil</h4><p>Pega un link en el mando y el juego se abre en el PC. Opcional.</p></div>
       <div class="car aparece"><div class="ico"><svg class="i"><use href="#i-feather"/></svg></div><h4>Ligero</h4><p>Un programa pequeño, sin cuentas ni publicidad. Funciona en tu red.</p></div>
     </div>
-  </section>
-
-  <!-- CATÁLOGO -->
-  <section id="juegos">
-    <div class="tit aparece">
-      <small>Catálogo</small>
-      <h2>Miles de juegos para tu mando</h2>
-      <p>Juegos de navegador de la comunidad VibeGamer. Ábrelos en el PC y juega con tu teléfono. Funciona con los que se juegan con teclado.</p>
-    </div>
-    <div class="filtros aparece" id="filtros"></div>
-    <div class="cat-info"><span id="cuenta">Cargando juegos…</span><span>Pasa el mouse sobre un juego para ver un avance</span></div>
-    <div class="juegos" id="lista"></div>
-    <div class="mas"><button class="btn btn-sec" id="mas" style="display:none"><svg class="i"><use href="#i-plus"/></svg>Ver más juegos</button></div>
-    <p class="credito-cat">Catálogo de <a href="https://vibegamer.io/es" target="_blank" rel="noopener">VibeGamer</a>. Cada juego pertenece a su creador.</p>
   </section>
 
   <!-- AYUDA -->
@@ -621,6 +732,7 @@ setInterval(()=>{
   const b=bs[Math.floor(Math.random()*bs.length)]; b.style.setProperty('--pc',b.dataset.c); b.classList.add('pulsa'); setTimeout(()=>b.classList.remove('pulsa'),260);
 },520);
 
+const hora=()=>{document.getElementById('hora').textContent=new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})};hora();setInterval(hora,15000);
 /* ---------- Demostración por pasos ---------- */
 const pasos=$$('#demo .paso'), tabs=$$('#tabs button'), DUR=[8000,6500,7500,7000];
 let paso=0, tPaso;
@@ -638,8 +750,8 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 $$('.aparece').forEach(e=>io.observe(e));
 addEventListener('scroll',()=>$('#cab').classList.toggle('scroll',scrollY>10),{passive:true});
 // Menú: resaltar la sección visible
-const secs=['como','juegos','ayuda'].map(id=>document.getElementById(id));
-const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('.links a[href^="#"]').forEach(a=>a.classList.toggle('activo',a.getAttribute('href')==='#'+e.target.id&&!a.classList.contains('cta')))}),{rootMargin:'-45% 0px -50% 0px'});
+const secs=['inicio','juegos','como','ayuda'].map(id=>document.getElementById(id));
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('.links a[href^="#"]').forEach(a=>a.classList.toggle('activo',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
 secs.forEach(s=>io2.observe(s));
 
 /* ---------- Código ---------- */
@@ -672,51 +784,130 @@ if(/Android|iPhone|iPad/i.test(navigator.userAgent)){
   $('#descargar2').insertAdjacentHTML('afterend','<div class="peq">El instalador es para Windows: ábrelo desde el navegador del PC.</div>');
 }
 
-/* ---------- Catálogo ---------- */
+/* ---------- Catálogo estilo consola ---------- */
 const FILTROS=[['Todos',''],['Multijugador','Multiplayer'],['Carreras','Racing'],['Conducción','Driving'],['Arcade','Arcade'],['Deportes','Sports'],['Acción','Action'],['Cooperativo','Co-op'],['Party','Party'],['Plataformas','Platformer'],['Puzzle','Puzzle'],['Disparos','Shooter'],['Retro','Retro']];
-const TRAD={Multiplayer:'Multijugador',Racing:'Carreras',Driving:'Conducción',Sports:'Deportes',Action:'Acción','Co-op':'Cooperativo',Platformer:'Plataformas',Shooter:'Disparos',Simulation:'Simulación',Adventure:'Aventura',Strategy:'Estrategia',Physics:'Física',Cosy:'Relax',Horror:'Terror','Mobile-friendly':'Móvil',Educational:'Educativo','Open world':'Mundo abierto',Story:'Historia',Flight:'Vuelo',Combat:'Combate','Board game':'De mesa','Card game':'Cartas',Space:'Espacio',Runner:'Runner',Sandbox:'Sandbox',Football:'Fútbol',Exploration:'Exploración',Typing:'Escritura'};
-let filtro='', offset=0, total=0, cargando=false;
-const lista=$('#lista'), btnMas=$('#mas');
+const TRAD={Multiplayer:'Multijugador',Racing:'Carreras',Driving:'Conducción',Sports:'Deportes',Action:'Acción','Co-op':'Cooperativo',Platformer:'Plataformas',Shooter:'Disparos',Simulation:'Simulación',Adventure:'Aventura',Strategy:'Estrategia',Physics:'Física',Cosy:'Relax',Horror:'Terror','Mobile-friendly':'Móvil',Educational:'Educativo','Open world':'Mundo abierto',Story:'Historia',Flight:'Vuelo',Combat:'Combate','Board game':'De mesa','Card game':'Cartas',Space:'Espacio',Sandbox:'Sandbox',Football:'Fútbol',Exploration:'Exploración',Typing:'Escritura',Party:'Party',Puzzle:'Puzzle',Arcade:'Arcade',Retro:'Retro'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const movil=!matchMedia('(hover:hover)').matches;
+let filtro='', offset=0, total=0, cargando=false, juegos=[], sel=-1, tSel;
+const fila=$('#fila'), bg=$('#cBg'), cache=new Map();
+
 FILTROS.forEach(([n,t],i)=>{
-  const b=document.createElement('button'); b.textContent=n; if(i===0)b.className='on';
-  if(t==='Multiplayer') b.innerHTML='<svg class="i"><use href="#i-users"/></svg>'+n;
-  b.onclick=()=>{$$('#filtros button').forEach(x=>x.classList.remove('on'));b.classList.add('on');filtro=t;offset=0;lista.innerHTML='';cargar()};
+  const b=document.createElement('button'); b.innerHTML=(t==='Multiplayer'?'<svg class="i"><use href="#i-users"/></svg>':'')+n; if(i===0)b.className='on';
+  b.onclick=()=>{$$('#filtros button').forEach(x=>x.classList.remove('on'));b.classList.add('on');filtro=t;offset=0;juegos=[];sel=-1;fila.innerHTML='';cargarLista(true)};
   $('#filtros').appendChild(b);
 });
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function cargar(){
-  if(cargando)return; cargando=true; btnMas.style.display='none';
-  const esq=[]; for(let i=0;i<8;i++){const d=document.createElement('div');d.className='esqueleto';lista.appendChild(d);esq.push(d)}
+
+async function cargarLista(elegir){
+  if(cargando||(offset>0&&offset>=total))return; cargando=true;
+  const esq=[]; for(let i=0;i<6;i++){const d=document.createElement('div');d.className='tile esq';fila.appendChild(d);esq.push(d)}
   try{
-    const r=await fetch(`/api/juegos?tag=${encodeURIComponent(filtro)}&offset=${offset}`);
-    if(!r.ok) throw 0;
-    const d=await r.json(); total=d.total;
-    esq.forEach(e=>e.remove());
-    d.games.forEach((g,i)=>{
-      const a=document.createElement('a');
-      a.className='juego'; a.href='https://vibegamer.io/es/game/'+encodeURIComponent(g.slug); a.target='_blank'; a.rel='noopener';
-      a.style.animationDelay=(i*40)+'ms';
+    const r=await fetch(`/api/juegos?tag=${encodeURIComponent(filtro)}&offset=${offset}`); if(!r.ok)throw 0;
+    const d=await r.json(); total=d.total; esq.forEach(e=>e.remove());
+    d.games.forEach(g=>{
+      const i=juegos.length; juegos.push(g);
+      const b=document.createElement('button'); b.className='tile'; b.title=g.name;
       const multi=g.tags.includes('Multiplayer')||g.tags.includes('Co-op');
-      a.innerHTML=`<div class="img"><img loading="lazy" alt="" src="${esc(g.thumb)}" onerror="this.remove()">${multi?'<span class="multi"><svg class="i"><use href="#i-users"/></svg>Multijugador</span>':''}<span class="jugar"><svg class="i"><use href="#i-play"/></svg></span></div>
-        <div class="info"><h4>${esc(g.name)}</h4><div class="por">${g.maker?'por @'+esc(g.maker):'&nbsp;'}</div><div class="tags">${g.tags.slice(0,3).map(t=>`<span>${esc(TRAD[t]||t)}</span>`).join('')}</div></div>`;
-      if(g.clip&&matchMedia('(hover:hover)').matches){
-        let v; const caja=a.querySelector('.img');
-        a.addEventListener('mouseenter',()=>{v=document.createElement('video');v.src=g.clip;v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;caja.insertBefore(v,caja.children[1]||null)});
-        a.addEventListener('mouseleave',()=>{if(v){v.remove();v=null}});
-      }
-      lista.appendChild(a);
+      b.innerHTML=`<img loading="lazy" alt="${esc(g.name)}" src="${esc(g.thumb)}">${multi?'<span class="tm" title="Multijugador"><svg class="i"><use href="#i-users"/></svg></span>':''}`;
+      b.onclick=()=>{ if(sel===i) jugar(); else elegirJuego(i); };
+      fila.appendChild(b);
     });
     offset+=d.games.length;
-    $('#cuenta').textContent=`${total.toLocaleString('es')} juegos${filtro?' en '+(FILTROS.find(f=>f[1]===filtro)||[''])[0]:''} · mostrando ${offset}`;
-    btnMas.style.display=offset<total&&d.games.length?'inline-flex':'none';
-  }catch(e){
-    esq.forEach(x=>x.remove());
-    $('#cuenta').innerHTML='No se pudo cargar el catálogo. <a href="https://vibegamer.io/es" target="_blank" rel="noopener">Ver en VibeGamer</a>';
-  }
+    $('#cuenta').textContent=`${total.toLocaleString('es')} juegos`;
+    if(elegir&&juegos.length) elegirJuego(0);
+  }catch(e){ esq.forEach(x=>x.remove()); $('#cuenta').textContent='No se pudo cargar el catálogo'; }
   cargando=false;
 }
-btnMas.onclick=cargar;
-const ioCat=new IntersectionObserver(e=>{if(e[0].isIntersecting){ioCat.disconnect();cargar()}},{rootMargin:'400px'});
+
+function fondo(html){
+  const viejo=[...bg.children];
+  bg.insertAdjacentHTML('beforeend',html);
+  const nuevo=bg.lastElementChild;
+  const mostrar=()=>{nuevo.classList.add('ver');setTimeout(()=>viejo.forEach(v=>v.remove()),900)};
+  if(nuevo.tagName==='VIDEO'){nuevo.addEventListener('playing',mostrar,{once:true})}
+  else if(nuevo.complete)requestAnimationFrame(mostrar); else nuevo.onload=mostrar;
+}
+
+function elegirJuego(i){
+  if(i<0||i>=juegos.length)return;
+  sel=i; const g=juegos[i];
+  [...fila.querySelectorAll('.tile:not(.esq)')].forEach((t,k)=>t.classList.toggle('sel',k===i));
+  const t=fila.querySelectorAll('.tile:not(.esq)')[i];
+  fila.scrollTo({left:t.offsetLeft-fila.clientWidth/2+t.offsetWidth/2});
+  // Datos que ya tenemos
+  $('#dTit').textContent=g.name;
+  $('#dMeta').innerHTML=`<span>Disponible en el navegador</span>${g.maker?'<i class="pt"></i><span>por @'+esc(g.maker)+'</span>':''}`;
+  $('#dTags').innerHTML=g.tags.slice(0,4).map(x=>`<span>${esc(TRAD[x]||x)}</span>`).join('');
+  $('#dDesc').textContent='';
+  $('#dMedia').innerHTML='';
+  $('#dJugar').setAttribute('disabled','');$('#dJugar').removeAttribute('href');
+  $('#dTrailer').style.display='none';
+  fondo(`<img alt="" src="${esc(g.thumb)}">`);
+  if(i>juegos.length-6) cargarLista(false);
+  clearTimeout(tSel); tSel=setTimeout(()=>detalle(i),250);
+}
+
+async function detalle(i){
+  const g=juegos[i];
+  let d=cache.get(g.slug);
+  if(!d){
+    try{ const r=await fetch('/api/juego?slug='+encodeURIComponent(g.slug)); if(!r.ok)throw 0; d=await r.json(); cache.set(g.slug,d); }
+    catch(e){ if(sel===i){$('#dDesc').textContent='No se pudo cargar la información de este juego.'} return; }
+  }
+  if(sel!==i)return;
+  $('#dDesc').textContent=d.description;
+  const fecha=d.date?new Date(d.date+'T12:00:00').toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'}):'';
+  $('#dMeta').innerHTML=`<span>Disponible en el navegador</span>${d.author.name?`<i class="pt"></i><span>por ${d.author.url?`<a href="${esc(d.author.url)}" target="_blank" rel="noopener">${esc(d.author.name)}</a>`:esc(d.author.name)}</span>`:''}${fecha?'<i class="pt"></i><span>'+esc(fecha)+'</span>':''}`;
+  if(d.genres.length) $('#dTags').innerHTML=d.genres.slice(0,5).map(x=>`<span>${esc(TRAD[x]||x)}</span>`).join('');
+  if(d.play){$('#dJugar').href=d.play;$('#dJugar').removeAttribute('disabled')}
+  // Multimedia: tráiler + capturas
+  const media=[]; if(d.trailer) media.push({t:'video',src:d.trailer.video,poster:d.trailer.poster});
+  d.images.forEach(u=>media.push({t:'img',src:u}));
+  g.media=media;
+  $('#dTrailer').style.display=d.trailer?'inline-flex':'none';
+  const vis=media.slice(0,6);
+  $('#dMedia').innerHTML=media.length?`<h5>Tráiler y capturas</h5><div class="tira">${vis.map((m,k)=>`<button data-k="${k}"><img loading="lazy" alt="" src="${esc(m.t==='video'?m.poster||g.thumb:m.src)}">${m.t==='video'?'<span class="pl"><svg class="i"><use href="#i-play"/></svg></span>':''}${k===5&&media.length>6?`<span class="mas-n">+${media.length-6}</span>`:''}</button>`).join('')}</div>`:'';
+  $$('#dMedia button').forEach(b=>b.onclick=()=>abrirVisor(+b.dataset.k));
+  // Fondo: portada grande y, en PC, el tráiler en silencio
+  const portada=d.images[0];
+  if(portada) fondo(`<img alt="" src="${esc(portada)}">`);
+  if(d.trailer&&!movil) setTimeout(()=>{ if(sel===i) fondo(`<video muted loop playsinline autoplay preload="auto" src="${esc(d.trailer.video)}"></video>`) },1200);
+}
+
+function jugar(){ const a=$('#dJugar'); if(a.href&&!a.hasAttribute('disabled')) window.open(a.href,'_blank','noopener'); }
+$('#dTrailer').onclick=()=>abrirVisor(0);
+$('#dCopiar').onclick=async()=>{
+  const a=$('#dJugar'); if(!a.href)return;
+  try{await navigator.clipboard.writeText(a.href);$('#dCopiar').lastChild.textContent='¡Copiado!';setTimeout(()=>$('#dCopiar').lastChild.textContent='Copiar link',1600)}catch(e){prompt('Copia el link del juego:',a.href)}
+};
+$('#cIzq').onclick=()=>elegirJuego(sel-1);
+$('#cDer').onclick=()=>elegirJuego(sel+1);
+
+// Teclado (y el mando ControlX, que envía flechas): moverse por la fila
+let catVisible=false;
+new IntersectionObserver(e=>catVisible=e[0].isIntersecting,{threshold:.5}).observe($('#consola'));
+addEventListener('keydown',e=>{
+  if($('#visor').classList.contains('ver')){ if(e.key==='Escape')cerrarVisor(); if(e.key==='ArrowRight')pasoVisor(1); if(e.key==='ArrowLeft')pasoVisor(-1); return; }
+  if(!catVisible||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key==='ArrowRight'){e.preventDefault();elegirJuego(sel+1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();elegirJuego(sel-1)}
+  else if(e.key==='Enter'){e.preventDefault();jugar()}
+});
+
+// Visor de tráiler y capturas
+let vK=0;
+function abrirVisor(k){ const m=(juegos[sel]||{}).media; if(!m||!m.length)return; vK=k; pintarVisor(); $('#visor').classList.add('ver'); bg.querySelectorAll('video').forEach(v=>v.pause()); }
+function pintarVisor(){
+  const m=juegos[sel].media, x=m[vK];
+  $('#vCont').innerHTML=x.t==='video'?`<video controls autoplay playsinline poster="${esc(x.poster)}" src="${esc(x.src)}"></video>`:`<img alt="" src="${esc(x.src)}">`;
+  $('#vN').textContent=`${vK+1} / ${m.length}`;
+}
+function pasoVisor(n){ const m=juegos[sel].media; vK=(vK+n+m.length)%m.length; pintarVisor(); }
+function cerrarVisor(){ $('#visor').classList.remove('ver'); $('#vCont').innerHTML=''; bg.querySelectorAll('video').forEach(v=>v.play().catch(()=>{})); }
+$('#vCerrar').onclick=cerrarVisor; $('#vAnt').onclick=()=>pasoVisor(-1); $('#vSig').onclick=()=>pasoVisor(1);
+$('#visor').onclick=e=>{if(e.target.id==='visor')cerrarVisor()};
+
+const ioCat=new IntersectionObserver(e=>{if(e[0].isIntersecting){ioCat.disconnect();cargarLista(true)}},{rootMargin:'500px'});
 ioCat.observe($('#juegos'));
 </script>
 </body>

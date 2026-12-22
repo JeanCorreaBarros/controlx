@@ -34,6 +34,12 @@ body:not(.v-pad) #tpad,body.edit #tpad{display:none!important}
 /* ---------- Botón base (estilo Clásico) ---------- */
 .btn{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:20px;background:#1d222a;border:2px solid #343b47;font-weight:700;font-size:clamp(14px,5vh,30px);color:#e8eaed;transition:transform .06s,background .06s,box-shadow .06s,color .06s;box-shadow:0 4px 0 #0a0c0f}
 .btn small{font-size:.45em;opacity:.5;font-weight:600;margin-top:3px;letter-spacing:.05em}
+.btn.joy,.btn.joy.on{background:none!important;border:0!important;box-shadow:none!important;transform:none!important;container-type:size;overflow:visible}
+.btn.joy::before{content:"";position:absolute;left:50%;top:50%;width:min(100cqw,100cqh);height:min(100cqw,100cqh);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#262c36 0 58%,#1a1f27 60%);border:2px solid #343b47;box-sizing:border-box}
+.btn.joy.on::before{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}
+.btn.joy .pomo{position:absolute;left:50%;top:50%;width:min(42cqw,42cqh);height:min(42cqw,42cqh);margin:0;border-radius:50%;background:#3a4250;border:2px solid #56607080;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 4px 10px #0008}
+.btn.joy.on .pomo{background:#3b82f6;border-color:#93c5fd}
+.btn.joy small{position:absolute;bottom:2px;opacity:.45}
 .btn.on{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 #0a0c0f;background:#3b82f6;border-color:#93c5fd}
 .btn.c-verde{border-color:#2c7a4b}.btn.c-verde.on{background:#22c55e;border-color:#86efac}
 .btn.c-rojo{border-color:#8a3434}.btn.c-rojo.on{background:#ef4444;border-color:#fca5a5}
@@ -273,6 +279,12 @@ body.web #bJuego{display:none}
   <h3>Ajustes</h3>
   <label>Estilo de los botones</label>
   <div class="estilos" id="lEstilos"></div>
+  <label>Moverse con</label>
+  <div class="fila"><button id="aMovBtn">✚ Botones de flechas</button><button id="aMovJoy">🕹 Joystick izquierdo</button></div>
+  <label>Mover la vista (como el ratón) con</label>
+  <div class="fila"><button id="aVisPanel">✋ Panel del centro</button><button id="aVisJoy">🕹 Joystick derecho</button></div>
+  <p class="nota">Con el joystick derecho, un toque rápido en su centro es un clic izquierdo (disparar). Cada botón muestra debajo la tecla que envía.</p>
+  <p class="nota">Para juegos de disparos usa la plantilla <b>Shooter</b> (Editar → Plantillas): joystick izquierdo para moverte, joystick derecho para mover la vista como el ratón y botones de clic para disparar.</p>
   <label>Configuración</label>
   <p class="nota" id="cfgTxt"></p>
   <div class="fila"><button id="aEditar">✎ Editar botones y teclas</button></div>
@@ -326,7 +338,7 @@ body.web #bJuego{display:none}
   <p class="nota">Con estilo Xbox o PlayStation, los botones con tipo toman su forma y símbolo de ese mando.</p>
   <label>Texto (estilo Clásico y botones normales)</label><input id="fTxt" maxlength="14">
   <label>Tecla que envía al PC</label><select id="fKey"></select>
-  <p class="nota">También puede ser un clic del ratón: elige 🖱 Clic o 🖱 Clic derecho (al principio de la lista).</p>
+  <p class="nota">Al principio de la lista: 🕹 Joystick (convierte el botón en un joystick que mueve en 8 direcciones) y 🖱 Clic / 🖱 Clic derecho del ratón.</p>
   <label>Color al pulsar (estilo Clásico y botones normales)</label>
   <select id="fCol"><option value="">Azul</option><option value="verde">Verde</option><option value="rojo">Rojo</option><option value="amarillo">Amarillo</option><option value="morado">Morado</option></select>
   <div class="fila"><button class="peligro" id="fDel">Borrar</button><button id="fCan">Cancelar</button><button class="pri" id="fOk">Guardar</button></div>
@@ -343,8 +355,8 @@ body.web #bJuego{display:none}
 <div id="girar"><div>📱↻</div><b>Gira el teléfono en horizontal</b><span style="color:#9aa1ab;font-size:14px">El control está pensado para usarse acostado, como un mando.</span></div>
 
 <script>
-const KEYS=['CLIC','CLICDER',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789','SPACE','ENTER','SHIFT','CTRL','ALT','TAB','ESC','BACKSPACE','UP','DOWN','LEFT','RIGHT'];
-const NOMBRE={CLIC:'🖱 Clic',CLICDER:'🖱 Clic derecho',SPACE:'ESPACIO',ENTER:'ENTER',SHIFT:'SHIFT',CTRL:'CTRL',ALT:'ALT',TAB:'TAB',ESC:'ESC',BACKSPACE:'BORRAR',UP:'↑',DOWN:'↓',LEFT:'←',RIGHT:'→'};
+const KEYS=['JOYFLECHAS','JOYWASD','JOYRATON','CLIC','CLICDER',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789','SPACE','ENTER','SHIFT','CTRL','ALT','TAB','ESC','BACKSPACE','UP','DOWN','LEFT','RIGHT'];
+const NOMBRE={JOYFLECHAS:'🕹 Joystick (flechas)',JOYWASD:'🕹 Joystick (W A S D)',JOYRATON:'🕹 Joystick de vista (mueve el ratón)',CLIC:'🖱 Clic',CLICDER:'🖱 Clic derecho',SPACE:'ESPACIO',ENTER:'ENTER',SHIFT:'SHIFT',CTRL:'CTRL',ALT:'ALT',TAB:'TAB',ESC:'ESC',BACKSPACE:'BORRAR',UP:'↑',DOWN:'↓',LEFT:'←',RIGHT:'→'};
 const nom=k=>NOMBRE[k]||k;
 const $=id=>document.getElementById(id);
 
@@ -383,6 +395,25 @@ const PLANTILLAS={
     {t:'Flip ↷',k:'C',x:79,y:13,w:18,h:25,c:'morado'},
     {t:'Freno',k:'S',x:59,y:42,w:18,h:52,c:'rojo'},
     {t:'Pedal',k:'W',x:79,y:42,w:18,h:52,c:'verde'}]},
+  shooter:{n:'Shooter · joystick izquierdo para moverte (WASD) y derecho para la vista (ratón)',b:[
+    {t:'Mover',k:'JOYWASD',x:3,y:30,w:24,h:62},
+    {t:'Vista',k:'JOYRATON',x:73,y:30,w:24,h:62},
+    {t:'Correr',k:'SHIFT',rol:'l',x:3,y:12,w:13,h:15},
+    {t:'Apuntar',k:'CLICDER',rol:'l',c:'morado',x:70,y:12,w:13,h:15},
+    {t:'Disparar',k:'CLIC',rol:'r',c:'rojo',x:85,y:12,w:13,h:15},
+    {t:'Saltar',k:'SPACE',rol:'a',c:'verde',x:59,y:66,w:12,h:28},
+    {t:'Recargar',k:'R',rol:'x',c:'amarillo',x:29,y:66,w:12,h:28},
+    {t:'Usar',k:'E',rol:'y',x:44,y:80,w:12,h:15}]},
+  joystick:{n:'Joystick (flechas) + Espacio/X/Z/C',b:[
+    {t:'Mover',k:'JOYFLECHAS',x:3,y:30,w:24,h:62},
+    {t:'L',k:'SHIFT',rol:'l',x:3,y:12,w:13,h:15},
+    {t:'R',k:'E',rol:'r',x:84,y:12,w:13,h:15},
+    {t:'Y',k:'C',rol:'y',c:'amarillo',x:73,y:22,w:12,h:25},
+    {t:'X',k:'Z',rol:'x',x:61,y:48,w:12,h:25},
+    {t:'B',k:'X',rol:'b',c:'rojo',x:85,y:48,w:12,h:25},
+    {t:'A',k:'SPACE',rol:'a',c:'verde',x:73,y:74,w:12,h:22},
+    {t:'Select',k:'ESC',rol:'sel',x:41,y:80,w:8,h:15},
+    {t:'Start',k:'ENTER',rol:'start',x:51,y:80,w:8,h:15}]},
   flechas:{n:'Flechas + Espacio',b:[
     {t:'◀',k:'LEFT',rol:'dpad',x:3,y:42,w:18,h:52},
     {t:'▶',k:'RIGHT',rol:'dpad',x:23,y:42,w:18,h:52},
@@ -429,6 +460,12 @@ function aspecto(b){
   if(estilo!=='clasico'&&v) return {t:v[0],col:v[1]};
   return {t:b.t};
 }
+const esJoy=b=>!!b&&(b.k==='JOYFLECHAS'||b.k==='JOYWASD'||b.k==='JOYRATON');
+const joyVista={}; // joystick de vista → hacia dónde apunta
+function girar(){ let dx=0,dy=0; for(const k in joyVista){ const v=joyVista[k]; const f=Math.pow(Math.min(1,Math.hypot(v.x,v.y)),1.6)*22; const l=Math.hypot(v.x,v.y)||1; dx+=v.x/l*f; dy+=v.y/l*f; }
+  dx=Math.round(dx); dy=Math.round(dy); if(dx||dy) enviar('r'+dx+','+dy); }
+setInterval(()=>{ for(const k in joyVista){ girar(); break; } },16);
+const JOYK={JOYFLECHAS:['UP','DOWN','LEFT','RIGHT'],JOYWASD:['W','S','A','D']};
 function dibujar(){
   document.body.className=document.body.className.replace(/\be-\w+/g,'').trim()+' e-'+estilo;
   pad.innerHTML='';
@@ -440,8 +477,9 @@ function dibujar(){
     d.className=cls; d.dataset.i=i;
     Object.assign(d.style,{left:b.x+'%',top:b.y+'%',width:b.w+'%',height:b.h+'%'});
     if(a.col) d.style.setProperty('--c',a.col);
-    d.innerHTML=`<span></span><small></small><div class="handle"></div>`;
-    d.children[0].textContent=a.t; d.children[1].textContent=nom(b.k);
+    if(esJoy(b)){ d.className='btn joy'; d.innerHTML=`<div class="pomo"></div><small></small><div class="handle"></div>`; d.children[1].textContent=b.k==='JOYWASD'?'W A S D':b.k==='JOYRATON'?'Vista':'Flechas'; }
+    else{ d.innerHTML=`<span></span><small></small><div class="handle"></div>`;
+    d.children[0].textContent=a.t; d.children[1].textContent=nom(b.k); }
     pad.appendChild(d);
   });
   ubicarTpad();
@@ -597,15 +635,41 @@ $('sQr').onclick=async()=>{
 
 // ---------- Jugar (multitáctil, se puede deslizar entre botones) ----------
 let editando=false, teclas=new Set();
+const toqueVista=new Map(); // toque corto en el centro del joystick de vista = clic izquierdo
+const joyDe=new Map(); // dedo → joystick que está moviendo
+function direccion(i,p){
+  const el=pad.querySelector('.btn[data-i="'+i+'"]'); if(!el) return [];
+  const R=el.getBoundingClientRect(), rad=Math.min(R.width,R.height)/2;
+  let dx=(p.clientX-R.left-R.width/2)/rad, dy=(p.clientY-R.top-R.height/2)/rad;
+  const l=Math.hypot(dx,dy), lim=Math.min(1,l), pomo=el.querySelector('.pomo');
+  if(pomo) pomo.style.transform=l?'translate(calc(-50% + '+(dx/l*lim*rad*.6)+'px),calc(-50% + '+(dy/l*lim*rad*.6)+'px))':'';
+  if(btns[i].k==='JOYRATON'){ const t=toqueVista.get(p.identifier??'raton'); if(t) t.max=Math.max(t.max,l); if(t&&t.max<.35){ delete joyVista[i]; return []; } if(l<.15) delete joyVista[i]; else joyVista[i]={x:dx,y:dy}; return []; }
+  if(l<.28) return [];
+  const [U,D,L,Rt]=JOYK[btns[i].k], ux=dx/l, uy=dy/l, k=[];
+  if(uy<-.38) k.push(U); if(uy>.38) k.push(D); if(ux<-.38) k.push(L); if(ux>.38) k.push(Rt);
+  return k;
+}
 function actualizar(puntos){
-  const activos=new Set();
+  const activos=new Set(), deJoy=new Set(), vivos=new Set();
   for(const p of puntos){
-    const el=document.elementFromPoint(p.clientX,p.clientY);
-    const b=el&&el.closest('.btn');
-    if(b) activos.add(+b.dataset.i);
+    const id=p.identifier??'raton'; vivos.add(id);
+    let i=joyDe.get(id);
+    if(i===undefined){
+      const el=document.elementFromPoint(p.clientX,p.clientY);
+      const b=el&&el.closest('.btn'); if(!b) continue;
+      i=+b.dataset.i; if(esJoy(btns[i])) joyDe.set(id,i);
+      if(btns[i]&&btns[i].k==='JOYRATON') toqueVista.set(id,{t:Date.now(),max:0});
+    }
+    if(!btns[i]) continue;
+    activos.add(i);
+    if(esJoy(btns[i])) direccion(i,p).forEach(k=>deJoy.add(k));
   }
-  pad.querySelectorAll('.btn').forEach(el=>el.classList.toggle('on',activos.has(+el.dataset.i)));
-  const nuevas=new Set([...activos].map(i=>btns[i].k));
+  for(const id of [...joyDe.keys()]) if(!vivos.has(id)) joyDe.delete(id);
+  for(const [id,t] of [...toqueVista]) if(!vivos.has(id)){ toqueVista.delete(id); if(Date.now()-t.t<280&&t.max<.35){ enviar('cdL'); setTimeout(()=>enviar('cuL'),40); if(navigator.vibrate) navigator.vibrate(15); } }
+  for(const k in joyVista) if(!activos.has(+k)) delete joyVista[k];
+  pad.querySelectorAll('.btn').forEach(el=>{ const on=activos.has(+el.dataset.i); el.classList.toggle('on',on);
+    if(!on&&el.classList.contains('joy')) el.querySelector('.pomo').style.transform=''; });
+  const nuevas=new Set([...[...activos].filter(i=>!esJoy(btns[i])).map(i=>btns[i].k),...deJoy]);
   let vib=false;
   for(const k of nuevas) if(!teclas.has(k)){pulsar('d',k);vib=true}
   for(const k of teclas) if(!nuevas.has(k)) pulsar('u',k);
@@ -651,6 +715,36 @@ $(esIos?'fAndroid':'fIos').style.display='none';
 $('bAjustes').onclick=()=>{pintarEstilos();pintarCfg();abrir('mAjustes')};
 $('aCerrar').onclick=()=>cerrar('mAjustes');
 $('aEditar').onclick=()=>{cerrar('mAjustes');editando=true;document.body.classList.add('edit')};
+function moverCon(joy){
+  const FL=['UP','DOWN','LEFT','RIGHT'], WA=['W','S','A','D'];
+  if(joy){
+    if(btns.some(b=>esJoy(b)&&b.k!=='JOYRATON')){ aviso('Ya tienes un joystick'); return; }
+    const cruz=btns.filter(b=>FL.includes(b.k)), wasd=btns.filter(b=>WA.includes(b.k));
+    const g=cruz.length>=wasd.length?cruz:wasd;
+    const x0=g.length?Math.min(...g.map(b=>b.x)):3, y0=g.length?Math.min(...g.map(b=>b.y)):30;
+    const x1=g.length?Math.max(...g.map(b=>b.x+b.w)):27, y1=g.length?Math.max(...g.map(b=>b.y+b.h)):92;
+    btns=btns.filter(b=>!g.includes(b));
+    const lado=Math.max(22,Math.min(30,x1-x0));
+    btns.push({t:'Mover',k:g===wasd&&wasd.length?'JOYWASD':'JOYFLECHAS',x:Math.max(1,x0),y:Math.max(14,Math.min(y0,96-lado*2.1)),w:lado,h:Math.min(80,lado*2.1)});
+  }else{
+    const j=btns.find(b=>esJoy(b)&&b.k!=='JOYRATON'); if(!j){ aviso('Ya usas botones de flechas'); return; }
+    const [U,D,L,R]=JOYK[j.k]||JOYK.JOYFLECHAS, w=j.w/3, h=j.h/3;
+    btns=btns.filter(b=>b!==j).concat([
+      {t:'▲',k:U,rol:'dpad',x:j.x+w,y:j.y,w,h},{t:'◀',k:L,rol:'dpad',x:j.x,y:j.y+h,w,h},
+      {t:'▶',k:R,rol:'dpad',x:j.x+2*w,y:j.y+h,w,h},{t:'▼',k:D,rol:'dpad',x:j.x+w,y:j.y+2*h,w,h}]);
+  }
+  soltar(); guardar(); dibujar(); aviso(joy?'🕹 Ahora te mueves con el joystick':'✚ Ahora te mueves con botones');
+}
+function vistaCon(joy){
+  const j=btns.find(b=>b.k==='JOYRATON');
+  if(joy){ if(j){ aviso('Ya tienes el joystick derecho'); return; } btns.push({t:'Vista',k:'JOYRATON',x:73,y:30,w:24,h:62}); }
+  else{ if(!j){ aviso('Ya usas el panel del centro'); return; } btns=btns.filter(b=>b!==j); }
+  soltar(); guardar(); dibujar(); aviso(joy?'🕹 Joystick derecho activado: muévelo si tapa algún botón (Editar)':'✋ La vista se mueve con el panel del centro');
+}
+$('aVisJoy').onclick=()=>{cerrar('mAjustes');vistaCon(true)};
+$('aVisPanel').onclick=()=>{cerrar('mAjustes');vistaCon(false)};
+$('aMovJoy').onclick=()=>{cerrar('mAjustes');moverCon(true)};
+$('aMovBtn').onclick=()=>{cerrar('mAjustes');moverCon(false)};
 $('aCfgBorrar').onclick=()=>{ if(!juegoAct) return; if(confirm('¿Borrar los botones guardados para '+juegoAct.name+' y usar la configuración general?')){ localStorage.removeItem('pad:'+juegoAct.slug); cargarCfg(); aviso('Usando la configuración general'); } };
 $('bListo').onclick=()=>{editando=false;document.body.classList.remove('edit');guardar();ubicarTpad()};
 $('bAdd').onclick=()=>{btns.push({t:'Nuevo',k:'SPACE',x:42,y:40,w:16,h:24});guardar();dibujar();abrirBoton(btns.length-1)};
